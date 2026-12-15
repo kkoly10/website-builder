@@ -1,5 +1,7 @@
 "use client";
 
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+
 import { useMemo, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -162,6 +164,8 @@ export default function OpsIntakeClient() {
     budgetFlexibility: "",
     postLaunch: "not-decided",
   });
+
+  useProtectLocaleDraft(form);
 
   const recommendation = useMemo(
     () =>

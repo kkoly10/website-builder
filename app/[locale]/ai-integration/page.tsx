@@ -88,7 +88,7 @@ export default async function AiIntegrationPage({
   return (
     <>
       <StructuredData graph={aiGraph} />
-      <ServicePage {...data} />
+      <ServicePage {...data} serviceSlug="ai-integration" />
     </>
   );
 }

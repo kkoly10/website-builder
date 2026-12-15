@@ -1,5 +1,7 @@
 "use client";
 
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -168,7 +170,7 @@ function RadioGroup({ options, value, onChange, labelFn, descFn }: RadioGroupPro
   );
 }
 
-export default function CustomAppIntakeClient() {
+export default function CustomAppIntakeClient({ isSaas = false }: { isSaas?: boolean }) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("customAppIntake");
@@ -183,23 +185,25 @@ export default function CustomAppIntakeClient() {
     projectDescription: "",
     companyName: "",
     contactName: "",
-    targetUsers: "paying-customers",
+    targetUsers: "",
     currentSolution: "",
-    userScale: "under-100",
-    stage: "validated",
-    scopePreference: "not-sure",
-    timeline: "3-6-months",
+    userScale: "",
+    stage: "",
+    scopePreference: "",
+    timeline: "",
     integrations: [],
     integrationNotes: "",
     compliance: [],
     budget: "",
     budgetFlexibility: "",
     decisionMaker: "",
-    approvalProcess: "solo",
-    postLaunch: "not-decided",
+    approvalProcess: "",
+    postLaunch: "",
     email: "",
     phone: "",
   });
+
+  useProtectLocaleDraft(form);
 
   function toggleIntegration(v: string) {
     setForm((p) => ({
@@ -215,7 +219,7 @@ export default function CustomAppIntakeClient() {
       ...p,
       compliance: p.compliance.includes(v)
         ? p.compliance.filter((i) => i !== v)
-        : [...p.compliance, v],
+        : v === "none" ? [v] : [...p.compliance.filter((i) => i !== "none"), v],
     }));
   }
 
@@ -239,7 +243,7 @@ export default function CustomAppIntakeClient() {
   }
 
   async function submit() {
-    if (!form.email.trim().includes("@")) {
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
       setError(t("validation.validEmail"));
       return;
     }
@@ -263,6 +267,7 @@ export default function CustomAppIntakeClient() {
         compliance: form.compliance,
         budget: form.budget,
         budgetFlexibility: form.budgetFlexibility,
+        projectIntent: isSaas ? "saas" : undefined,
       });
 
       const res = await fetch("/api/submit-estimate", {
@@ -286,26 +291,28 @@ export default function CustomAppIntakeClient() {
             position: recommendation.position,
             isCustomScope: recommendation.isCustomScope,
             reasons: recommendation.reasons,
+            estimatorSummary: recommendation.estimatorSummary,
             complexityFlags: recommendation.complexityFlags,
             complexityScore: recommendation.complexityScore,
           },
           intakeRaw: {
+            projectIntent: isSaas ? "saas" : undefined,
             companyName: form.companyName,
             projectDescription: form.projectDescription,
-            targetUsers: form.targetUsers,
+            targetUsers: form.targetUsers || null,
             currentSolution: form.currentSolution,
-            userScale: form.userScale,
-            stage: form.stage,
-            scopePreference: form.scopePreference,
-            timeline: form.timeline,
+            userScale: form.userScale || null,
+            stage: form.stage || null,
+            scopePreference: form.scopePreference || null,
+            timeline: form.timeline || null,
             integrations: form.integrations,
             integrationNotes: form.integrationNotes,
             compliance: form.compliance,
             budget: form.budget,
             budgetFlexibility: form.budgetFlexibility,
             decisionMaker: form.decisionMaker,
-            approvalProcess: form.approvalProcess,
-            postLaunch: form.postLaunch,
+            approvalProcess: form.approvalProcess || null,
+            postLaunch: form.postLaunch || null,
           },
         }),
       });
@@ -341,7 +348,8 @@ export default function CustomAppIntakeClient() {
     }
   }
 
-  const stepHeading = step === TOTAL_STEPS ? tStep("4") : t(`step${step}.heading`);
+  const stepHeading = step === TOTAL_STEPS ? tStep("4") : t(step === 1 && isSaas ? "saasHeading" : `step${step}.heading`);
+  const incompleteScope = !form.targetUsers || !form.timeline || !form.scopePreference || form.scopePreference === "not-sure";
 
   return (
     <div className={styles.page}>
@@ -352,6 +360,9 @@ export default function CustomAppIntakeClient() {
         <h1 className={styles.title} ref={stepHeadingRef} tabIndex={-1}>
           {stepHeading}
         </h1>
+        {step < TOTAL_STEPS && (
+          <p className={styles.lead}>{t(step === 1 ? "briefIntro" : "optionalDetails")}</p>
+        )}
       </header>
       <progress className={styles.progress} value={step} max={TOTAL_STEPS} aria-hidden="true" />
 
@@ -545,14 +556,15 @@ export default function CustomAppIntakeClient() {
               <h2>{t("step4.summaryLabel")}</h2>
               <dl>
                 <dt>{t("step4.summaryScope")}</dt>
-                <dd>{t(`enums.scope.${form.scopePreference}.label`)}</dd>
+                <dd>{form.scopePreference ? t(`enums.scope.${form.scopePreference}.label`) : t("notProvided")}</dd>
                 <dt>{t("step4.summaryStage")}</dt>
-                <dd>{t(`enums.stage.${form.stage}.label`)}</dd>
+                <dd>{form.stage ? t(`enums.stage.${form.stage}.label`) : t("notProvided")}</dd>
                 <dt>{t("step4.summaryTimeline")}</dt>
-                <dd>{t(`enums.timeline.${form.timeline}`)}</dd>
+                <dd>{form.timeline ? t(`enums.timeline.${form.timeline}`) : t("notProvided")}</dd>
                 <dt>{t("step4.summaryUsers")}</dt>
-                <dd>{t(`enums.targetUsers.${form.targetUsers}`)}</dd>
+                <dd>{form.targetUsers ? t(`enums.targetUsers.${form.targetUsers}`) : t("notProvided")}</dd>
               </dl>
+              {incompleteScope && <p className={styles.note}>{t("indicativeEstimate")}</p>}
             </section>
 
             <section>

@@ -28,18 +28,5 @@ export default async function CustomWebAppsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const data = getServicePageData(locale, "custom_web_apps");
-  const project = await getTranslations({ locale, namespace: "home.workInView.projects.fleiko" });
-  return (
-    <ServicePage
-      {...data}
-      serviceSlug="custom-web-apps"
-      heroImage={{
-        src: "/work-in-view/fleiko-dispatch.jpg",
-        width: 1440,
-        height: 810,
-        alt: project("imageAlt"),
-        caption: project("visualLabel"),
-      }}
-    />
-  );
+  return <ServicePage {...data} serviceSlug="custom-web-apps" />;
 }

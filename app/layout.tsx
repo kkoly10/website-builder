@@ -6,7 +6,6 @@ import SiteFooter from "@/components/site/SiteFooter";
 import TopNav from "@/components/site/TopNav";
 import CookieConsentBanner from "@/components/site/CookieConsentBanner";
 import { createSupabaseServerClient, isAdminUser } from "@/lib/supabase/server";
-import { routing } from "@/i18n/routing";
 import { Analytics } from "@vercel/analytics/next";
 import { Archivo, Archivo_Narrow, Fraunces, Manrope, Sora } from "next/font/google";
 
@@ -151,7 +150,6 @@ export default async function RootLayout({
     admin = false;
   }
 
-  const startProjectHref = "/build/intro";
   const portalHref = userEmail
     ? "/portal"
     : `/login?next=${encodeURIComponent("/portal")}`;
@@ -175,10 +173,7 @@ export default async function RootLayout({
             <TopNav
               admin={admin}
               portalHref={portalHref}
-              startProjectHref={startProjectHref}
               userEmail={userEmail}
-              locale={locale}
-              availableLocales={routing.locales as unknown as string[]}
             />
 
             <main id="main-content" className="mainContent" tabIndex={-1}>

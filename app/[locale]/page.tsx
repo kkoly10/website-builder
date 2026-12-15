@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import TrackLink from "@/components/site/TrackLink";
+import { PUBLIC_WORK as PROJECTS } from "@/lib/public-work";
 import styles from "./home.module.css";
 
 export const dynamic = "force-dynamic";
@@ -29,37 +30,6 @@ export async function generateMetadata({
   };
 }
 
-const PROJECTS = [
-  {
-    key: "korent",
-    href: "https://korent.app",
-    image: "/work-in-view/korent-dashboard.jpg",
-    width: 1440,
-    height: 889,
-  },
-  {
-    key: "couranr",
-    href: "https://couranr.com",
-    image: "/work-in-view/couranr-business.jpg",
-    width: 1440,
-    height: 1000,
-  },
-  {
-    key: "couranrmarket",
-    href: "https://couranrmarket.com",
-    image: "/work-in-view/couranr-market.jpg",
-    width: 1440,
-    height: 1000,
-  },
-  {
-    key: "fleiko",
-    href: "https://fleiko.com",
-    image: "/work-in-view/fleiko-dispatch.jpg",
-    width: 1440,
-    height: 810,
-  },
-] as const;
-
 const CAPABILITIES = [
   { key: "websites", href: "/websites", event: "cta_home_capability_websites" },
   { key: "saas", href: "/saas", event: "cta_home_capability_saas" },
@@ -80,6 +50,8 @@ export default async function Home({
 
 function HomeContent() {
   const t = useTranslations("home");
+  const common = useTranslations("common");
+  const nav = useTranslations("nav");
   const featured = PROJECTS[0];
 
   return (
@@ -93,11 +65,11 @@ function HomeContent() {
             <p className={styles.heroLead}>{t("workInView.hero.body")}</p>
             <div className={styles.heroActions}>
               <TrackLink
-                href="/build/intro"
+                href="/start"
                 event="cta_home_work_in_view_start"
                 className="btn btnPrimary"
               >
-                {t("workInView.hero.projectCta")}
+                {common("bookCall")}
               </TrackLink>
               <a className={styles.textLink} href="#work">
                 {t("workInView.hero.workCta")} <span aria-hidden="true">↓</span>
@@ -173,7 +145,7 @@ function HomeContent() {
               className={styles.capability}
             >
               <span className={styles.capabilityTitle}>
-                {t("workInView.capabilities." + item.key + ".title")}
+                {item.key === "systems" ? nav("customWebApps") : t(`workInView.capabilities.${item.key}.title`)}
               </span>
               <span>
                 {t("workInView.capabilities." + item.key + ".body")}
@@ -236,13 +208,12 @@ function HomeContent() {
       <section className={styles.closing}>
         <div className={`container ${styles.closingInner}`}>
           <h2 className={styles.sectionTitle}>{t("workInView.closing.title")}</h2>
-          <TrackLink
-            href="/build/intro"
-            event="cta_home_work_in_view_closing"
-            className="btn btnPrimary"
-          >
-            {t("workInView.closing.cta")}
-          </TrackLink>
+          <div className={styles.heroActions}>
+            <TrackLink href="/start" event="cta_home_work_in_view_closing" className="btn btnPrimary">
+              {common("bookCall")}
+            </TrackLink>
+            <Link href="/build/intro" className={styles.textLink}>{common("sendBrief")}</Link>
+          </div>
         </div>
       </section>
     </div>

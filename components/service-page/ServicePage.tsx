@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
+import { PUBLIC_WORK, WORK_BY_SERVICE } from "@/lib/public-work";
 import styles from "./service-page.module.css";
 import { LOCAL_BUSINESS_CONSTANTS } from "@/lib/seo/structuredData";
 
@@ -70,13 +71,6 @@ export type ServicePageProps = {
   eyebrow: string;
   title: string;
   intro: string;
-  heroImage?: {
-    src: string;
-    width: number;
-    height: number;
-    alt: string;
-    caption: string;
-  };
   heroStats: string[];
   primaryCta: CTA;
   secondaryCta: CTA;
@@ -124,12 +118,12 @@ export type ServicePageProps = {
   // hasn't been updated yet; without it the Service node is still
   // emitted but without an @id (less strong of a signal).
   serviceSlug?: string;
+  detailsLanguage?: "en";
 };
 
 export default function ServicePage({
   title,
   intro,
-  heroImage,
   heroStats,
   primaryCta,
   secondaryCta,
@@ -161,9 +155,12 @@ export default function ServicePage({
   founderCallout,
   riskReversal,
   serviceSlug,
+  detailsLanguage,
 }: ServicePageProps) {
   const t = useTranslations("servicePage");
   const tCross = useTranslations("crossLinks");
+  const tWork = useTranslations("home.workInView.projects");
+  const featured = PUBLIC_WORK.find((project) => serviceSlug && WORK_BY_SERVICE[serviceSlug] === project.key);
   const primaryCtaHref = projectType
     ? `${primaryCta.href}?projectType=${projectType}`
     : primaryCta.href;
@@ -219,7 +216,7 @@ export default function ServicePage({
       />
       <section className={styles.hero}>
         <div className="container">
-          <div className={heroImage ? styles.heroWithImage : undefined}>
+          <div className={featured ? styles.heroWithImage : undefined}>
             <div className={styles.heroLead}>
               <h1 className={styles.heroTitle}>{title}</h1>
               <p className={styles.heroIntro}>{intro}</p>
@@ -232,25 +229,26 @@ export default function ServicePage({
                   {secondaryCta.label}
                 </Link>
               </div>
+              {detailsLanguage && <p className={styles.translationNote}>{t("detailsInEnglish")}</p>}
             </div>
-            {heroImage && (
+            {featured && (
               <figure className={styles.heroImage}>
                 <Image
-                  src={heroImage.src}
-                  alt={heroImage.alt}
-                  width={heroImage.width}
-                  height={heroImage.height}
+                  src={featured.image}
+                  alt={tWork(`${featured.key}.imageAlt`)}
+                  width={featured.width}
+                  height={featured.height}
                   sizes="(max-width: 800px) 92vw, 45vw"
                   loading="eager"
                 />
-                <figcaption>{heroImage.caption}</figcaption>
+                <figcaption>{tWork(`${featured.key}.visualLabel`)}</figcaption>
               </figure>
             )}
           </div>
         </div>
       </section>
 
-      <section className={styles.proofBar}>
+      <section className={styles.proofBar} lang={detailsLanguage}>
         <div className={`container ${styles.proofGrid}`}>
           {heroStats.map((item) => (
             <div key={item} className={styles.proofItem}>
@@ -260,7 +258,7 @@ export default function ServicePage({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={styles.section} lang={detailsLanguage}>
         <div className={`container ${styles.fitSplit}`}>
           <article className={styles.fitCard}>
             <h2 className={styles.sectionTitle}>{whoItsForTitle}</h2>
@@ -291,7 +289,7 @@ export default function ServicePage({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={styles.section} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>{problemsTitle}</h2>
@@ -303,7 +301,7 @@ export default function ServicePage({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={styles.section} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>{includesTitle}</h2>
@@ -325,7 +323,7 @@ export default function ServicePage({
       </section>
 
       {proof && (
-        <section className={styles.section}>
+        <section className={styles.section} lang={detailsLanguage}>
           <div className="container">
             <div className={styles.sectionHead}>
               <h2 className={styles.sectionTitle}>{proof.title}</h2>
@@ -344,7 +342,7 @@ export default function ServicePage({
         </section>
       )}
 
-      <section className={`${styles.section} ${styles.processBand}`}>
+      <section className={`${styles.section} ${styles.processBand}`} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>{processTitle}</h2>
@@ -363,7 +361,7 @@ export default function ServicePage({
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.pricingSection}`}>
+      <section className={`${styles.section} ${styles.pricingSection}`} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>{pricingTitle}</h2>
@@ -385,7 +383,7 @@ export default function ServicePage({
         </div>
       </section>
 
-      <section className={styles.section}>
+      <section className={styles.section} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>{faqTitle}</h2>
@@ -423,7 +421,7 @@ export default function ServicePage({
         </section>
       )}
 
-      <section className={styles.section}>
+      <section className={styles.section} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.finalCard}>
             <h2 className={styles.sectionTitle}>{finalTitle}</h2>

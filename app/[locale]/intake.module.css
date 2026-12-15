@@ -19,6 +19,10 @@
 .title em {
   font-style: normal;
 }
+.title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
 
 .lead {
   max-inline-size: 60ch;
@@ -230,7 +234,8 @@
   margin-inline-start: auto;
 }
 
-.stepActions .nextButton:disabled {
+.stepActions .nextButton:disabled,
+.actions .bookingButton:disabled {
   background: var(--paper-3);
   color: var(--ink-3);
   cursor: not-allowed;

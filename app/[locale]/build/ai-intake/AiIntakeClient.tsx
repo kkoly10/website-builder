@@ -1,5 +1,7 @@
 "use client";
 
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -266,6 +268,8 @@ export default function AiIntakeClient() {
     email: "",
     phone: "",
   });
+
+  useProtectLocaleDraft(form);
 
   function toggleStack(v: string) {
     setForm((p) => ({

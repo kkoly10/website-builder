@@ -1,6 +1,7 @@
 {
   "common": {
     "siteName": "CrecyStudio",
+    "sendBrief": "Envoyer un descriptif de projet",
     "home": "Accueil",
     "skipToMain": "Aller au contenu principal",
     "openPortal": "Ouvrir le portail",
@@ -24,7 +25,7 @@
     "saas": "SaaS",
     "ecommerce": "E-commerce",
     "websiteRescue": "Rescue de site",
-    "systems": "Systèmes",
+    "systems": "Automatisation des processus",
     "aiIntegration": "Intégration IA",
     "customWebApps": "Applications web sur mesure",
     "clientPortals": "Portails clients",
@@ -36,6 +37,15 @@
     "clientPortal": "Portail client",
     "admin": "Admin",
     "language": "Langue",
+    "discardDraft": "Changer de langue efface ce brouillon. Annulez pour conserver vos réponses.",
+    "englishOnly": "Cette page est disponible en anglais.",
+    "languageHomeNote": "Choisissez la langue de la page d’accueil.",
+    "inEnglish": "(en anglais)",
+    "languageHome": {
+      "en": "Accueil en anglais",
+      "fr": "Accueil en français",
+      "es": "Accueil en espagnol"
+    },
     "primaryAria": "Principale",
     "footerAria": "Pied de page",
     "capabilities": "Expertises",
@@ -213,59 +223,36 @@
   "start": {
     "metaTitle": "Réserver un appel découverte gratuit | CrecyStudio",
     "metaDescription": "Réservez un appel découverte gratuit de 20 minutes avec CrecyStudio pour discuter du périmètre, de la faisabilité, du calendrier et de la meilleure prochaine étape.",
-    "heroLabel": "Appel gratuit de 20 min",
-    "heroTitle": "Parlons de ce que vous construisez.",
-    "heroSub": "Une conversation ciblée de 20 minutes sur le périmètre, la faisabilité, le calendrier et l’adéquation.",
-    "stepsLabel": "Ce qui se passe ensuite",
-    "step1Title": "Vous soumettez le formulaire",
-    "step1Body": "Nom, email et quelques lignes sur votre projet. Moins de deux minutes.",
-    "step2Title": "Nous examinons et répondons sous 24 heures",
-    "step2Body": "Vous recevrez une confirmation directe ou deux créneaux alternatifs.",
-    "step3Title": "On parle pendant 20 minutes",
-    "step3Body": "L’appel sert à clarifier le périmètre, les priorités, le calendrier et le budget, puis à recommander la bonne prochaine étape.",
-    "anchorsLabel": "Ce que ça coûte",
-    "anchor1Value": "Gratuit",
-    "anchor1Label": "L'appel découverte — sans carte bancaire, sans engagement",
-    "anchor2Value": "1 800 $",
-    "anchor2Label": "Sites web — prix fixe, propriété totale",
-    "anchor3Value": "Sur devis",
-    "anchor3Label": "Applications, portails et automatisations — définis ensemble lors de l'appel",
-    "riskReversal": "Si CrecyStudio n’est pas le bon choix, nous vous le dirons et vous orienterons vers une meilleure voie lorsque c’est possible.",
-    "formLabel": "Réserver votre appel",
     "nameLabel": "Votre nom",
     "namePlaceholder": "Marie Dupont",
     "emailLabel": "Adresse e-mail",
     "emailPlaceholder": "marie@entreprise.com",
-    "companyLabel": "Entreprise ou nom du projet",
-    "companyPlaceholder": "Optionnel",
-    "projectTypeLabel": "Qu'est-ce que vous construisez ?",
-    "projectTypes": {
-      "website": "Site web",
-      "ecommerce": "E-commerce",
-      "custom_app": "Application sur mesure",
-      "portal": "Portail client",
-      "automation": "Automatisation / systèmes",
-      "rescue": "Rescue de site",
-      "not_sure": "Pas encore sûr"
-    },
     "availabilityLabel": "Quand êtes-vous généralement disponible ?",
     "availabilityPlaceholder": "ex. mar/jeu après-midi CET, ou la plupart des matins en semaine",
     "slotPickerLabel": "Choisir un créneau",
     "slotPickerLoading": "Vérification des disponibilités…",
-    "slotPickerNoSlots": "Aucun créneau disponible — essayez un autre jour.",
     "slotPickerTimezone": "Tous les horaires en heure de l'Est (ET)",
     "slotLabelFormat": "{day} à {time} (HE)",
     "slotRequired": "Veuillez choisir une date et une heure.",
-    "successBodyScheduled": "Votre appel est confirmé. Une invitation Google Agenda arrive dans votre boîte mail.",
     "submit": "Demander un appel découverte",
     "submitting": "Envoi en cours…",
     "errorInvalidEmail": "Veuillez entrer une adresse e-mail valide.",
     "errorNameRequired": "Veuillez entrer votre nom.",
     "errorGeneric": "Une erreur est survenue. Veuillez réessayer ou envoyer un e-mail à hello@crecystudio.com.",
     "successTitle": "Demande reçue.",
-    "successBody": "Nous vous recontacterons sous 24 heures pour confirmer un créneau. Une copie de votre demande arrive dans votre boîte mail.",
-    "successDetail": "En attendant, découvrez comment fonctionne le studio.",
-    "successCta": "Voir le processus"
+    "successCta": "Voir le processus",
+    "heroTitle": "Réservez un appel gratuit de 20 minutes",
+    "heroSub": "Dites-nous ce que vous souhaitez créer. L’appel nous aidera à cerner votre besoin et à définir la suite.",
+    "goalLabel": "Que souhaitez-vous créer ou améliorer ?",
+    "goalPlaceholder": "Par exemple, un portail où vos clients suivent leurs commandes et déposent des fichiers.",
+    "goalRequired": "Indiquez ce que vous souhaitez créer ou améliorer.",
+    "slotPickerNoSlots": "Proposez quelques créneaux. Nous vous recontacterons pour confirmer l’heure.",
+    "availabilityRequired": "Indiquez quelques créneaux où vous êtes disponible.",
+    "slotTaken": "Ce créneau est indisponible. Choisissez une autre heure ou indiquez vos disponibilités.",
+    "reserve": "Réserver ce créneau",
+    "confirmedTitle": "Votre appel est confirmé",
+    "successBodyScheduled": "Votre appel de 20 minutes est réservé. Nous vous transmettrons les informations de connexion.",
+    "successBody": "Nous vous recontacterons sous 24 heures pour confirmer un créneau."
   },
   "home": {
     "metaTitle": "CrecyStudio | Sites web, SaaS, IA et logiciels sur mesure",
@@ -1134,6 +1121,7 @@
     }
   },
   "servicePage": {
+    "detailsInEnglish": "Les détails complets du service ci-dessous sont en anglais.",
     "goodFit": "Pour qui",
     "bestFit": "Idéal pour",
     "notFirstMove": "Pas le bon premier pas",
@@ -1271,6 +1259,7 @@
     }
   },
   "buildIntro": {
+    "unsurePrompt": "Vous hésitez ? Un appel gratuit de 20 minutes peut vous aider à choisir.",
     "metaTitle": "Planifier votre projet de site | CrecyStudio",
     "metaDescription": "Cinq questions rapides pour trouver la bonne configuration de site. Nous vous orientons ensuite vers le devis complet avec la bonne recommandation de départ.",
     "kicker": "Devis de site web",
@@ -1287,7 +1276,7 @@
       },
       "web_app": {
         "label": "Application web sur mesure",
-        "desc": "Tableau de bord, portail, outil interne, MVP."
+        "desc": "Outil interne, tableau de bord ou nouveau produit logiciel."
       },
       "automation": {
         "label": "Automatisation des flux",
@@ -1598,8 +1587,8 @@
       "body": "Si vous avez récemment soumis un devis, nous essaierons de rouvrir la page de réservation automatiquement."
     },
     "form": {
-      "title": "Réservez votre appel de découverte",
-      "subtitle": "Passons en revue la portée et assurons-nous que nous sommes alignés avant tout paiement.",
+      "title": "Demander un appel de cadrage",
+      "subtitle": "Indiquez vos disponibilités. Le studio examinera votre projet et vous recontactera pour confirmer un créneau.",
       "bestTimeLabel": "Meilleur moment de la journée *",
       "bestTimePlaceholder": "Choisissez",
       "bestTimes": {
@@ -1615,13 +1604,13 @@
       "notesLabel": "Notes pour l'appel (optionnel)",
       "notesPlaceholder": "Questions sur le devis ? Fonctionnalités spécifiques à discuter ?",
       "submitting": "Envoi...",
-      "submit": "Confirmer la demande",
+      "submit": "Envoyer la demande d’appel",
       "missingQuote": "Référence de devis manquante.",
       "submitError": "Échec de l'envoi"
     },
     "success": {
       "title": "Devis enregistré et appel demandé",
-      "body": "Votre devis est enregistré dans votre portail. Connectez-vous ou créez un compte gratuit avec la même adresse e-mail pour suivre l'état de votre projet.",
+      "body": "Le studio a reçu votre demande et confirmera un créneau. Ouvrez votre projet dans le portail client avec la même adresse e-mail.",
       "openPortal": "Ouvrir le portail",
       "createAccount": "Créer un compte",
       "logIn": "Se connecter"
@@ -2932,6 +2921,31 @@
     }
   },
   "work": {
+    "portfolioTitle": "Nos plateformes en pratique",
+    "portfolioIntro": "Découvrez le besoin métier, ce que CrecyStudio a livré et ce que chaque produit permet de faire aujourd’hui.",
+    "problem": "Le besoin",
+    "shipped": "Ce que nous avons construit",
+    "inUse": "Ce que la plateforme permet",
+    "portfolioCtaTitle": "Un processus que vous souhaitez améliorer ?",
+    "portfolioBrief": "Envoyer un descriptif d’application",
+    "proof": {
+      "korent": {
+        "problem": "Les loueurs doivent coordonner le stock, les réservations, les paiements et la livraison sans perdre le fil d’une commande.",
+        "outcome": "Les équipes consultent l’état des paiements, des documents et des livraisons dans le même dossier de location."
+      },
+      "couranr": {
+        "problem": "Les entreprises locales ont besoin de demander une livraison le jour même et de la suivre jusqu’à la remise.",
+        "outcome": "Elles peuvent suivre chaque livraison et retrouver les preuves d’enlèvement et de dépôt dans la même demande."
+      },
+      "couranrmarket": {
+        "problem": "Acheter auprès de commerces locaux suppose de coordonner les stocks et les créneaux de livraison.",
+        "outcome": "Les clients parcourent les produits locaux, choisissent un créneau et suivent leur commande."
+      },
+      "fleiko": {
+        "problem": "Les équipes de flotte doivent suivre l’activité des chauffeurs tout en gérant les véhicules et leur entretien.",
+        "outcome": "Les répartiteurs consultent les trajets et l’état des chauffeurs au même endroit que les dossiers de flotte."
+      }
+    },
     "metaTitle": "Projets web, SaaS & IA | CrecyStudio",
     "metaDescription": "Découvrez Korent, Couranr, Couranr Market et Fleiko — des produits SaaS, livraison, e-commerce et flotte conçus et exploités par CrecyStudio.",
     "kicker": "Sélection de réalisations",
@@ -2990,6 +3004,11 @@
     "ctaSecondary": "Planifier une application sur mesure"
   },
   "customAppIntake": {
+    "saasHeading": "Quel produit SaaS souhaitez-vous créer ?",
+    "briefIntro": "Envoyez votre descriptif. Après la relecture, vous pourrez demander un appel de cadrage.",
+    "optionalDetails": "Répondez aux questions pour lesquelles vous avez une réponse. Nous pourrons préciser le reste lors de l’appel.",
+    "notProvided": "Non renseigné",
+    "indicativeEstimate": "Toute estimation reste indicative jusqu’à la confirmation des utilisateurs, du périmètre et du calendrier.",
     "metaTitle": "Intake application web sur mesure | CrecyStudio",
     "metaDescription": "Dites-nous ce que vous construisez. Nous cadrons le bon engagement — sprint de découverte, MVP ou système complet — et planifions un appel pour parcourir les détails.",
     "kicker": "Application Web sur mesure",
@@ -3036,8 +3055,8 @@
     },
     "step4": {
       "nextStep": "Ce qui se passe ensuite",
-      "nextStepValue": "Un appel découverte de 30 minutes.",
-      "nextStepDetail": "Nous examinerons votre intake, préparerons des questions et définirons ensemble la portée, le calendrier et le bon point de départ.",
+      "nextStepValue": "Demandez un appel de cadrage.",
+      "nextStepDetail": "Envoyez votre descriptif, puis indiquez vos disponibilités. Nous examinerons le périmètre avant de confirmer un créneau.",
       "summaryLabel": "Résumé de votre projet",
       "summaryScope": "Portée :",
       "summaryStage": "Étape :",
@@ -3050,14 +3069,14 @@
       "phonePlaceholder": "+33 6 12 34 56 78",
       "privacyNote": "Nous utiliserons vos coordonnées uniquement pour ce projet. Aucune newsletter, aucun spam.",
       "postLaunchLabel": "Après le lancement, comment hébergement, maintenance et mises à jour doivent-ils être gérés ?",
-      "budgetFlexibilityLabel": "Si la bonne solution coûte 20 à 30 % de plus que la plage ci-dessus, êtes-vous ouvert à en discuter ?",
+      "budgetFlexibilityLabel": "Dans quelle mesure votre budget est-il flexible si le périmètre évolue ?",
       "budgetFlexibilityPlaceholder": "ex. Fixe — approuvé par le conseil · Flexible si le dossier commercial est solide"
     },
     "nav": {
       "back": "Retour",
       "continue": "Continuer",
       "submitting": "Envoi en cours...",
-      "submit": "Réserver un appel découverte"
+      "submit": "Passer à la demande d’appel"
     },
     "validation": {
       "validEmail": "Veuillez entrer une adresse courriel valide.",

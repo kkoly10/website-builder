@@ -355,7 +355,6 @@
 
 .hero {
   padding: clamp(4.5rem, 8vw, 7rem) 0 clamp(3.5rem, 6vw, 5rem);
-  border-bottom: 1px solid var(--rule);
   background: var(--paper);
 }
 
@@ -364,9 +363,7 @@
 .cardKicker,
 .darkStep,
 .legalMeta {
-  font: 600 11px/1.25 var(--font-body);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font: 600 .875rem/1.35 var(--font-body);
 }
 
 .title,
@@ -376,15 +373,13 @@
   font-family: var(--font-display);
   font-variation-settings: normal;
   font-weight: 600;
-  text-transform: uppercase;
 }
 
 .title {
-  max-width: 15ch;
-  margin-top: 1.25rem;
-  font-size: clamp(3.8rem, 7.5vw, 6.8rem);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  max-width: 23ch;
+  font-size: clamp(2.65rem, 6vw, 4.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
 }
 
 .intro {
@@ -399,9 +394,9 @@
 }
 
 .sectionTitle {
-  max-width: 18ch;
-  font-size: clamp(2.8rem, 5vw, 4.7rem);
-  line-height: 0.94;
+  max-width: 26ch;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.08;
   letter-spacing: -0.035em;
 }
 
@@ -475,12 +470,23 @@
   background: var(--surface);
 }
 
+.processSteps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 1.75rem 2.25rem;
+  margin: 1.75rem 0 0;
+  padding-inline-start: 1.35rem;
+}
+.processSteps li::marker { font-weight: 700; }
+.processSteps h2, .processNote h3 { margin: 0 0 .55rem; font: 650 1.15rem/1.25 var(--font-body); }
+.processSteps p, .processNote p { margin: 0; color: var(--ink-2); line-height: 1.65; }
+
 @media (max-width: 720px) {
   .title {
-    font-size: clamp(3rem, 13vw, 3.4rem);
+    font-size: clamp(2.55rem, 8vw, 3.4rem);
   }
 
   .sectionTitle {
-    font-size: clamp(2.5rem, 11vw, 3.35rem);
+    font-size: clamp(1.9rem, 7vw, 2.7rem);
   }
 }

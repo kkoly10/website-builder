@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+import styles from "../intake.module.css";
 
 type Props = { quoteId: string; quoteToken?: string };
 type SuccessState = { callRequestId?: string; nextUrl?: string } | null;
@@ -52,6 +55,7 @@ export default function BookClient({ quoteId, quoteToken }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<SuccessState>(null);
+  useProtectLocaleDraft(Boolean(bestTimeToCall || preferredTimes || notes), !success);
 
   useEffect(() => {
     const fromProp = (quoteId || "").trim();
@@ -101,6 +105,7 @@ export default function BookClient({ quoteId, quoteToken }: Props) {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (loading) return;
     if (!effectiveQuoteId) {
       setError(t("missingQuote"));
       return;
@@ -144,66 +149,53 @@ export default function BookClient({ quoteId, quoteToken }: Props) {
 
   if (success) {
     return (
-      <main className="container" style={{ paddingTop: "2rem", paddingBottom: "3rem", maxWidth: 760 }}>
-        <section className="panel" style={{ textAlign: "center", padding: "40px 20px" }}>
-          <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--accent-soft)", color: "var(--accent)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 24px", fontSize: 24 }}>✓</div>
-          <h2 className="h2" style={{ margin: 0, color: "var(--fg)" }}>{tSuccess("title")}</h2>
-          <p className="p" style={{ marginTop: 16, color: "var(--muted)" }}>{tSuccess("body")}</p>
-
-          <div style={{ marginTop: 32, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-            <a className="btn btnPrimary" href={nextUrl}>{tSuccess("openPortal")}</a>
-            <a className="btn btnGhost" href={signupHref}>{tSuccess("createAccount")}</a>
-            <a className="btn btnGhost" href={loginHref}>{tSuccess("logIn")}</a>
-          </div>
-        </section>
-      </main>
+      <div className={styles.page}>
+        <h1 className={styles.title}>{tSuccess("title")}</h1>
+        <p className={styles.lead}>{tSuccess("body")}</p>
+        <div className={styles.stepActions}>
+          <a className="btn btnPrimary" href={nextUrl}>{tSuccess("openPortal")}</a>
+          <Link className="btn btnQuiet" href={signupHref} prefetch={false}>{tSuccess("createAccount")}</Link>
+          <Link className="btn btnQuiet" href={loginHref} prefetch={false}>{tSuccess("logIn")}</Link>
+        </div>
+      </div>
     );
   }
 
   return (
-    <main className="container" style={{ paddingTop: "2rem", paddingBottom: "3rem", maxWidth: 760 }}>
-      <section className="panel">
-        <div className="panelHeader">
-          <h2 className="h2">{t("title")}</h2>
-          <p className="pDark">{t("subtitle")}</p>
+    <div className={styles.page}>
+      <header className={styles.intro}>
+        <h1 className={styles.title}>{t("title")}</h1>
+        <p className={styles.lead}>{t("subtitle")}</p>
+      </header>
+      <form onSubmit={onSubmit} className={styles.questions}>
+        <div className={styles.field}>
+          <label htmlFor="scoping-time">{t("bestTimeLabel")}</label>
+          <select id="scoping-time" className="select" value={bestTimeToCall} onChange={(e) => setBestTimeToCall(e.target.value)} required>
+            <option value="">{t("bestTimePlaceholder")}</option>
+            {BEST_TIME_KEYS.map((key) => <option key={key} value={key}>{tBestTimes(key)}</option>)}
+          </select>
         </div>
-
-        <div className="panelBody">
-          <form onSubmit={onSubmit}>
-            <div>
-              <div className="fieldLabel">{t("bestTimeLabel")}</div>
-              <select className="select" value={bestTimeToCall} onChange={(e) => setBestTimeToCall(e.target.value)} required>
-                <option value="">{t("bestTimePlaceholder")}</option>
-                {BEST_TIME_KEYS.map((k) => (
-                  <option key={k} value={k}>{tBestTimes(k)}</option>
-                ))}
-              </select>
-            </div>
-            <div className="grid2stretch">
-              <div>
-                <div className="fieldLabel">{t("preferredTimesLabel")}</div>
-                <input className="input" value={preferredTimes} onChange={(e) => setPreferredTimes(e.target.value)} placeholder={t("preferredTimesPlaceholder")} />
-              </div>
-              <div>
-                <div className="fieldLabel">{t("timezoneLabel")}</div>
-                <input className="input" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
-              </div>
-            </div>
-            <div>
-              <div className="fieldLabel">{t("notesLabel")}</div>
-              <textarea className="textarea" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder={t("notesPlaceholder")} />
-            </div>
-
-            {error && <div style={{ padding: 12, border: "1px solid var(--accent)", background: "var(--accent-bg)", color: "var(--accent-2)", fontWeight: 600 }}>{error}</div>}
-
-            <div style={{ marginTop: 12, display: "flex", gap: 12, justifyContent: "flex-end" }}>
-              <button className="btn btnPrimary" type="submit" disabled={loading || !effectiveQuoteId}>
-                {loading ? t("submitting") : t("submit")}
-              </button>
-            </div>
-          </form>
+        <div className={styles.columns}>
+          <div className={styles.field}>
+            <label htmlFor="scoping-availability">{t("preferredTimesLabel")}</label>
+            <input id="scoping-availability" className="input" value={preferredTimes} onChange={(e) => setPreferredTimes(e.target.value)} placeholder={t("preferredTimesPlaceholder")} />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="scoping-timezone">{t("timezoneLabel")}</label>
+            <input id="scoping-timezone" className="input" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
+          </div>
         </div>
-      </section>
-    </main>
+        <div className={styles.field}>
+          <label htmlFor="scoping-notes">{t("notesLabel")}</label>
+          <textarea id="scoping-notes" className="textarea" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder={t("notesPlaceholder")} />
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className={styles.actions}>
+          <button className={`btn btnPrimary ${styles.bookingButton}`} type="submit" disabled={loading || !effectiveQuoteId}>
+            {loading ? t("submitting") : t("submit")}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }

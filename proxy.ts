@@ -1,34 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
+import { isLocaleAgnosticPath, stripLocalePrefix } from "@/i18n/paths";
 import { updateSession } from "@/lib/supabase/proxy";
 
-const intlMiddleware = createIntlMiddleware(routing);
+const negotiateHomeLocale = createIntlMiddleware(routing);
+const selectExplicitLocale = createIntlMiddleware({ ...routing, localeDetection: false });
+const resolvePageLocale = createIntlMiddleware({ ...routing, localeDetection: false, localeCookie: false });
 
-// Routes whose path should NOT be rewritten by the i18n middleware. Anything
-// that lives under app/api, app/internal, app/portal, app/auth, app/dashboard,
-// app/editor, app/pie-lab, app/ai, or static asset paths must be left alone —
-// those routes are not under [locale] and must not get a locale prefix added.
-function isLocaleAgnostic(pathname: string) {
-  return (
-    pathname.startsWith("/api/") ||
-    pathname === "/api" ||
-    pathname.startsWith("/internal/") ||
-    pathname === "/internal" ||
-    pathname.startsWith("/portal/") ||
-    pathname === "/portal" ||
-    pathname.startsWith("/auth/") ||
-    pathname === "/auth" ||
-    pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/editor") ||
-    pathname.startsWith("/pie-lab") ||
-    pathname.startsWith("/ai/") ||
-    pathname === "/ai" ||
-    pathname === "/sitemap.xml" ||
-    pathname === "/robots.txt" ||
-    pathname === "/manifest.webmanifest" ||
-    pathname === "/apple-icon"
-  );
+function publicLocaleResponse(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const backgroundRequest = request.headers.has("rsc")
+    || request.headers.has("next-router-prefetch")
+    || request.headers.has("next-router-segment-prefetch")
+    || [request.headers.get("purpose"), request.headers.get("sec-purpose")].some((value) => value?.includes("prefetch"));
+
+  // Background navigation cannot update the preference in another tab.
+  // Only the entry homepage and explicit locale documents negotiate it.
+  if (!backgroundRequest && pathname === "/") return negotiateHomeLocale(request);
+  if (!backgroundRequest && stripLocalePrefix(pathname) !== pathname) return selectExplicitLocale(request);
+  return resolvePageLocale(request);
 }
 
 // ── CORS Configuration ──────────────────────────────────────────────
@@ -150,11 +141,12 @@ export async function proxy(request: NextRequest) {
   };
 
   let response: NextResponse;
-  if (isLocaleAgnostic(pathname)) {
+  const localeAgnostic = isLocaleAgnosticPath(pathname);
+  if (localeAgnostic) {
     response = await updateSession(request);
     stampHeaders(response);
   } else {
-    response = intlMiddleware(request);
+    response = publicLocaleResponse(request);
     if (response.headers.get("location")) {
       return response;
     }
@@ -180,7 +172,7 @@ export async function proxy(request: NextRequest) {
   // the HTTP header over the html lang attribute when deciding which version
   // to serve in localized SERPs; skip for API/internal/portal which aren't
   // customer-facing content surfaces.
-  if (!isLocaleAgnostic(pathname)) {
+  if (!localeAgnostic) {
     const localeFromPath = routing.locales.find(
       (code) => pathname === `/${code}` || pathname.startsWith(`/${code}/`)
     );

@@ -174,6 +174,7 @@ export type OpsPricingInput = {
 // full_client_portal).
 export type WebAppPricingInput = {
   projectDescription: string;
+  projectIntent?: "saas";
   targetUsers: string;          // "internal-team" | "paying-customers" | "both"
   userScale: string;
   stage: string;

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics/client";
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
 import styles from "../../intake.module.css";
 
 // Use the canonical LeadProjectType so this picker stays in sync with the
@@ -85,6 +86,7 @@ function isProjectType(value: string | null): value is ProjectType {
 
 export default function BuildIntroClient() {
   const t = useTranslations("buildIntro");
+  const common = useTranslations("common");
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -112,6 +114,8 @@ export default function BuildIntroClient() {
     contentReady: "some",
     budget: "not-sure",
   });
+
+  useProtectLocaleDraft(quiz);
 
   // Non-website deeplink: the URL had ?projectType=web_app|automation|ecommerce|
   // rescue on initial load. Redirect immediately to the lane intake and skip
@@ -167,6 +171,7 @@ export default function BuildIntroClient() {
             ? "2-3 weeks"
             : "4+ weeks",
       contentReady: contentMap[quiz.contentReady],
+      budget: quiz.budget,
     });
     return `/build?${params.toString()}`;
   }, [quiz, rec]);
@@ -205,6 +210,10 @@ export default function BuildIntroClient() {
             </li>
           ))}
         </ul>
+        <div className={styles.stepActions}>
+          <Link href="/start" className="btn btnQuiet">{common("bookCall")}</Link>
+          <p className={styles.note}>{t("unsurePrompt")}</p>
+        </div>
       </div>
     );
   }

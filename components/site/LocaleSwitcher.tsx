@@ -1,111 +1,90 @@
 "use client";
 
-import { useTransition } from "react";
-import { usePathname as useRawPathname, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import type { MouseEvent } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { hasLocale, useLocale, useTranslations } from "next-intl";
+import { explicitLocaleHref, isLocaleAgnosticPath, stripLocalePrefix } from "@/i18n/paths";
+import { routing, type Locale } from "@/i18n/routing";
+import { hasUnfinishedLocaleDraft } from "@/i18n/draftGuard";
 import { isEnglishOnlyPath } from "@/lib/seo/englishOnlyPaths";
 
-const LABELS: Record<string, string> = {
-  en: "EN",
-  fr: "FR",
-  es: "ES",
-};
-
-const FULL_LABELS: Record<string, string> = {
+const LANGUAGE_NAMES: Record<Locale, string> = {
   en: "English",
   fr: "Français",
   es: "Español",
 };
 
-// Routes that live OUTSIDE the [locale] segment. Switching locale on one of
-// these would 404 (e.g. /fr/portal does not exist), so we send the user to
-// the homepage in the target locale instead — a single intentional jump
-// beats a silent 404.
-const NON_LOCALIZED_PREFIXES = [
-  "/portal",
-  "/dashboard",
-  "/internal",
-  "/auth",
-  "/editor",
-  "/pie-lab",
-  "/ai",
-];
-
-function isNonLocalized(rawPath: string) {
-  return NON_LOCALIZED_PREFIXES.some(
-    (p) => rawPath === p || rawPath.startsWith(`${p}/`)
-  );
-}
-
-export default function LocaleSwitcher({
-  locale,
-  availableLocales,
-}: {
-  locale: string;
-  availableLocales: string[];
-}) {
-  const router = useRouter();
+export default function LocaleSwitcher({ footer = false }: { footer?: boolean }) {
+  const locale = useLocale();
   const t = useTranslations("nav");
-  // Use the raw (pre-i18n) pathname so we can detect routes that live outside
-  // the [locale] segment. The i18n usePathname strips the prefix and would
-  // make /portal indistinguishable from /websites.
-  const rawPathname = useRawPathname();
+  const pathname = stripLocalePrefix(usePathname() || "/");
   const searchParams = useSearchParams();
-  const [pending, startTransition] = useTransition();
+  const englishOnly = isEnglishOnlyPath(pathname);
+  const alternativeHome = englishOnly || isLocaleAgnosticPath(pathname);
 
-  function onChange(next: string) {
-    if (next === locale) return;
-    startTransition(() => {
-      // Preserve query string so flows that depend on params (e.g.
-      // /login?next=/portal, /reset-password?token=...) keep their context
-      // across a locale switch. Hash fragments are not exposed to server
-      // components — they are preserved by the browser on its own.
-      const qs = searchParams?.toString() ?? "";
-      const suffix = qs ? `?${qs}` : "";
+  function openLanguage(next: Locale) {
+    if (hasUnfinishedLocaleDraft() && !window.confirm(t("discardDraft"))) return;
 
-      if (isNonLocalized(rawPathname)) {
-        // Target route has no localized counterpart — bounce to home in the
-        // chosen locale. Query params from a non-localized page are unlikely
-        // to carry over meaningfully, so we drop them.
-        router.replace("/", { locale: next });
-        return;
-      }
-      // Build the locale-neutral pathname by stripping any leading locale
-      // segment, then let i18n routing re-prefix for the target locale.
-      const stripped =
-        rawPathname.replace(/^\/(?:en|fr|es)(?=\/|$)/, "") || "/";
+    const current = window.location;
+    const href = alternativeHome
+      ? explicitLocaleHref(next)
+      : explicitLocaleHref(next, stripLocalePrefix(current.pathname)) + current.search + current.hash;
 
-      // Blog and Locations are intentionally English-only. The old switcher
-      // could send a visitor from /blog to /fr/blog or /es/blog, which hard
-      // 404 by design. For those route families, switching away from English
-      // lands on the selected locale's homepage instead of a dead URL.
-      if (next !== "en" && isEnglishOnlyPath(stripped)) {
-        router.replace("/", { locale: next });
-        return;
-      }
-
-      router.replace(`${stripped}${suffix}`, { locale: next });
-    });
+    // The root document owns both the translation provider and <html lang>.
+    window.location.assign(href);
   }
 
-  return (
-    <label className="localeSwitcher" aria-label={t("language")}>
-      <span className="localeSwitcherLabel" aria-hidden="true">
-        {LABELS[locale] ?? locale.toUpperCase()}
-      </span>
-      <select
-        className="localeSwitcherSelect"
-        value={locale}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={pending}
-      >
-        {availableLocales.map((code) => (
-          <option key={code} value={code}>
-            {FULL_LABELS[code] ?? code}
-          </option>
-        ))}
-      </select>
-    </label>
+  function followLanguage(event: MouseEvent<HTMLAnchorElement>, next: Locale) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (next !== locale || alternativeHome) openLanguage(next);
+  }
+
+  if (!footer && !alternativeHome) {
+    return (
+      <label className="localeSwitcher">
+        <span className="localeSwitcherLabel" aria-hidden="true">{locale.toUpperCase()}</span>
+        <select
+          aria-label={t("language")}
+          className="localeSwitcherSelect"
+          value={locale}
+          onChange={(event) => {
+            const next = event.target.value;
+            if (next !== locale && hasLocale(routing.locales, next)) openLanguage(next);
+          }}
+        >
+          {routing.locales.map((code) => <option key={code} value={code}>{LANGUAGE_NAMES[code]}</option>)}
+        </select>
+      </label>
+    );
+  }
+
+  const search = searchParams?.toString();
+  const links = routing.locales.map((code) => (
+    <a
+      key={code}
+      href={explicitLocaleHref(code, alternativeHome ? "/" : pathname) + (!alternativeHome && search ? `?${search}` : "")}
+      hrefLang={code}
+      aria-current={!alternativeHome && code === locale ? "page" : undefined}
+      onClick={(event) => followLanguage(event, code)}
+    >
+      {alternativeHome ? t(`languageHome.${code}`) : <span lang={code}>{LANGUAGE_NAMES[code]}</span>}
+    </a>
+  ));
+  const notice = alternativeHome ? t(englishOnly ? "englishOnly" : "languageHomeNote") : null;
+
+  return footer ? (
+    <nav className="footerLanguages" aria-label={t("language")}>
+      {notice && <p className="localeNotice">{notice}</p>}
+      {links}
+    </nav>
+  ) : (
+    <details className="localeHomeOptions">
+      <summary className="localeSwitcher" aria-label={t("language")}>{locale.toUpperCase()}</summary>
+      <div className="navServicesPanel">
+        <p className="localeNotice">{notice}</p>
+        {links}
+      </div>
+    </details>
   );
 }

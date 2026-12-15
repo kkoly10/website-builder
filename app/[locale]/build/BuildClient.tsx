@@ -101,7 +101,8 @@ export default function BuildClient() {
     const mode = searchParams.get("mode"); const intent = searchParams.get("intent");
     const websiteType = searchParams.get("websiteType"); const pages = searchParams.get("pages");
     const timeline = searchParams.get("timeline"); const contentReady = searchParams.get("contentReady");
-    if (mode || intent || websiteType || pages || timeline) {
+    const budget = searchParams.get("budget");
+    if (mode || intent || websiteType || pages || timeline || contentReady || budget) {
       setForm((f) => ({
         ...f,
         mode: mode === "guided" || mode === "known" ? (mode as Mode) : f.mode,
@@ -109,6 +110,7 @@ export default function BuildClient() {
         websiteType: WEBSITE_TYPES.includes(websiteType as WebsiteType) ? (websiteType as WebsiteType) : f.websiteType,
         pages: PAGES.includes(pages as Pages) ? (pages as Pages) : f.pages,
         timeline: TIMELINES.includes(timeline as Timeline) ? (timeline as Timeline) : f.timeline,
+        budget: BUDGETS.includes(budget as Budget) ? (budget as Budget) : f.budget,
         contentReady: (["Ready", "Some", "Not ready"].includes(contentReady ?? "") ? contentReady : f.contentReady) as ContentReady,
       }));
       if (mode === "guided" || mode === "known") setStep(1);

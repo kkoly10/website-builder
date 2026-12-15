@@ -1,10 +1,12 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import RawLink from "next/link";
+import LocaleSwitcher from "@/components/site/LocaleSwitcher";
 
 export default function SiteFooter() {
   const t = useTranslations("footer");
   const tCommon = useTranslations("common");
+  const tNav = useTranslations("nav");
+  const locale = useLocale();
 
   return (
     <footer className="footer">
@@ -32,7 +34,7 @@ export default function SiteFooter() {
               <li><Link href="/saas">{t("links.saas")}</Link></li>
               <li><Link href="/ai-integration">{t("links.aiIntegration")}</Link></li>
               <li><Link href="/custom-web-apps">{t("links.customWebApps")}</Link></li>
-              <li><Link href="/systems">{t("links.systems")}</Link></li>
+              <li><Link href="/systems">{tNav("systems")}</Link></li>
               <li><Link href="/ecommerce">{t("links.ecommerce")}</Link></li>
               <li><Link href="/client-portals">{t("links.clientPortals")}</Link></li>
               <li><Link href="/website-rescue">{t("links.websiteRescue")}</Link></li>
@@ -53,12 +55,9 @@ export default function SiteFooter() {
           <div className="footerColumn">
             <h3 className="footerColumnHeading">{t("links.columnResources")}</h3>
             <ul>
-              {/* Blog is English-only — force locale="en" so /fr and /es
-                  don't route to non-existent /fr/blog and 404. */}
-              <li><RawLink href="/blog">{t("links.blog")}</RawLink></li>
+              <li><a href="/en/blog" hrefLang="en">{t("links.blog")}{locale !== "en" && ` ${tNav("inEnglish")}`}</a></li>
               <li><Link href="/faq">{t("links.faq")}</Link></li>
-              {/* /locations is English-only too — same forcing as /blog. */}
-              <li><RawLink href="/locations">{t("links.locations")}</RawLink></li>
+              <li><a href="/en/locations" hrefLang="en">{t("links.locations")}{locale !== "en" && ` ${tNav("inEnglish")}`}</a></li>
               <li><Link href="/coming-soon">{t("links.futureServices")}</Link></li>
             </ul>
           </div>
@@ -67,6 +66,7 @@ export default function SiteFooter() {
             <h3 className="footerColumnHeading">{t("links.columnGetStarted")}</h3>
             <ul>
               <li><Link href="/start">{t("links.start")}</Link></li>
+              <li><Link href="/build/intro">{tCommon("sendBrief")}</Link></li>
               <li><Link href="/contact">{t("links.contact")}</Link></li>
             </ul>
           </div>
@@ -103,11 +103,7 @@ export default function SiteFooter() {
             Mastodon-style verification); rel="noopener" closes a window
             handle leak when opening in a new tab.
           */}
-          <nav className="footerLanguages" aria-label="Language versions">
-            <RawLink href="/" hrefLang="en">English</RawLink>
-            <RawLink href="/fr" hrefLang="fr">Français</RawLink>
-            <RawLink href="/es" hrefLang="es">Español</RawLink>
-          </nav>
+          <LocaleSwitcher footer />
           <div className="footerSocial">
             <a
               href="https://www.facebook.com/profile.php?id=61590331942425"

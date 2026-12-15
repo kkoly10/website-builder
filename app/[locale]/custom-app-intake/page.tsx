@@ -22,10 +22,12 @@ export async function generateMetadata({
 
 export default async function CustomAppIntakePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ intent?: string | string[] }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <CustomAppIntakeClient />;
+  return <CustomAppIntakeClient isSaas={(await searchParams).intent === "saas"} />;
 }

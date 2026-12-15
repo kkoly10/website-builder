@@ -1,6 +1,7 @@
 {
   "common": {
     "siteName": "CrecyStudio",
+    "sendBrief": "Send a project brief",
     "home": "Home",
     "skipToMain": "Skip to main content",
     "openPortal": "Open portal",
@@ -24,7 +25,7 @@
     "saas": "SaaS",
     "ecommerce": "E-commerce",
     "websiteRescue": "Website rescue",
-    "systems": "Systems",
+    "systems": "Workflow automation",
     "aiIntegration": "AI integration",
     "customWebApps": "Custom web apps",
     "clientPortals": "Client portals",
@@ -36,6 +37,15 @@
     "clientPortal": "Client portal",
     "admin": "Admin",
     "language": "Language",
+    "discardDraft": "Switching languages clears this draft. Cancel to keep your answers.",
+    "englishOnly": "This page is available in English.",
+    "languageHomeNote": "Choose a language for the homepage.",
+    "inEnglish": "(in English)",
+    "languageHome": {
+      "en": "English homepage",
+      "fr": "French homepage",
+      "es": "Spanish homepage"
+    },
     "primaryAria": "Primary",
     "footerAria": "Footer",
     "capabilities": "Capabilities",
@@ -213,59 +223,36 @@
   "start": {
     "metaTitle": "Book a free discovery call | CrecyStudio",
     "metaDescription": "Book a free 20-minute discovery call with CrecyStudio to discuss scope, feasibility, timeline, and the right next step.",
-    "heroLabel": "Free 20-min call",
-    "heroTitle": "Let's talk about what you're building.",
-    "heroSub": "A focused 20-minute conversation about scope, feasibility, timeline, and fit.",
-    "stepsLabel": "What happens next",
-    "step1Title": "You submit the short form",
-    "step1Body": "Name, email, and a few lines about your project. Takes under two minutes.",
-    "step2Title": "We review and reply within 24 hours",
-    "step2Body": "You’ll get a direct confirmation or two alternative times.",
-    "step3Title": "We talk for 20 minutes",
-    "step3Body": "We use the call to clarify scope, priorities, timeline, and budget range, then recommend the right next step.",
-    "anchorsLabel": "What it costs",
-    "anchor1Value": "Free",
-    "anchor1Label": "The discovery call — no credit card, no commitment",
-    "anchor2Value": "$1,800",
-    "anchor2Label": "Websites — fixed price, full ownership",
-    "anchor3Value": "Custom",
-    "anchor3Label": "Web apps, portals, and automations — scoped together on the call",
-    "riskReversal": "If CrecyStudio is not the right fit, we’ll say so and point you toward a better path when we can.",
-    "formLabel": "Book your call",
     "nameLabel": "Your name",
     "namePlaceholder": "Jane Smith",
     "emailLabel": "Email address",
     "emailPlaceholder": "jane@company.com",
-    "companyLabel": "Company or project name",
-    "companyPlaceholder": "Optional",
-    "projectTypeLabel": "What are you building?",
-    "projectTypes": {
-      "website": "Website",
-      "ecommerce": "E-commerce",
-      "custom_app": "Custom app",
-      "portal": "Client portal",
-      "automation": "Automation / systems",
-      "rescue": "Site rescue",
-      "not_sure": "Not sure yet"
-    },
     "availabilityLabel": "When are you generally available?",
     "availabilityPlaceholder": "e.g. Tue/Thu afternoons ET, or most weekday mornings",
     "slotPickerLabel": "Pick a time",
     "slotPickerLoading": "Checking availability…",
-    "slotPickerNoSlots": "No times available — try another day.",
     "slotPickerTimezone": "All times Eastern Time (ET)",
     "slotLabelFormat": "{day} at {time} ET",
     "slotRequired": "Please pick a date and time.",
-    "successBodyScheduled": "Your call is booked. A Google Calendar invite is on its way to your inbox.",
     "submit": "Request a discovery call",
     "submitting": "Sending…",
     "errorInvalidEmail": "Please enter a valid email address.",
     "errorNameRequired": "Please enter your name.",
     "errorGeneric": "Something went wrong. Please try again or email hello@crecystudio.com.",
     "successTitle": "Request received.",
-    "successBody": "We’ll follow up within 24 hours to confirm a time. A copy of your request is on its way to your inbox.",
-    "successDetail": "In the meantime, take a look at how the studio works.",
-    "successCta": "See the process"
+    "successCta": "See the process",
+    "heroTitle": "Book a free 20-minute call",
+    "heroSub": "Tell us what you want to build. We’ll use the call to discuss fit and what to do next.",
+    "goalLabel": "What would you like to build or improve?",
+    "goalPlaceholder": "For example, a portal where clients can track orders and upload files.",
+    "goalRequired": "Tell us what you’d like to build or improve.",
+    "slotPickerNoSlots": "Share a few times that work for you. We’ll follow up to confirm.",
+    "availabilityRequired": "Enter a few times you’re available.",
+    "slotTaken": "That time is no longer available. Choose another time or share your availability.",
+    "reserve": "Reserve this time",
+    "confirmedTitle": "Your call is confirmed",
+    "successBodyScheduled": "Your 20-minute call is reserved. We’ll follow up with the joining details.",
+    "successBody": "We’ll follow up within 24 hours to confirm a time."
   },
   "home": {
     "metaTitle": "CrecyStudio | Websites, SaaS, AI & Custom Software",
@@ -1134,6 +1121,7 @@
     }
   },
   "servicePage": {
+    "detailsInEnglish": "The full service details below are in English.",
     "goodFit": "Good fit",
     "bestFit": "Best fit",
     "notFirstMove": "Not the first move",
@@ -1271,6 +1259,7 @@
     }
   },
   "buildIntro": {
+    "unsurePrompt": "Unsure which option fits? A free 20-minute call can help you choose.",
     "metaTitle": "Plan your website project | CrecyStudio",
     "metaDescription": "Five quick questions to find the right website setup. We'll route you into the full estimate flow with the right starting recommendation.",
     "kicker": "Website estimate",
@@ -1287,7 +1276,7 @@
       },
       "web_app": {
         "label": "Custom web app",
-        "desc": "Dashboard, portal, internal tool, MVP."
+        "desc": "Internal tool, dashboard, or new software product."
       },
       "automation": {
         "label": "Workflow automation",
@@ -1598,8 +1587,8 @@
       "body": "If you recently submitted an estimate, we'll try to reopen the booking page automatically."
     },
     "form": {
-      "title": "Book your discovery call",
-      "subtitle": "Let's review the scope and ensure we're aligned before any payment.",
+      "title": "Request a scoping call",
+      "subtitle": "Share when you’re available. The studio will review your brief and follow up to confirm a time.",
       "bestTimeLabel": "Best time of day *",
       "bestTimePlaceholder": "Select one",
       "bestTimes": {
@@ -1615,13 +1604,13 @@
       "notesLabel": "Notes for the call (optional)",
       "notesPlaceholder": "Questions about the quote? Specific features to discuss?",
       "submitting": "Submitting...",
-      "submit": "Confirm Request",
+      "submit": "Send call request",
       "missingQuote": "Missing quote reference.",
       "submitError": "Failed to submit"
     },
     "success": {
       "title": "Quote Saved & Call Requested",
-      "body": "Your quote is saved in your portal. Log in or create a free account using the same email address to track your project status.",
+      "body": "The studio received your request and will confirm a time. Use the same email to open your project in the client portal.",
       "openPortal": "Open Portal",
       "createAccount": "Create Account",
       "logIn": "Log in"
@@ -2932,6 +2921,31 @@
     }
   },
   "work": {
+    "portfolioTitle": "Selected platform work",
+    "portfolioIntro": "See the workflow behind each product, what CrecyStudio built, and what operators can do with it today.",
+    "problem": "The problem",
+    "shipped": "What we built",
+    "inUse": "What it makes possible",
+    "portfolioCtaTitle": "Have a workflow you want to improve?",
+    "portfolioBrief": "Send a custom app brief",
+    "proof": {
+      "korent": {
+        "problem": "Rental teams need to coordinate inventory, bookings, payments, and delivery without losing track of an order.",
+        "outcome": "Operators can see payment, document, and fulfillment status from the same rental record."
+      },
+      "couranr": {
+        "problem": "Local businesses need a way to request same-day delivery and follow it through handoff.",
+        "outcome": "Businesses can track deliveries and review pickup and drop-off evidence from the same request."
+      },
+      "couranrmarket": {
+        "problem": "Buying from local inventory involves coordinating what’s in stock with when it can be delivered.",
+        "outcome": "Shoppers can browse local products, choose delivery windows, and track their orders."
+      },
+      "fleiko": {
+        "problem": "Fleet teams need to see driver activity while staying on top of vehicle and maintenance records.",
+        "outcome": "Dispatchers can see active routes and driver status together, alongside the fleet’s records."
+      }
+    },
     "metaTitle": "Web, SaaS & AI Projects | CrecyStudio",
     "metaDescription": "Explore Korent, Couranr, Couranr Market and Fleiko — production SaaS, delivery, e-commerce and fleet systems built and operated by CrecyStudio.",
     "kicker": "Selected work",
@@ -2990,6 +3004,11 @@
     "ctaSecondary": "Plan a custom app"
   },
   "customAppIntake": {
+    "saasHeading": "What SaaS product are you building?",
+    "briefIntro": "Send your project brief first. You can request a scoping call after review.",
+    "optionalDetails": "Answer what you know. You can discuss the remaining details on the call.",
+    "notProvided": "Not provided",
+    "indicativeEstimate": "Any estimate is preliminary until we confirm the users, scope, and timeline.",
     "metaTitle": "Custom web app intake | CrecyStudio",
     "metaDescription": "Tell us what you're building. We'll scope the right engagement — discovery sprint, MVP, or full system — and schedule a call to walk through the details.",
     "kicker": "Custom Web App",
@@ -3036,8 +3055,8 @@
     },
     "step4": {
       "nextStep": "What happens next",
-      "nextStepValue": "A 30-minute discovery call.",
-      "nextStepDetail": "We'll review your intake, prepare questions, and walk through scope, timeline, and the right starting point together.",
+      "nextStepValue": "Request a scoping call.",
+      "nextStepDetail": "Send your brief, then share when you can talk. We’ll review your scope and confirm a time.",
       "summaryLabel": "Your project summary",
       "summaryScope": "Scope:",
       "summaryStage": "Stage:",
@@ -3049,7 +3068,7 @@
       "phoneLabel": "Phone (optional)",
       "phonePlaceholder": "(555) 555-5555",
       "postLaunchLabel": "After launch, how should hosting, maintenance, and updates be handled?",
-      "budgetFlexibilityLabel": "If the right solution costs 20–30% more than the range above, are you open to a conversation about it?",
+      "budgetFlexibilityLabel": "How flexible is your budget if the scope changes?",
       "budgetFlexibilityPlaceholder": "e.g. Fixed — this is board-approved · Flexible if the business case is clear",
       "privacyNote": "We'll only use your contact info to follow up on this project. No newsletters, no spam."
     },
@@ -3057,7 +3076,7 @@
       "back": "Back",
       "continue": "Continue",
       "submitting": "Submitting...",
-      "submit": "Book discovery call"
+      "submit": "Continue to call request"
     },
     "validation": {
       "validEmail": "Please enter a valid email address.",

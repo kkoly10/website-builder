@@ -12,10 +12,6 @@ async function fillByPlaceholder(page: Page, placeholder: string, value: string)
   await page.locator(`[placeholder="${placeholder}"]`).fill(value);
 }
 
-async function clickPill(page: Page, label: string) {
-  await page.getByRole("button", { name: label }).first().click();
-}
-
 // Uses the primary CTA button in each form — avoids matching Next.js dev tools
 async function clickNext(page: Page) {
   await page.locator("button.btnPrimary").first().click();
@@ -31,21 +27,25 @@ async function waitForText(page: Page, pattern: RegExp | string) {
 
 // ─── /start — discovery call booking ────────────────────────────────────────
 
-test("Start page — discovery call booking", async ({ page }) => {
+test("Start page — asks for availability when the calendar is empty", async ({ page }) => {
+  await page.route("**/api/book-discovery-call/slots", (route) => route.fulfill({ json: { ok: true, slots: [] } }));
+  await page.route("**/api/book-discovery-call", (route) => {
+    expect(route.request().postDataJSON()).toMatchObject({
+      email: "taylor@example.test",
+      projectGoal: "Track work requests for a small team.",
+      availabilityNote: "Tuesday or Thursday mornings ET",
+    });
+    return route.fulfill({ json: { ok: true, status: "pending" } });
+  });
   await page.goto("/start");
   await expect(page.locator("h1")).toBeVisible();
 
   await fill(page, "#dc-name", "Alex Dupont");
-  await fill(page, "#dc-email", EMAIL);
-  await fill(page, "#dc-company", "Dupont Consulting");
-
-  await clickPill(page, "Custom app");
-
-  await fill(page, "#dc-avail", "Tuesday or Thursday mornings ET");
-
-  await page.getByRole("button", { name: /request my discovery call/i }).click();
-
-  await waitForText(page, /you're on the list/i);
+  await fill(page, "#dc-email", "taylor@example.test");
+  await fill(page, "#dc-goal", "Track work requests for a small team.");
+  await fill(page, "#dc-availability", "Tuesday or Thursday mornings ET");
+  await page.getByRole("button", { name: "Request a discovery call" }).click();
+  await waitForText(page, "Request received.");
 });
 
 // ─── /rescue-intake ─────────────────────────────────────────────────────────

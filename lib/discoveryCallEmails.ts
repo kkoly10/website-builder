@@ -142,6 +142,7 @@ export function buildDiscoveryAdminEmail(
   availabilityNote: string | null,
   slotLabel: string | null,
   meetUrl?: string | null,
+  projectGoal?: string | null,
 ): string {
   const s = (v: string | null) => escHtml(v || "—");
   const adminUrl = `${SITE_URL}/internal/admin`;
@@ -157,6 +158,7 @@ export function buildDiscoveryAdminEmail(
     ["Email", `<a href="mailto:${escHtml(email)}" style="color:#111111">${escHtml(email)}</a>`],
     ["Company", s(company)],
     ["Building", s(projectType)],
+    ...(projectGoal ? [["Project goal", s(projectGoal)] as [string, string]] : []),
     [slotLabel ? "Scheduled" : "Availability", slotLabel ? `<strong>${s(slotLabel)}</strong>` : s(availabilityNote)],
     ...(meetRow ? [meetRow] : []),
     ["Call ID", `<span style="font-family:monospace;font-size:12px;color:#888888">${escHtml(callId)}</span>`],

@@ -63,6 +63,7 @@
 .heroIntro {
   font-size: clamp(1.05rem, 1.5vw, 1.2rem);
 }
+.translationNote { color: var(--muted); font-size: .9rem; }
 
 .heroActions {
   display: flex;

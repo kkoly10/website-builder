@@ -23,6 +23,7 @@
 
 .heroTitle,
 .sectionTitle,
+.project h2,
 .project h3,
 .step h3 {
   font-family: var(--font-display);
@@ -154,6 +155,11 @@ figure .caption {
   width: 100%;
   margin-bottom: 0.25rem;
 }
+.project h2 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.65rem); }
+.workNarrative { display: grid; gap: .9rem; margin: 0; color: var(--ink-2); }
+.workNarrative dt { font-weight: 650; }
+.workNarrative dd { margin: .25rem 0 0; line-height: 1.6; }
+.workLinks { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.25rem; }
 
 .projectImage {
   display: grid;

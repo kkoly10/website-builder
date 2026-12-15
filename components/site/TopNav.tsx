@@ -1,379 +1,147 @@
 "use client";
 
-import { Link, usePathname } from "@/i18n/navigation";
 import RawLink from "next/link";
-import { useTranslations } from "next-intl";
+import { hasLocale, useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
 import BrandLogo from "@/components/brand/BrandLogo";
 import LocaleSwitcher from "@/components/site/LocaleSwitcher";
-import { useEffect, useRef, useState } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { explicitLocaleHref } from "@/i18n/paths";
+import { routing } from "@/i18n/routing";
 
-type TopNavProps = {
-  admin: boolean;
-  portalHref: string;
-  startProjectHref: string;
-  userEmail: string | null;
-  locale: string;
-  availableLocales: string[];
-};
+type TopNavProps = { admin: boolean; portalHref: string; userEmail: string | null };
 
-type NavItem = {
-  href: string;
-  label: string;
-  matchPrefix?: string;
-  raw?: boolean;
-};
+const SERVICES = [
+  ["/websites", "websites"],
+  ["/saas", "saas"],
+  ["/custom-web-apps", "customWebApps"],
+  ["/client-portals", "clientPortals"],
+  ["/systems", "systems"],
+  ["/ai-integration", "aiIntegration"],
+  ["/ecommerce", "ecommerce"],
+  ["/website-rescue", "websiteRescue"],
+] as const;
 
-function cx(...classes: Array<string | false | undefined>) {
-  return classes.filter(Boolean).join(" ");
-}
-
-function isActivePath(pathname: string, href: string, matchPrefix?: string) {
-  if (matchPrefix) {
-    return pathname === matchPrefix || pathname.startsWith(matchPrefix + "/");
-  }
-
-  if (href === "/") {
-    return pathname === "/";
-  }
-
-  return pathname === href || pathname.startsWith(href + "/");
-}
-
-function NavLink({
-  raw,
-  ...props
-}: { raw?: boolean } & React.ComponentProps<typeof Link>) {
-  if (raw) {
-    return <RawLink {...(props as React.ComponentProps<typeof RawLink>)} />;
-  }
-  return <Link {...props} />;
-}
-
-export default function TopNav({
-  admin,
-  portalHref,
-  startProjectHref,
-  userEmail,
-  locale,
-  availableLocales,
-}: TopNavProps) {
+export default function TopNav({ admin, portalHref, userEmail }: TopNavProps) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const locale = useLocale();
   const t = useTranslations("nav");
-  const tCommon = useTranslations("common");
-  const mobileMenuRef = useRef<HTMLDetailsElement>(null);
-  const servicesWrapRef = useRef<HTMLDivElement>(null);
+  const common = useTranslations("common");
+  const mobileMenu = useRef<HTMLDetailsElement>(null);
+  const mobileTrigger = useRef<HTMLElement>(null);
+  const servicesMenu = useRef<HTMLDivElement>(null);
+  const servicesTrigger = useRef<HTMLButtonElement>(null);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const homeHref = explicitLocaleHref(hasLocale(routing.locales, locale) ? locale : routing.defaultLocale);
+
+  function closeMobileMenu() {
+    mobileMenu.current?.removeAttribute("open");
+  }
 
   useEffect(() => {
-    if (mobileMenuRef.current) {
-      mobileMenuRef.current.removeAttribute("open");
-    }
     setServicesOpen(false);
+    closeMobileMenu();
   }, [pathname]);
 
   useEffect(() => {
     if (!servicesOpen) return;
-
-    function onDocClick(e: MouseEvent) {
-      if (!servicesWrapRef.current) return;
-      if (!servicesWrapRef.current.contains(e.target as Node)) {
-        setServicesOpen(false);
-      }
+    function closeOutside(event: PointerEvent) {
+      if (!servicesMenu.current?.contains(event.target as Node)) setServicesOpen(false);
     }
-
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setServicesOpen(false);
-    }
-
-    document.addEventListener("click", onDocClick);
-    document.addEventListener("keydown", onKey);
-
-    return () => {
-      document.removeEventListener("click", onDocClick);
-      document.removeEventListener("keydown", onKey);
-    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
   }, [servicesOpen]);
 
-  const serviceItems: NavItem[] = [
-    { href: "/websites", label: t("websites") },
-    { href: "/saas", label: t("saas") },
-    { href: "/ai-integration", label: t("aiIntegration") },
-    { href: "/custom-web-apps", label: t("customWebApps") },
-    { href: "/systems", label: t("systems") },
-    { href: "/ecommerce", label: t("ecommerce") },
-    { href: "/client-portals", label: t("clientPortals") },
-    { href: "/website-rescue", label: t("websiteRescue") },
-  ];
+  function coreLink(href: string, label: string, mobile = false) {
+    const selected = active(href);
+    const className = mobile
+      ? selected ? "mobileMenuLinkActive" : undefined
+      : selected ? "topNavLink topNavLinkActive" : "topNavLink";
 
-  const navItems: NavItem[] = [
-    { href: "/care-plans", label: t("carePlans") },
-    { href: "/process", label: t("process") },
-    { href: "/work", label: t("work") },
-    { href: "/faq", label: t("faq") },
-  ];
-
-  if (userEmail) {
-    navItems.push({
-      href: portalHref,
-      label: t("clientPortal"),
-      matchPrefix: "/portal",
-      raw: true,
-    });
+    return (
+      <Link href={href} className={className} aria-current={selected ? "page" : undefined} onClick={mobile ? closeMobileMenu : undefined}>
+        {label}
+      </Link>
+    );
   }
 
-  if (admin) {
-    navItems.push({
-      href: "/internal/admin",
-      label: t("admin"),
-      matchPrefix: "/internal/admin",
-      raw: true,
-    });
+  function serviceLinks(mobile = false) {
+    return SERVICES.map(([href, label]) => (
+      <Link key={href} href={href}
+        className={mobile ? undefined : "navServicesItem"}
+        aria-current={active(href) ? "page" : undefined}
+        onClick={mobile ? closeMobileMenu : () => setServicesOpen(false)}>
+        {t(label)}
+      </Link>
+    ));
   }
 
-  const servicesActive = serviceItems.some((item) =>
-    isActivePath(pathname, item.href, item.matchPrefix),
-  );
-
-  const homePortalLinks = (
+  const accountAction = userEmail ? (
     <>
-      {userEmail ? (
-        <RawLink href={portalHref} className="topNavLink">
-          {t("clientPortal")}
-        </RawLink>
-      ) : null}
-      {admin ? (
-        <RawLink href="/internal/admin" className="topNavLink">
-          {t("admin")}
-        </RawLink>
-      ) : null}
+      <RawLink href={portalHref} className="btn btnPrimary">{common("openPortal")}</RawLink>
+      {admin && <RawLink href="/internal/admin" className="navUtility">{t("admin")}</RawLink>}
+      <form action="/auth/signout" method="post" className="navForm">
+        <button type="submit" className="navUtility">{common("signOut")}</button>
+      </form>
     </>
-  );
+  ) : <Link href={portalHref} className="navUtility">{common("login")}</Link>;
 
   return (
-    <header className={cx("topNav", isHome && "topNavHome")}>
+    <header className="topNav">
       <div className="topNavInner">
-        <BrandLogo href="/" />
+        <BrandLogo href={homeHref} />
 
-        <nav className="navDesktop" aria-label={t("primaryAria")}>
-          <div className="navLinks">
-            {isHome ? (
-              <>
-                <a href="#work" className="topNavLink">
-                  {t("work")}
-                </a>
-                <a href="#capabilities" className="topNavLink">
-                  {t("capabilities")}
-                </a>
-                <a href="#process" className="topNavLink">
-                  {t("process")}
-                </a>
-                <Link href="/about" className="topNavLink">
-                  {t("about")}
-                </Link>
-                {homePortalLinks}
-              </>
-            ) : (
-              <>
-                <div
-                  ref={servicesWrapRef}
-                  className="navServicesWrap"
-                  onMouseEnter={() => setServicesOpen(true)}
-                  onMouseLeave={() => setServicesOpen(false)}
-                >
-                  <button
-                    type="button"
-                    className={cx(
-                      "topNavLink",
-                      "navServicesTrigger",
-                      servicesActive && "topNavLinkActive",
-                    )}
-                    aria-haspopup="menu"
-                    aria-expanded={servicesOpen}
-                    aria-label={t("servicesAria")}
-                    onClick={() => setServicesOpen((open) => !open)}
-                  >
-                    {t("services")}
-                    <span className="navServicesChevron" aria-hidden="true">
-                      ▾
-                    </span>
-                  </button>
-
-                  {servicesOpen ? (
-                    <div className="navServicesPanel" role="menu">
-                      {serviceItems.map((item) => {
-                        const active = isActivePath(
-                          pathname,
-                          item.href,
-                          item.matchPrefix,
-                        );
-
-                        return (
-                          <NavLink
-                            key={item.label}
-                            href={item.href}
-                            raw={item.raw}
-                            role="menuitem"
-                            className={cx(
-                              "navServicesItem",
-                              active && "navServicesItemActive",
-                            )}
-                            aria-current={active ? "page" : undefined}
-                            onClick={() => setServicesOpen(false)}
-                          >
-                            {item.label}
-                          </NavLink>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                </div>
-
-                {navItems.map((item) => {
-                  const active = isActivePath(
-                    pathname,
-                    item.href,
-                    item.matchPrefix,
-                  );
-
-                  return (
-                    <NavLink
-                      key={item.label}
-                      href={item.href}
-                      raw={item.raw}
-                      className={cx("topNavLink", active && "topNavLinkActive")}
-                      aria-current={active ? "page" : undefined}
-                    >
-                      {item.label}
-                    </NavLink>
-                  );
-                })}
-              </>
-            )}
+        <nav className="navDesktop navLinks" aria-label={t("primaryAria")}>
+          {coreLink("/work", t("work"))}
+          <div ref={servicesMenu} className="navServicesWrap" onKeyDown={(event) => {
+            if (event.key !== "Escape" || !servicesOpen) return;
+            setServicesOpen(false);
+            servicesTrigger.current?.focus();
+          }} onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setServicesOpen(false);
+          }}>
+            <button type="button" ref={servicesTrigger}
+              className={SERVICES.some(([href]) => active(href)) ? "topNavLink navServicesTrigger topNavLinkActive" : "topNavLink navServicesTrigger"}
+              aria-expanded={servicesOpen} aria-controls="desktop-services"
+              onClick={() => setServicesOpen((open) => !open)}>
+              {t("services")} <span className="navServicesChevron" aria-hidden="true">▾</span>
+            </button>
+            <div id="desktop-services" className="navServicesPanel" hidden={!servicesOpen}>{serviceLinks()}</div>
           </div>
+          {coreLink("/process", t("process"))}
+          {coreLink("/about", t("about"))}
         </nav>
 
         <div className="navDesktop navDesktopCta">
-          {!userEmail ? (
-            <a
-              href="tel:+15405738366"
-              className="topNavLink navPhoneLink"
-              aria-label="Call CrecyStudio at (540) 573-8366"
-            >
-              (540) 573-8366
-            </a>
-          ) : null}
-          <LocaleSwitcher locale={locale} availableLocales={availableLocales} />
-          {userEmail ? (
-            <>
-              <RawLink href={portalHref} className="btn btnGhost">
-                {tCommon("openPortal")}
-              </RawLink>
-              <form action="/auth/signout" method="post" className="navForm">
-                <button type="submit" className="btn btnGhost">
-                  {tCommon("signOut")}
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <Link href="/login" className="btn btnGhost">
-                {tCommon("login")}
-              </Link>
-              <Link href={startProjectHref} className="btn btnPrimary">
-                {tCommon("startProject")}
-              </Link>
-            </>
-          )}
+          <LocaleSwitcher />
+          {accountAction}
+          {!userEmail && <Link href="/start" className="btn btnPrimary">{common("bookCall")}</Link>}
         </div>
 
-        {!userEmail ? (
-          <a
-            href="tel:+15405738366"
-            className="mobileBookCall"
-            aria-label="Call CrecyStudio at (540) 573-8366"
-          >
-            (540) 573-8366
-          </a>
-        ) : null}
+        {!userEmail && <Link href="/start" className="mobileBookCall">{common("bookCall")}</Link>}
 
-        <details className="mobileMenu" ref={mobileMenuRef}>
-          <summary className="mobileMenuSummary" aria-label={tCommon("openMenu")}>
-            <span />
-            <span />
-            <span />
+        <details className="mobileMenu" ref={mobileMenu} onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.defaultPrevented) return;
+          closeMobileMenu();
+          mobileTrigger.current?.focus();
+        }}>
+          <summary ref={mobileTrigger} className="mobileMenuSummary" aria-label={common("openMenu")}>
+            <span /><span /><span />
           </summary>
-
           <div className="mobileMenuPanel">
-            <div className="mobileMenuLinks">
-              {isHome ? (
-                <>
-                  <a href="#work" onClick={() => mobileMenuRef.current?.removeAttribute("open")}>{t("work")}</a>
-                  <a href="#capabilities" onClick={() => mobileMenuRef.current?.removeAttribute("open")}>{t("capabilities")}</a>
-                  <a href="#process" onClick={() => mobileMenuRef.current?.removeAttribute("open")}>{t("process")}</a>
-                  <Link href="/about">{t("about")}</Link>
-                </>
-              ) : (
-                [...serviceItems, ...navItems].map((item) => {
-                  const active = isActivePath(
-                    pathname,
-                    item.href,
-                    item.matchPrefix,
-                  );
-
-                  return (
-                    <NavLink
-                      key={item.label}
-                      href={item.href}
-                      raw={item.raw}
-                      className={active ? "mobileMenuLinkActive" : undefined}
-                      aria-current={active ? "page" : undefined}
-                    >
-                      {item.label}
-                    </NavLink>
-                  );
-                })
-              )}
-
-              {isHome && userEmail ? (
-                <RawLink href={portalHref}>{t("clientPortal")}</RawLink>
-              ) : null}
-              {isHome && admin ? (
-                <RawLink href="/internal/admin">{t("admin")}</RawLink>
-              ) : null}
-
-              <LocaleSwitcher locale={locale} availableLocales={availableLocales} />
-
-              {userEmail ? (
-                <>
-                  <RawLink
-                    href={portalHref}
-                    className="btn btnPrimary mobileMenuPrimary"
-                  >
-                    {tCommon("openPortal")}
-                  </RawLink>
-                  <form action="/auth/signout" method="post" className="mobileMenuForm">
-                    <button type="submit" className="btn btnGhost mobileMenuSignout">
-                      {tCommon("signOut")}
-                    </button>
-                  </form>
-                </>
-              ) : (
-                <>
-                  <Link href="/start" className="btn btnAccent mobileMenuBookCall">
-                    {tCommon("bookCall")}
-                  </Link>
-                  <Link href="/login" className="btn btnGhost mobileMenuSignout">
-                    {tCommon("login")}
-                  </Link>
-                  <Link
-                    href={startProjectHref}
-                    className="btn btnPrimary mobileMenuPrimary"
-                  >
-                    {tCommon("startProject")}
-                  </Link>
-                </>
-              )}
+            <nav className="mobileMenuLinks" aria-label={t("primaryAria")}>
+              {coreLink("/work", t("work"), true)}
+              <details className="mobileServices">
+                <summary>{t("services")}</summary>
+                {serviceLinks(true)}
+              </details>
+              {coreLink("/process", t("process"), true)}
+              {coreLink("/about", t("about"), true)}
+            </nav>
+            <div className="mobileMenuUtility">
+              <LocaleSwitcher />
+              {accountAction}
             </div>
           </div>
         </details>

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 type BrandLogoProps = {
   href?: string;
   showTag?: boolean;
@@ -30,7 +28,7 @@ export default function BrandLogo({
   const word = onDark ? "var(--cs-muted-2)" : "var(--cs-brand-taupe)";
 
   return (
-    <Link href={href} className="brandLogo" aria-label="CrecyStudio home">
+    <a href={href} className="brandLogo" aria-label="CrecyStudio home">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 232 50"
@@ -63,6 +61,6 @@ export default function BrandLogo({
       {showTag ? (
         <span className="brandLogoSub">Websites, apps, systems</span>
       ) : null}
-    </Link>
+    </a>
   );
 }
