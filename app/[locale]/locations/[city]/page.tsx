@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import CustomerHeading from "@/components/site/CustomerHeading";
 import StructuredData from "@/components/seo/StructuredData";
 import {
   breadcrumbListNode,
@@ -117,13 +118,6 @@ function buildLocationGraph(location: Location) {
 // have a global .checkGrid class — coming-soon uses the same name
 // but it's effectively unstyled there. Inline keeps the layout
 // predictable without introducing another CSS module just for this.
-const SERVICE_GRID_STYLE: React.CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-  gap: 12,
-  marginTop: 16,
-};
-
 export default async function CityLocationPage({
   params,
 }: {
@@ -140,38 +134,14 @@ export default async function CityLocationPage({
   return (
     <>
       <StructuredData graph={graph} />
-      <main className="container section">
-        <nav style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
-          <Link href="/" style={{ color: "inherit" }}>Home</Link>
-          {" / "}
-          <Link href="/locations" style={{ color: "inherit" }}>Locations</Link>
-          {" / "}
-          <span>{location.shortName}</span>
-        </nav>
-
-        <div className="kicker">
-          <span className="kickerDot" aria-hidden="true" />
-          CrecyStudio · Local
-        </div>
-
-        <h1 className="h1" style={{ marginTop: 12 }}>
-          Web design &amp; AI integration in {location.shortName}
-        </h1>
-
-        <p className="p" style={{ maxWidth: 720, marginTop: 16 }}>
-          {location.intro}
-        </p>
-
-        {location.distanceFromHomeMiles != null && (
-          <p className="smallNote" style={{ marginTop: 8 }}>
-            ~{location.distanceFromHomeMiles} miles from our Stafford, VA studio.
-          </p>
-        )}
-
-        <div style={{ height: 32 }} />
-
-        <section>
-          <h2 className="h2">Why {location.shortName} businesses pick CrecyStudio</h2>
+      <div className="customerFrame">
+        <nav className="customerBreadcrumb" aria-label="Breadcrumb"><Link href="/locations">Locations</Link></nav>
+        <CustomerHeading title={`Web design and AI integration in ${location.shortName}`} description={location.intro}
+          meta={location.distanceFromHomeMiles != null ? `${location.distanceFromHomeMiles} miles from our Stafford, VA studio` : undefined}>
+          <div className="customerActions"><Link href="/start" className="btn btnPrimary">Book a call</Link></div>
+        </CustomerHeading>
+        <section className="customerDocument">
+          <h2 className="customerSectionTitle">Why {location.shortName} businesses pick CrecyStudio</h2>
           <ul style={{ marginTop: 16, paddingLeft: 20, lineHeight: 1.8 }}>
             {location.whyLocal.map((reason, i) => (
               <li key={i} className="p" style={{ marginBottom: 8 }}>{reason}</li>
@@ -179,47 +149,22 @@ export default async function CityLocationPage({
           </ul>
         </section>
 
-        <div style={{ height: 48 }} />
-
-        <section>
-          <h2 className="h2">What we build for {location.shortName} clients</h2>
-          <div style={SERVICE_GRID_STYLE}>
+        <section className="customerSection">
+          <h2 className="customerSectionTitle">What we build for {location.shortName} clients</h2>
+          <div className="customerList">
             {SERVICES.map((service) => (
               <Link
                 key={service.slug}
                 href={service.href}
-                className="panel"
-                style={{ display: "block", padding: 16, textDecoration: "none" }}
               >
-                <div style={{ fontWeight: 700, fontSize: 16 }}>{service.name}</div>
-                <div className="smallNote" style={{ marginTop: 6 }}>{service.blurb}</div>
+                <h3>{service.name}</h3><p>{service.blurb}</p>
               </Link>
             ))}
           </div>
         </section>
 
-        <div style={{ height: 48 }} />
-
-        <section className="panel" style={{ padding: 24 }}>
-          <h2 className="h2">Start a project from {location.shortName}</h2>
-          <p className="p" style={{ marginTop: 12 }}>
-            Book a free 20-minute discovery call. No pitch, no commitment — just a
-            conversation about what you&apos;re building.
-          </p>
-          <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
-            <Link href="/book" className="btn btnPrimary">
-              Book discovery call
-            </Link>
-            <Link href="/contact" className="btn btnGhost">
-              Or send a message
-            </Link>
-          </div>
-        </section>
-
-        <div style={{ height: 64 }} />
-
-        <section>
-          <h3 className="h3">Other DMV locations we serve</h3>
+        <section className="customerSection">
+          <h2 className="customerSectionTitle">Other DMV locations we serve</h2>
           <ul style={{ marginTop: 12, lineHeight: 1.8 }}>
             {LOCATIONS.filter((other) => other.slug !== location.slug).map((other) => (
               <li key={other.slug}>
@@ -228,7 +173,7 @@ export default async function CityLocationPage({
             ))}
           </ul>
         </section>
-      </main>
+      </div>
     </>
   );
 }

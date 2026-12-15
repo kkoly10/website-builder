@@ -60,7 +60,6 @@ export default function ResetPasswordClient() {
 
   return (
     <ConversionShell
-      kicker={tReset("kicker")}
       title={tReset("title")}
       subtitle={tReset("subtitle")}
       footer={
@@ -69,8 +68,10 @@ export default function ResetPasswordClient() {
         </Link>
       }
     >
-      <form onSubmit={handleUpdatePassword} style={{ display: "grid", gap: "1rem" }}>
-        <input
+      <form onSubmit={handleUpdatePassword}>
+        <div>
+          <label className="fieldLabel" htmlFor="new-password">{tReset("newPasswordPlaceholder")}</label>
+          <input id="new-password"
           className="input"
           type="password"
           value={password}
@@ -78,9 +79,11 @@ export default function ResetPasswordClient() {
           placeholder={tReset("newPasswordPlaceholder")}
           required
           autoComplete="new-password"
-        />
-
-        <input
+          />
+        </div>
+        <div>
+          <label className="fieldLabel" htmlFor="confirm-password">{tReset("confirmPasswordPlaceholder")}</label>
+          <input id="confirm-password"
           className="input"
           type="password"
           value={confirmPassword}
@@ -88,7 +91,8 @@ export default function ResetPasswordClient() {
           placeholder={tReset("confirmPasswordPlaceholder")}
           required
           autoComplete="new-password"
-        />
+          />
+        </div>
 
         <button className="btn btnPrimary" type="submit" disabled={submitting}>
           {submitting ? tReset("submitting") : tReset("submit")}
@@ -97,9 +101,9 @@ export default function ResetPasswordClient() {
       </form>
 
       {error ? (
-        <div style={{ padding: 12, border: "1px solid var(--accent)", background: "var(--accent-bg)", color: "var(--accent-2)", fontSize: 13, fontWeight: 700 }}>
+        <p className="customerNotice" role="alert">
           <strong>{t("errorPrefix")}</strong> {error}
-        </div>
+        </p>
       ) : null}
     </ConversionShell>
   );

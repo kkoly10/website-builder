@@ -194,19 +194,8 @@ section { scroll-margin-top: calc(var(--header-h) + 20px); }
 
 .navDesktop { display: flex; align-items: center; gap: 1rem; }
 .navDesktopCta { justify-content: flex-end; }
-.navPhoneLink {
-  font-weight: 650;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.navPhoneLink::before {
-  content: "Call";
-  margin-right: .4rem;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
 .navLinks { display: flex; flex-wrap: wrap; gap: 0; align-items: center; }
+.navDesktopCta > .btn { white-space: nowrap; }
 /* Nav links: body face at a readable 14.5px, sentence case. The old 11px
    mono-uppercase was both the AI tell and below a comfortable reading size. */
 .topNavLink {
@@ -215,6 +204,7 @@ section { scroll-margin-top: calc(var(--header-h) + 20px); }
   align-items: center;
   min-height: var(--header-h);
   padding: 0 .85rem;
+  white-space: nowrap;
   color: var(--ink-3);
   font: 500 14.5px/1 var(--font-body);
   letter-spacing: -0.005em;
@@ -232,6 +222,19 @@ section { scroll-margin-top: calc(var(--header-h) + 20px); }
 .topNavLink:hover,.topNavLinkActive { color: var(--ink); }
 .topNavLinkActive::after { background: var(--accent); }
 .navForm { margin: 0; }
+.navUtility {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 0.93rem/1.25 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.navUtility:hover { text-decoration: underline; }
 
 .navServicesWrap { position: relative; display: inline-flex; }
 .navServicesTrigger { background: transparent; border: 0; cursor: pointer; font: inherit; }
@@ -251,6 +254,7 @@ section { scroll-margin-top: calc(var(--header-h) + 20px); }
   z-index: 30;
   box-shadow: var(--shadow-lg);
 }
+.navServicesPanel[hidden] { display: none; }
 .navServicesItem {
   display: block;
   padding: .68rem .85rem;
@@ -260,23 +264,21 @@ section { scroll-margin-top: calc(var(--header-h) + 20px); }
   text-decoration: none;
   border: 1px solid transparent;
 }
-.navServicesItem:hover { color: var(--ink); border-color: var(--rule); }
-.navServicesItemActive { color: var(--accent); border-color: var(--accent); }
+.navServicesItem:hover { color: var(--ink); background: var(--paper); }
+.navServicesItem[aria-current="page"] { color: var(--accent); font-weight: 650; }
 
 .mobileMenu { display: none; position: relative; }
 .mobileMenuSummary { list-style: none; border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--surface); width: 44px; height: 44px; display: grid; place-items: center; gap: 3px; cursor: pointer; }
 .mobileMenuSummary span { width: 16px; height: 2px; background: var(--ink); display: block; }
 .mobileMenuSummary::-webkit-details-marker { display: none; }
-.mobileMenuPanel { position: absolute; right: 0; top: calc(100% + 8px); width: min(320px, calc(100vw - 2rem)); border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); padding: .6rem; box-shadow: var(--shadow-lg); }
+.mobileMenuPanel { position: absolute; right: 0; top: calc(100% + 8px); width: min(320px, calc(100vw - 2rem)); max-height: calc(100dvh - 80px); overflow: auto; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); padding: .6rem; box-shadow: var(--shadow-lg); }
 .mobileMenuLinks { display: grid; gap: .35rem; }
 .mobileMenuLinks a { display: flex; align-items: center; min-height: 44px; padding: .72rem .85rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; font: 500 15px/1.3 var(--font-body); }
 .mobileMenuLinks a:hover { background: var(--paper-2); }
-.mobileMenuLinkActive { border-color: var(--accent) !important; color: var(--accent); }
-.mobileMenuForm { margin: 0; }
-/* mobileMenuSignout: ghost-style CTA (Sign Out, Log in) — ensure ink border
-   survives the broad .mobileMenuLinks a override */
-.mobileMenuSignout { width: 100%; border-color: var(--ink); }
-.mobileMenuPrimary { width: 100%; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.mobileMenuLinkActive, .mobileServices a[aria-current="page"] { color: var(--accent); font-weight: 650; }
+.mobileServices summary { min-height: 44px; padding: .72rem .85rem; cursor: pointer; }
+.mobileServices a { padding-inline-start: 1.75rem; }
+.mobileMenuUtility { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .55rem .85rem 0; border-top: 1px solid var(--rule); }
 
 /* Section labels. Sentence case, body face — NOT mono-uppercase. That
    pattern was removed in redesign Phase 2 as an AI tell (BRAND.md §3). */
@@ -1577,11 +1579,17 @@ a.card:hover,a.panel:hover {
   border: 0;
   background: transparent;
 }
-.localeSwitcherSelect:focus-visible + .localeSwitcherLabel,
-.localeSwitcher:has(.localeSwitcherSelect:focus-visible) {
+.localeSwitcher:has(.localeSwitcherSelect:focus-visible),
+.localeSwitcher:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.localeHomeOptions { position: relative; }
+.localeHomeOptions .navServicesPanel { left: auto; right: 0; }
+.localeHomeOptions .navServicesPanel a { padding: .45rem .65rem; text-decoration: underline; }
+.localeNotice { flex-basis: 100%; margin: 0; color: inherit; font-size: .85rem; }
+.localeHomeOptions .localeNotice { margin: .4rem .65rem 0; }
+.mobileMenuPanel .localeHomeOptions .navServicesPanel { position: static; min-width: 0; box-shadow: none; }
 
 /* ── Utility classes missing from initial build ──────────────────── */
 /* Horizontal action row used across marketing + flow pages */
@@ -1792,65 +1800,6 @@ a.card:hover,a.panel:hover {
   .footerColumn ul { gap: 0; }
 }
 
-/* Homepage-only "Work in View" chrome.
-   The rest of CrecyStudio keeps the Phase 6 brand system; this home state
-   deliberately follows the evidence-led cool-white product-studio direction. */
-.topNavHome {
-  border-bottom-color: #cdd2d8;
-  background: color-mix(in srgb, #f6f7f8 96%, transparent);
-}
-
-.topNavHome .topNavInner {
-  max-width: 1600px;
-  min-height: 74px;
-  padding-inline: clamp(20px, 4vw, 64px);
-}
-
-.topNavHome .topNavLink {
-  min-height: 74px;
-  color: #30363d;
-}
-
-.topNavHome .topNavLink:hover,
-.topNavHome .topNavLink:focus-visible {
-  color: #14171b;
-}
-
-.topNavHome .topNavLink::after {
-  bottom: 0;
-  background: transparent;
-}
-
-.topNavHome .btn {
-  border-radius: 0;
-}
-
-.topNavHome .btnPrimary {
-  background: #14171b;
-  color: #ffffff;
-}
-
-.topNavHome .btnPrimary:hover {
-  background: #c62f25;
-}
-
-.topNavHome .btnGhost {
-  border-color: #cdd2d8;
-  color: #14171b;
-}
-
-.topNavHome .mobileMenuSummary,
-.topNavHome .mobileMenuPanel,
-.topNavHome .mobileMenuLinks a {
-  border-radius: 0;
-}
-
-@media (max-width: 980px) {
-  .topNavHome .topNavInner {
-    min-height: 64px;
-  }
-}
-
 /* The Work in View homepage ends on vermilion; keep the shared footer from
    dropping back into the warm-paper Phase 6 palette on this route only. */
 body:has(.workInViewHome) .footer {
@@ -2002,7 +1951,6 @@ body:has(.publicTheme) .mainContent {
   max-width: 1600px;
   min-height: 60vh;
   margin-inline: auto;
-  border-inline: 1px solid var(--rule);
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
@@ -2022,13 +1970,10 @@ body:has(.publicTheme) .mainContent {
   font-family: var(--font-display);
   font-weight: 600;
   font-variation-settings: normal;
-  text-transform: uppercase;
 }
 
 .publicTheme :where(.kicker, .metaLabel) {
-  font: 600 11px/1.25 var(--font-body);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font: 600 .875rem/1.25 var(--font-body);
 }
 
 .publicTheme :where(.btn, .card, .panel, input, select, textarea, button) {
@@ -2092,12 +2037,12 @@ body:has(.publicTheme) .navServicesPanel {
 }
 
 body:has(.publicTheme) .btnPrimary {
-  background: #14171b;
+  background: var(--accent);
   color: #ffffff;
 }
 
 body:has(.publicTheme) .btnPrimary:hover {
-  background: #c62f25;
+  background: var(--accent-2);
 }
 
 body:has(.publicTheme) .btnGhost {
@@ -2512,29 +2457,19 @@ body:has(.authenticatedTheme) .footerBottom {
   display: none;
 }
 
-.mobileMenuBookCall {
-  width: 100%;
-  border-color: var(--accent) !important;
-  background: var(--accent) !important;
-  color: #fff !important;
-}
-
-.mobileMenuBookCall:hover {
-  background: var(--accent-2) !important;
-  border-color: var(--accent-2) !important;
-}
-
 @media (max-width: 980px) {
   .topNavInner {
     justify-content: flex-start;
     gap: .55rem;
   }
+  .mobileMenu { margin-inline-start: auto; }
+  .mobileBookCall + .mobileMenu { margin-inline-start: 0; }
 
   .mobileBookCall {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: 44px;
     margin-left: auto;
     padding: 0 .8rem;
     border: 1px solid var(--accent);
@@ -2558,7 +2493,6 @@ body:has(.authenticatedTheme) .footerBottom {
   }
 
   .mobileBookCall {
-    min-height: 38px;
     padding-inline: .55rem;
     font-size: 12px;
   }

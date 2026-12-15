@@ -30,10 +30,10 @@ export default async function BuildPage({
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <main className="container" style={{ padding: "48px 0 80px", maxWidth: 760 }}>
+    <div className="customerFrame customerFrameForm customerInquiry">
       <Suspense fallback={<BuildLoading />}>
         <BuildClient />
       </Suspense>
-    </main>
+    </div>
   );
 }

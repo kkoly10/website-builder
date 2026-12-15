@@ -17,40 +17,37 @@ export default function Sidebar({
   updateSection,
 }: Props) {
   return (
-    <aside style={{ width: 300, borderRight: "1px solid var(--rule)", padding: 16 }}>
-      <h3>Pages</h3>
-      {(["home", "about", "services", "contact"] as PageType[]).map((p) => (
-        <button
-          key={p}
-          onClick={() => setPage(p)}
-          style={{
-            display: "block",
-            marginBottom: 8,
-            fontWeight: currentPage === p ? 600 : 400,
-          }}
-        >
-          {p.toUpperCase()}
-        </button>
-      ))}
+    <aside className="customerEditorSidebar">
+      <h1 className="customerSectionTitle">Website editor</h1>
+      <label className="fieldLabel" htmlFor="editor-page">Page</label>
+      <select
+        id="editor-page"
+        className="select"
+        value={currentPage}
+        onChange={(event) => setPage(event.target.value as PageType)}
+      >
+        <option value="home">Home</option>
+        <option value="about">About</option>
+        <option value="services">Services</option>
+        <option value="contact">Contact</option>
+      </select>
 
-      <hr  />
+      <h2 className="customerSectionTitle">Section settings</h2>
 
-      <h3>Section Editor</h3>
-
-      {!selectedSection && (
-        <p>Select a section to edit</p>
-      )}
+      {!selectedSection && <p className="customerMeta">Select a section in the preview to edit its content.</p>}
 
       {selectedSection &&
         getEditableFields(selectedSection).map((field) => (
-          <div key={field}>
-            <label>{field}</label>
-
+          <div key={field} className="customerEditorField">
             {Array.isArray((selectedSection.content as any)[field]) ? (
-              ((selectedSection.content as any)[field] as string[]).map(
+              <fieldset>
+                <legend className="fieldLabel">{field}</legend>
+                {((selectedSection.content as any)[field] as string[]).map(
                 (item: string, i: number) => (
                   <input
                     key={i}
+                    aria-label={`${field} ${i + 1}`}
+                    className="input"
                     value={item}
                     onChange={(e) => {
                       const updated = [
@@ -59,16 +56,20 @@ export default function Sidebar({
                       updated[i] = e.target.value;
                       updateSection(field, updated);
                     }}
-                    style={{ width: "100%", padding: 8, marginBottom: 6 }}
                   />
                 )
-              )
+                )}
+              </fieldset>
             ) : (
-              <textarea
-                value={(selectedSection.content as any)[field] || ""}
-                onChange={(e) => updateSection(field, e.target.value)}
-                style={{ width: "100%", padding: 8 }}
-              />
+              <>
+                <label className="fieldLabel" htmlFor={`editor-${field}`}>{field.replace(/([a-z])([A-Z])/g, "$1 $2")}</label>
+                <textarea
+                  id={`editor-${field}`}
+                  className="textarea"
+                  value={(selectedSection.content as any)[field] || ""}
+                  onChange={(e) => updateSection(field, e.target.value)}
+                />
+              </>
             )}
           </div>
         ))}

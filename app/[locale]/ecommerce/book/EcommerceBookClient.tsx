@@ -1,5 +1,6 @@
 "use client";
 
+import CustomerHeading from "@/components/site/CustomerHeading";
 import { useMemo, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -62,51 +63,40 @@ export default function EcommerceBookClient({ ecomIntakeId }: Props) {
   };
 
   return (
-    <main className="container" style={{ paddingBottom: 80 }}>
-      <section className="section" style={{ maxWidth: 760, margin: "0 auto" }}>
-        <div className="card">
-          <div className="cardInner" style={{ padding: 30 }}>
-            <div className="kicker">{t("kicker")}</div>
-            <h1 className="h1" style={{ marginTop: 10 }}>{t("title")}</h1>
-            <p className="pDark">
-              {intakeShort
-                ? t("subtitleWithId", { shortId: intakeShort })
-                : t("subtitlePending")}
-            </p>
-
-            <div style={{ display: "grid", gap: 12, marginTop: 20 }}>
-              <div>
-                <label className="fieldLabel">{t("bestTimeLabel")}</label>
-                <select className="select" value={bestTime} onChange={(e) => setBestTime(e.target.value)}>
-                  {BEST_TIME_KEYS.map((opt) => (
-                    <option key={opt} value={opt}>{tBestTimes(opt)}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="fieldLabel">{t("preferredLabel")}</label>
-                <input className="input" value={preferredTimes} onChange={(e) => setPreferredTimes(e.target.value)} placeholder={t("preferredPlaceholder")} />
-              </div>
-              <div>
-                <label className="fieldLabel">{t("timezoneLabel")}</label>
-                <input className="input" value={timezone} onChange={(e) => setTimezone(e.target.value)} placeholder={t("timezonePlaceholder")} />
-              </div>
-              <div>
-                <label className="fieldLabel">{t("notesLabel")}</label>
-                <textarea className="textarea" value={notes} onChange={(e) => setNotes(e.target.value)} style={{ minHeight: 90 }} placeholder={t("notesPlaceholder")} />
-              </div>
-            </div>
-
-            {error ? <p style={{ color: "var(--accent)", marginTop: 12 }}>{error}</p> : null}
-
-            <div style={{ marginTop: 18, display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button className="btn btnPrimary" onClick={submit} disabled={submitting}>
-                {submitting ? t("submitting") : t("submit")}
-              </button>
-            </div>
-          </div>
+    <div className="customerFrame customerFrameForm customerInquiry customerBooking">
+      <CustomerHeading title={t("title")} description={intakeShort
+        ? t("subtitleWithId", { shortId: intakeShort })
+        : t("subtitlePending")} />
+      <div style={{ display: "grid", gap: 12, marginTop: 20 }}>
+        <div>
+          <label className="fieldLabel" htmlFor="ecom-book-bestTime">{t("bestTimeLabel")}</label>
+          <select id="ecom-book-bestTime" className="select" value={bestTime} onChange={(e) => setBestTime(e.target.value)}>
+            {BEST_TIME_KEYS.map((opt) => (
+              <option key={opt} value={opt}>{tBestTimes(opt)}</option>
+            ))}
+          </select>
         </div>
-      </section>
-    </main>
+        <div>
+          <label className="fieldLabel" htmlFor="ecom-book-preferred">{t("preferredLabel")}</label>
+          <input id="ecom-book-preferred" className="input" value={preferredTimes} onChange={(e) => setPreferredTimes(e.target.value)} placeholder={t("preferredPlaceholder")} />
+        </div>
+        <div>
+          <label className="fieldLabel" htmlFor="ecom-book-timezone">{t("timezoneLabel")}</label>
+          <input id="ecom-book-timezone" className="input" value={timezone} onChange={(e) => setTimezone(e.target.value)} placeholder={t("timezonePlaceholder")} />
+        </div>
+        <div>
+          <label className="fieldLabel" htmlFor="ecom-book-notes">{t("notesLabel")}</label>
+          <textarea id="ecom-book-notes" className="textarea" value={notes} onChange={(e) => setNotes(e.target.value)} style={{ minHeight: 90 }} placeholder={t("notesPlaceholder")} />
+        </div>
+      </div>
+
+      {error ? <p className="customerNotice" role="alert">{error}</p> : null}
+
+      <div style={{ marginTop: 18, display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <button className="btn btnPrimary" onClick={submit} disabled={submitting}>
+          {submitting ? t("submitting") : t("submit")}
+        </button>
+      </div>
+    </div>
   );
 }

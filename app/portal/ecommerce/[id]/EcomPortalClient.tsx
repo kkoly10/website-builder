@@ -109,10 +109,10 @@ function ItemList({ items, lookupStatus }: {
       {items.map((item) => {
         const tone = statusTone(item.status);
         return (
-          <div key={item.id} style={{ border: `1px solid ${tone.border}`, background: tone.bg, borderRadius: 0, padding: "12px 14px" }}>
+          <div key={item.id} className="customerTaskRow">
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
               <div style={{ color: "var(--fg)", fontWeight: 700, fontSize: 14 }}>{item.title}</div>
-              <span style={{ padding: "4px 8px", borderRadius: 999, border: `1px solid ${tone.border}`, color: tone.color, fontSize: 10, fontWeight: 700 }}>{lookupStatus(item.status)}</span>
+              <span className="customerTaskStatus" style={{ color: tone.color }}>{lookupStatus(item.status)}</span>
             </div>
             {item.notes ? <div style={{ marginTop: 6, color: "var(--muted)", fontSize: 13, lineHeight: 1.55 }}>{item.notes}</div> : null}
           </div>
@@ -217,24 +217,15 @@ export default function EcomPortalClient({ data }: { data: EcommerceWorkspaceBun
 
   return (
     <div className="container" style={{ paddingBottom: 48 }}>
-      <div className="portalStory heroFadeUp">
-        <div className="portalStoryKicker">
-          <span className="portalStoryKickerDot" />
-          {t("kicker", { mode: lookupMode(workspace.mode) })}
-        </div>
+      <header className="portalStory">
 
-        <h1 className="portalStoryHeadline">
-          {t.rich("headline", {
-            phase: tStories(`${storyKey}.headline`),
-            em: (chunks) => <em>{chunks}</em>,
-          })}
-        </h1>
+        <h1 className="customerTitle">{intake.business_name || tMeta("fallbackName")}</h1>
         <p className="portalStoryBody">{tStories(`${storyKey}.body`)}</p>
 
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           {workspace.previewUrl ? (
             <a href={workspace.previewUrl} target="_blank" rel="noreferrer" className="portalStoryCta">
-              {tActions("openPreview")} <span className="portalStoryCtaArrow">→</span>
+              {tActions("openPreview")}
             </a>
           ) : null}
           {workspace.productionUrl ? (
@@ -249,18 +240,17 @@ export default function EcomPortalClient({ data }: { data: EcommerceWorkspaceBun
         </div>
 
         <div className="portalStoryMeta">
-          <span className="portalStoryMetaItem">{intake.business_name || tMeta("fallbackName")}</span>
+
           <span className="portalStoryMetaItem">{tMeta("started", { date: fmtDate(intake.created_at, locale) })}</span>
           <span className="portalStoryMetaItem">{tMeta("phase", { phase: prettyFallback(workspace.phase) })}</span>
           <span className="portalStoryMetaItem">{tMeta("waitingOn", { waitingOn: workspace.waitingOn })}</span>
         </div>
-      </div>
+      </header>
 
       {error ? <div ref={errorRef} role="alert" className="portalError">{error}</div> : null}
 
       {workspace.adminPublicNote ? (
         <div className="portalNote fadeUp">
-          <div className="portalNoteIcon">C</div>
           <div>
             <div className="portalNoteLabel">{t("studioNote")}</div>
             <div className="portalNoteText">{workspace.adminPublicNote}</div>

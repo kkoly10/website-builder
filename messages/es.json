@@ -1,6 +1,7 @@
 {
   "common": {
     "siteName": "CrecyStudio",
+    "sendBrief": "Enviar un resumen del proyecto",
     "home": "Inicio",
     "skipToMain": "Saltar al contenido principal",
     "openPortal": "Abrir el portal",
@@ -24,7 +25,7 @@
     "saas": "SaaS",
     "ecommerce": "E-commerce",
     "websiteRescue": "Rescate web",
-    "systems": "Sistemas",
+    "systems": "Automatización de flujos",
     "aiIntegration": "Integración de IA",
     "customWebApps": "Apps web personalizadas",
     "clientPortals": "Portales de clientes",
@@ -36,6 +37,15 @@
     "clientPortal": "Portal del cliente",
     "admin": "Admin",
     "language": "Idioma",
+    "discardDraft": "Cambiar de idioma borra este borrador. Cancela para conservar tus respuestas.",
+    "englishOnly": "Esta página está disponible en inglés.",
+    "languageHomeNote": "Elige el idioma de la página de inicio.",
+    "inEnglish": "(en inglés)",
+    "languageHome": {
+      "en": "Inicio en inglés",
+      "fr": "Inicio en francés",
+      "es": "Inicio en español"
+    },
     "primaryAria": "Principal",
     "footerAria": "Pie de página",
     "capabilities": "Capacidades",
@@ -213,59 +223,36 @@
   "start": {
     "metaTitle": "Reservar una llamada de descubrimiento gratuita | CrecyStudio",
     "metaDescription": "Reserva una llamada de descubrimiento gratuita de 20 minutos con CrecyStudio para hablar de alcance, viabilidad, calendario y el siguiente paso adecuado.",
-    "heroLabel": "Llamada gratuita de 20 min",
-    "heroTitle": "Hablemos de lo que estás construyendo.",
-    "heroSub": "Una conversación enfocada de 20 minutos sobre alcance, viabilidad, calendario y encaje.",
-    "stepsLabel": "Qué pasa después",
-    "step1Title": "Envías el formulario corto",
-    "step1Body": "Nombre, email y unas líneas sobre tu proyecto. Menos de dos minutos.",
-    "step2Title": "Revisamos y respondemos en 24 horas",
-    "step2Body": "Recibirás una confirmación directa o dos horarios alternativos.",
-    "step3Title": "Hablamos 20 minutos",
-    "step3Body": "Usamos la llamada para aclarar alcance, prioridades, calendario y rango de presupuesto, y luego recomendamos el siguiente paso adecuado.",
-    "anchorsLabel": "Qué cuesta",
-    "anchor1Value": "Gratis",
-    "anchor1Label": "La llamada de descubrimiento — sin tarjeta de crédito, sin compromiso",
-    "anchor2Value": "$1,800",
-    "anchor2Label": "Sitios web — precio fijo, propiedad total",
-    "anchor3Value": "A medida",
-    "anchor3Label": "Apps, portales y automatizaciones — definidos juntos en la llamada",
-    "riskReversal": "Si CrecyStudio no es la opción adecuada, te lo diremos y, cuando podamos, te orientaremos hacia una mejor alternativa.",
-    "formLabel": "Reserva tu llamada",
     "nameLabel": "Tu nombre",
     "namePlaceholder": "María García",
     "emailLabel": "Dirección de email",
     "emailPlaceholder": "maria@empresa.com",
-    "companyLabel": "Empresa o nombre del proyecto",
-    "companyPlaceholder": "Opcional",
-    "projectTypeLabel": "¿Qué estás construyendo?",
-    "projectTypes": {
-      "website": "Sitio web",
-      "ecommerce": "E-commerce",
-      "custom_app": "App personalizada",
-      "portal": "Portal de cliente",
-      "automation": "Automatización / sistemas",
-      "rescue": "Rescate web",
-      "not_sure": "Aún no sé"
-    },
     "availabilityLabel": "¿Cuándo estás disponible generalmente?",
     "availabilityPlaceholder": "ej. mar/jue por la tarde CET, o la mayoría de mañanas entre semana",
     "slotPickerLabel": "Elige un horario",
     "slotPickerLoading": "Comprobando disponibilidad…",
-    "slotPickerNoSlots": "No hay horarios disponibles — prueba otro día.",
     "slotPickerTimezone": "Todos los horarios en hora del Este (ET)",
     "slotLabelFormat": "{day} a las {time} (ET)",
     "slotRequired": "Por favor elige una fecha y hora.",
-    "successBodyScheduled": "Tu llamada está confirmada. Una invitación de Google Calendar está en camino.",
     "submit": "Solicitar una llamada de descubrimiento",
     "submitting": "Enviando…",
     "errorInvalidEmail": "Por favor introduce una dirección de email válida.",
     "errorNameRequired": "Por favor introduce tu nombre.",
     "errorGeneric": "Algo salió mal. Por favor inténtalo de nuevo o envía un email a hello@crecystudio.com.",
     "successTitle": "Solicitud recibida.",
-    "successBody": "Haremos seguimiento en 24 horas para confirmar un horario. Una copia de tu solicitud llegará a tu correo.",
-    "successDetail": "Mientras tanto, descubre cómo funciona el estudio.",
-    "successCta": "Ver el proceso"
+    "successCta": "Ver el proceso",
+    "heroTitle": "Reserva una llamada gratuita de 20 minutos",
+    "heroSub": "Cuéntanos qué quieres crear. En la llamada veremos cómo podemos ayudarte y cuál es el siguiente paso.",
+    "goalLabel": "¿Qué quieres crear o mejorar?",
+    "goalPlaceholder": "Por ejemplo, un portal donde tus clientes sigan pedidos y suban archivos.",
+    "goalRequired": "Cuéntanos qué quieres crear o mejorar.",
+    "slotPickerNoSlots": "Indica algunos horarios que te convengan. Te contactaremos para confirmar la hora.",
+    "availabilityRequired": "Indica algunos horarios en los que estés disponible.",
+    "slotTaken": "Ese horario ya no está disponible. Elige otro o indícanos tu disponibilidad.",
+    "reserve": "Reservar este horario",
+    "confirmedTitle": "Tu llamada está confirmada",
+    "successBodyScheduled": "Hemos reservado tu llamada de 20 minutos. Te enviaremos los datos para unirte.",
+    "successBody": "Te contactaremos en un plazo de 24 horas para confirmar un horario."
   },
   "home": {
     "metaTitle": "CrecyStudio | Sitios web, SaaS, IA y software a medida",
@@ -459,9 +446,7 @@
     },
     "workInView": {
       "hero": {
-        "label": "Estudio digital independiente / Virginia, EE. UU.",
-        "line1": "Trabajo que",
-        "line2": "tiene que funcionar.",
+        "title": "Software a medida para sus operaciones.",
         "body": "Sitios web, productos SaaS y sistemas con IA diseñados y desarrollados para respaldar operaciones empresariales reales.",
         "workCta": "Ver trabajos seleccionados",
         "projectCta": "Iniciar un proyecto"
@@ -491,7 +476,7 @@
       },
       "work": {
         "label": "01 / Trabajo seleccionado",
-        "title": "Productos construidos para operaciones reales.",
+        "title": "Proyectos seleccionados",
         "body": "Desde operaciones de renta y entrega el mismo día hasta e-commerce y gestión de flotas, estos productos muestran cómo CrecyStudio convierte workflows complejos en software claro y confiable.",
         "disclosure": "Diseñados, desarrollados, lanzados y mantenidos por CrecyStudio."
       },
@@ -532,7 +517,7 @@
       },
       "capabilities": {
         "label": "02 / Capacidades",
-        "title": "Lo que demuestra el trabajo.",
+        "title": "Qué desarrollamos",
         "websites": {
           "title": "Sitios web",
           "body": "Sitios de marketing confiables que explican la oferta y llevan a la siguiente acción.",
@@ -563,7 +548,7 @@
         "imageAlt": "Vista previa del espacio de cliente de CrecyStudio"
       },
       "process": {
-        "label": "04 / Proceso",
+        "label": "Cómo trabajamos",
         "define": {
           "title": "Definir",
           "body": "Aclarar el problema, el usuario, el alcance y la condición de éxito antes de ampliar el trabajo."
@@ -1136,6 +1121,7 @@
     }
   },
   "servicePage": {
+    "detailsInEnglish": "Los detalles completos del servicio que aparecen abajo están en inglés.",
     "goodFit": "Para quién",
     "bestFit": "Ideal para",
     "notFirstMove": "No es el primer paso",
@@ -1273,6 +1259,7 @@
     }
   },
   "buildIntro": {
+    "unsurePrompt": "¿No sabes qué opción elegir? Una llamada gratuita de 20 minutos puede ayudarte.",
     "metaTitle": "Planifica tu proyecto de sitio | CrecyStudio",
     "metaDescription": "Cinco preguntas rápidas para encontrar la configuración correcta de sitio. Te llevamos al flujo completo de estimación con la recomendación inicial adecuada.",
     "kicker": "Estimación de sitio web",
@@ -1289,7 +1276,7 @@
       },
       "web_app": {
         "label": "Aplicación web personalizada",
-        "desc": "Panel, portal, herramienta interna, MVP."
+        "desc": "Herramienta interna, panel de control o nuevo producto de software."
       },
       "automation": {
         "label": "Automatización de flujos",
@@ -1600,8 +1587,8 @@
       "body": "Si acabas de enviar una estimación, intentaremos reabrir la página de reserva automáticamente."
     },
     "form": {
-      "title": "Reserva tu llamada de descubrimiento",
-      "subtitle": "Repasemos el alcance y asegurémonos de estar alineados antes de cualquier pago.",
+      "title": "Solicita una llamada para definir el alcance",
+      "subtitle": "Indica tu disponibilidad. El estudio revisará el resumen y te contactará para confirmar un horario.",
       "bestTimeLabel": "Mejor momento del día *",
       "bestTimePlaceholder": "Selecciona uno",
       "bestTimes": {
@@ -1617,13 +1604,13 @@
       "notesLabel": "Notas para la llamada (opcional)",
       "notesPlaceholder": "¿Preguntas sobre la cotización? ¿Funciones específicas a discutir?",
       "submitting": "Enviando...",
-      "submit": "Confirmar solicitud",
+      "submit": "Enviar solicitud de llamada",
       "missingQuote": "Falta la referencia de cotización.",
       "submitError": "Error al enviar"
     },
     "success": {
       "title": "Cotización guardada y llamada solicitada",
-      "body": "Tu cotización está guardada en tu portal. Inicia sesión o crea una cuenta gratuita con el mismo correo para seguir el estado de tu proyecto.",
+      "body": "El estudio recibió tu solicitud y confirmará un horario. Usa el mismo correo para abrir tu proyecto en el portal de clientes.",
       "openPortal": "Abrir portal",
       "createAccount": "Crear cuenta",
       "logIn": "Iniciar sesión"
@@ -1884,6 +1871,7 @@
     "openWorkspaceCta": "Abrir espacio de workflow"
   },
   "ecomIntake": {
+    "stepCounter": "Paso {current} de {total}",
     "metaTitle": "Intake de e-commerce | CrecyStudio",
     "metaDescription": "Cuéntanos si necesitas una tienda construida, gestionada o arreglada y definimos la contratación adecuada.",
     "kicker": "Intake de e-commerce",
@@ -2565,7 +2553,7 @@
       "welcomeBack": "Bienvenido de nuevo",
       "welcomeBackName": "Bienvenido de nuevo, <em>{name}</em>",
       "emptyBody": "Aún no tienes proyectos activos. Inicia una cotización de sitio web, una auditoría de flujo de trabajo o un intake de e-commerce para empezar.",
-      "summaryBody": "{count, plural, one {Tienes 1 proyecto activo. Los sitios web abren la página, con los sistemas y el e-commerce agrupados debajo.} other {Tienes # proyectos activos. Los sitios web abren la página, con los sistemas y el e-commerce agrupados debajo.}}",
+      "summaryBody": "{count, plural, one {Tienes 1 proyecto.} other {Tienes # proyectos.}}",
       "ctaNewWebsite": "Nueva cotización de sitio",
       "ctaNewOps": "Nueva auditoría de flujo",
       "ctaNewEcom": "Nuevo intake de e-commerce",
@@ -2934,6 +2922,31 @@
     }
   },
   "work": {
+    "portfolioTitle": "Plataformas que hemos construido",
+    "portfolioIntro": "Conoce el problema operativo, qué construyó CrecyStudio y qué pueden hacer hoy los equipos con cada plataforma.",
+    "problem": "El problema",
+    "shipped": "Lo que construimos",
+    "inUse": "Lo que permite hacer",
+    "portfolioCtaTitle": "¿Quieres mejorar un proceso de tu empresa?",
+    "portfolioBrief": "Enviar el resumen de una aplicación",
+    "proof": {
+      "korent": {
+        "problem": "Los equipos de alquiler deben coordinar inventario, reservas, pagos y entregas sin perder de vista un pedido.",
+        "outcome": "Pueden consultar pagos, documentos y entregas en el mismo registro de alquiler."
+      },
+      "couranr": {
+        "problem": "Los negocios locales necesitan solicitar entregas el mismo día y seguirlas hasta la entrega final.",
+        "outcome": "Pueden seguir cada envío y consultar la evidencia de recogida y entrega en la misma solicitud."
+      },
+      "couranrmarket": {
+        "problem": "Las compras locales requieren coordinar el inventario disponible con los horarios de entrega.",
+        "outcome": "Los compradores pueden explorar productos locales, elegir una franja y seguir su pedido."
+      },
+      "fleiko": {
+        "problem": "Los equipos de flota necesitan seguir a los conductores mientras gestionan vehículos y mantenimiento.",
+        "outcome": "El equipo de despacho puede ver rutas y estados de los conductores junto con los registros de la flota."
+      }
+    },
     "metaTitle": "Proyectos web, SaaS e IA | CrecyStudio",
     "metaDescription": "Explora Korent, Couranr, Couranr Market y Fleiko — productos SaaS, entrega, e-commerce y flota construidos y operados por CrecyStudio.",
     "kicker": "Trabajo seleccionado",
@@ -2992,11 +3005,16 @@
     "ctaSecondary": "Planificar una aplicación personalizada"
   },
   "customAppIntake": {
+    "saasHeading": "¿Qué producto SaaS quieres crear?",
+    "briefIntro": "Envía primero el resumen del proyecto. Tras revisarlo, podrás solicitar una llamada para definir el alcance.",
+    "optionalDetails": "Responde lo que sepas. Podrás aclarar los demás detalles durante la llamada.",
+    "notProvided": "Sin indicar",
+    "indicativeEstimate": "La estimación es orientativa hasta que confirmemos los usuarios, el alcance y los plazos.",
     "metaTitle": "Recepción de aplicación web personalizada | CrecyStudio",
     "metaDescription": "Cuéntenos qué está construyendo. Definimos el compromiso correcto — sprint de descubrimiento, MVP o sistema completo — y agendamos una llamada para repasar los detalles.",
     "kicker": "Aplicación web personalizada",
     "title": "Cuéntenos sobre su proyecto.",
-    "stepCounter": "Paso {current} de {total} — {stepTitle}",
+    "stepCounter": "Paso {current} de {total}",
     "stepTitles": {
       "1": "Su proyecto",
       "2": "Contexto",
@@ -3007,7 +3025,7 @@
       "heading": "¿Qué está construyendo?",
       "descriptionLabel": "Describa el proyecto *",
       "descriptionPlaceholder": "p. ej. Un portal para nuestros técnicos de campo para registrar trabajos, subir fotos y cobrar sin llamar a la oficina.",
-      "descriptionHint": "Denos un poco más de detalle — al menos una o dos frases.",
+      "descriptionHint": "Describa lo que debe hacer la aplicación con al menos {minimum} caracteres.",
       "companyLabel": "Empresa / Organización *",
       "companyPlaceholder": "Empresa Acme",
       "contactLabel": "Su nombre *",
@@ -3038,8 +3056,8 @@
     },
     "step4": {
       "nextStep": "Qué pasa después",
-      "nextStepValue": "Una llamada de descubrimiento de 30 minutos.",
-      "nextStepDetail": "Revisaremos tu intake, prepararemos preguntas y definiremos juntos el alcance, los plazos y el punto de partida correcto.",
+      "nextStepValue": "Solicita una llamada para definir el alcance.",
+      "nextStepDetail": "Envía el resumen e indica tu disponibilidad. Revisaremos el alcance antes de confirmar un horario.",
       "summaryLabel": "Resumen de tu proyecto",
       "summaryScope": "Alcance:",
       "summaryStage": "Etapa:",
@@ -3052,14 +3070,14 @@
       "phonePlaceholder": "+34 612 345 678",
       "privacyNote": "Solo usaremos tu información de contacto para dar seguimiento a este proyecto. Sin newsletters ni spam.",
       "postLaunchLabel": "Después del lanzamiento, ¿cómo deben manejarse el hosting, mantenimiento y actualizaciones?",
-      "budgetFlexibilityLabel": "Si la solución correcta cuesta un 20–30% más del rango anterior, ¿estás abierto a conversarlo?",
+      "budgetFlexibilityLabel": "¿Qué tan flexible es tu presupuesto si cambia el alcance?",
       "budgetFlexibilityPlaceholder": "p. ej., Fijo — aprobado por el directorio · Flexible si el caso de negocio es claro"
     },
     "nav": {
       "back": "Atrás",
       "continue": "Continuar",
       "submitting": "Enviando...",
-      "submit": "Reservar llamada de descubrimiento"
+      "submit": "Continuar a la solicitud de llamada"
     },
     "validation": {
       "validEmail": "Por favor ingresa un correo electrónico válido.",
@@ -3499,6 +3517,8 @@
     }
   },
   "workFleiko": {
+    "heading": "El copiloto de Fleiko mantiene el control en manos de los gestores de flotas",
+    "proofAlt": "Panel de despacho de Fleiko",
     "metaTitle": "Caso de estudio Fleiko AI Copilot | CrecyStudio",
     "metaDescription": "Cómo construimos un copiloto IA seguro para Fleiko: contexto instantáneo, capa de validación y confirmaciones en dos fases.",
     "back": "Volver al trabajo",
@@ -3549,6 +3569,8 @@
     "closingCtaSecondary": "Ver cómo trabajamos"
   },
   "workProveo": {
+    "heading": "Proveo permite verificar las fotos de cada proyecto",
+    "proofAlt": "Demostración de Proveo con fotos de antes y después de un trabajo de pintura",
     "metaTitle": "Proveo: motor de confianza | CrecyStudio",
     "metaDescription": "Cómo Proveo verifica evidencia fotográfica con visión IA, hashing de procedencia y un motor determinista de insignias.",
     "back": "Volver al trabajo",
@@ -3622,6 +3644,7 @@
     "closingCtaSecondary": "Ver cómo trabajamos"
   },
   "workTechdesk": {
+    "heading": "TechDesk incorpora IA al soporte técnico con revisión humana",
     "metaTitle": "Kocre IT: helpdesk con IA | CrecyStudio",
     "metaDescription": "Cómo Kocre IT combina contexto Ghost Admin, resolución automática de seis condiciones, captura de conocimiento y monitoreo determinista.",
     "back": "Volver al trabajo",

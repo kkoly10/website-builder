@@ -1,0 +1,55 @@
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.3rem;
+  margin: .6rem 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: .875rem;
+  list-style: none;
+}
+
+.proof {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: .5rem;
+  background: var(--surface);
+  margin-block-end: 2rem;
+}
+
+.section, .closing {
+  padding-block: clamp(1.6rem, 4.2vw, 3rem);
+  border-block-start: 1px solid var(--rule);
+}
+
+.sectionTitle, .closingTitle {
+  margin: 0 0 .8rem;
+  color: var(--ink);
+  font: 600 clamp(1.55rem, 3vw, 2.25rem)/1.12 var(--font-display);
+  letter-spacing: -.015em;
+}
+
+.prose, .closingBody {
+  max-width: 69ch;
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.guardrails, .tierCards, .sentinelGrid, .scoreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem 1.6rem;
+  margin-top: 1.4rem;
+}
+
+.guardrailCard, .scoreCard { padding-block-start: .75rem; border-block-start: 1px solid var(--rule); }
+.guardrailNum, .guardrailTitle, .guardrailBody, .scoreSignal, .scoreDeduction { margin: 0; line-height: 1.5; }
+.guardrailTitle, .scoreSignal, .scoreDeduction { font-weight: 650; }
+.guardrailNum, .guardrailBody { color: var(--ink-2); font-size: .92rem; }
+.guardrailTitle, .guardrailBody, .scoreDeduction { margin-top: .3rem; }
+.outcomeList { display: grid; gap: .55rem; max-width: 68ch; padding-inline-start: 1.25rem; color: var(--ink-2); }
+.callout { margin: 1.5rem 0 0; padding: 1rem 1.25rem; border-inline-start: 3px solid var(--rule-2); background: var(--surface); line-height: 1.6; }

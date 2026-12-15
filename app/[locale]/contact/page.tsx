@@ -50,6 +50,7 @@ export default async function ContactPage({
 
 function ContactContent({ typeKey }: { typeKey: ContactTypeKey }) {
   const t = useTranslations("contact");
+  const common = useTranslations("common");
   const kicker = typeKey ? t(`byType.${typeKey}.kicker`) : t("kicker");
   const title = typeKey ? t(`byType.${typeKey}.title`) : t("title");
   const description = typeKey ? t(`byType.${typeKey}.description`) : t("description");
@@ -59,39 +60,30 @@ function ContactContent({ typeKey }: { typeKey: ContactTypeKey }) {
 
   return (
     <SupportPageShell
-      kicker={kicker}
       title={title}
       description={description}
       ctas={[
+        { href: "/start", label: common("bookCall"), variant: "primary" },
         { href: "/terms", label: t("ctaTerms") },
-        { href: "/portal", label: t("ctaPortal"), variant: "ghost", raw: true },
+        { href: "/portal", label: t("ctaPortal"), raw: true },
       ]}
     >
-      <section className="grid2stretch marketingStackLg">
-        <article className="card">
-          <div className="cardInner">
-            <h2 className="h3">{t("primaryHeading")}</h2>
-            <p className="pDark">{t("emailLabel")}</p>
-            <p className="p">
-              <a href={mailtoHref}>hello@crecystudio.com</a>
-            </p>
-            <p className="pDark">{t("phoneLabel")}</p>
-            <p className="p">
-              <a href="tel:+15405738366">(540) 573-8366</a>
-            </p>
-          </div>
+      <section className="customerColumns">
+        <article>
+          <h2 className="customerSectionTitle">{t("primaryHeading")}</h2>
+          <dl className="customerContactMethods">
+            <div><dt>{t("emailLabel")}</dt><dd><a className="customerActionLink" href={mailtoHref}>hello@crecystudio.com</a></dd></div>
+            <div><dt>{t("phoneLabel")}</dt><dd><a className="customerActionLink" href="tel:+15405738366">(540) 573-8366</a></dd></div>
+          </dl>
         </article>
-
-        <article className="card">
-          <div className="cardInner">
-            <h2 className="h3">{t("topicsHeading")}</h2>
-            <ul className="serviceCardList">
-              <li>{t("topic1")}</li>
-              <li>{t("topic2")}</li>
-              <li>{t("topic3")}</li>
-              <li>{t("topic4")}</li>
-            </ul>
-          </div>
+        <article>
+          <h2 className="customerSectionTitle">{t("topicsHeading")}</h2>
+          <ul className="serviceCardList">
+            <li>{t("topic1")}</li>
+            <li>{t("topic2")}</li>
+            <li>{t("topic3")}</li>
+            <li>{t("topic4")}</li>
+          </ul>
         </article>
       </section>
     </SupportPageShell>

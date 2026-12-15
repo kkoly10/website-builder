@@ -1,10 +1,12 @@
 "use client";
 
+import InquiryHeading from "@/components/site/InquiryHeading";
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { trackEvent } from "@/lib/analytics/client";
-import ScrollReveal from "@/components/site/ScrollReveal";
 import { getRescuePricing } from "@/lib/pricing";
 
 type RescueFormState = {
@@ -151,6 +153,7 @@ export default function RescueIntakeClient() {
     phone: "",
     notes: "",
   });
+  useProtectLocaleDraft(form);
 
   function toggleIssue(v: string) {
     setForm((p) => ({
@@ -280,40 +283,11 @@ export default function RescueIntakeClient() {
     }
   }
 
-  const progressPct = (step / 4) * 100;
-
   return (
-    <main className="container" style={{ padding: "48px 0 80px", maxWidth: 760 }}>
-      <ScrollReveal />
-
-      <div className="kicker">
-        <span className="kickerDot" /> {t("kicker")}
-      </div>
-      <h1 className="h1" style={{ marginTop: 12 }}>
-        {t("title")}
-      </h1>
-      <p className="p" style={{ marginBottom: 24 }}>
-        {t("stepCounter", { current: step, stepTitle: t(`stepTitles.${step}`) })}
-      </p>
-
-      <div
-        style={{
-          height: 4,
-          background: "var(--stroke)",
-          borderRadius: 99,
-          marginBottom: 28,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            width: `${progressPct}%`,
-            height: "100%",
-            background: "var(--accent)",
-            transition: "width 0.3s ease",
-          }}
-        />
-      </div>
+    <div className="customerFrame customerFrameForm customerInquiry">
+      <InquiryHeading title={t("title")} step={step} total={4}
+        counter={t("stepCounter", { current: step, stepTitle: t(`stepTitles.${step}`) })}
+      />
 
       <section className="card">
         <div className="cardInner" style={{ display: "grid", gap: 20 }}>
@@ -322,8 +296,8 @@ export default function RescueIntakeClient() {
               <h2 className="h2">{t("step1.heading")}</h2>
               <div className="grid2">
                 <div>
-                  <label className="fieldLabel">{t("step1.contactLabel")}</label>
-                  <input
+                  <label htmlFor="intake-step1-contactLabel" className="fieldLabel">{t("step1.contactLabel")}</label>
+                  <input id="intake-step1-contactLabel"
                     className="input"
                     placeholder={t("step1.contactPlaceholder")}
                     value={form.contactName}
@@ -331,8 +305,8 @@ export default function RescueIntakeClient() {
                   />
                 </div>
                 <div>
-                  <label className="fieldLabel">{t("step1.companyLabel")}</label>
-                  <input
+                  <label htmlFor="intake-step1-companyLabel" className="fieldLabel">{t("step1.companyLabel")}</label>
+                  <input id="intake-step1-companyLabel"
                     className="input"
                     placeholder={t("step1.companyPlaceholder")}
                     value={form.companyName}
@@ -341,8 +315,8 @@ export default function RescueIntakeClient() {
                 </div>
               </div>
               <div>
-                <label className="fieldLabel">{t("step1.siteUrlLabel")}</label>
-                <input
+                <label htmlFor="intake-step1-siteUrlLabel" className="fieldLabel">{t("step1.siteUrlLabel")}</label>
+                <input id="intake-step1-siteUrlLabel"
                   className="input"
                   type="url"
                   placeholder={t("step1.siteUrlPlaceholder")}
@@ -367,17 +341,7 @@ export default function RescueIntakeClient() {
                         key={p}
                         type="button"
                         onClick={() => setForm({ ...form, platform: p })}
-                        style={{
-                          padding: "10px 12px",
-                          borderRadius: 10,
-                          fontSize: 13,
-                          fontWeight: active ? 600 : 400,
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          color: active ? "var(--accent)" : "var(--muted)",
-                          cursor: "pointer",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         {t(`enums.platform.${p}`)}
                       </button>
@@ -389,8 +353,8 @@ export default function RescueIntakeClient() {
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
                 <div className="grid2">
                   <div>
-                    <label className="fieldLabel">{t("step1.builtWhenLabel")}</label>
-                    <select
+                    <label htmlFor="intake-step1-builtWhenLabel" className="fieldLabel">{t("step1.builtWhenLabel")}</label>
+                    <select id="intake-step1-builtWhenLabel"
                       className="select"
                       value={form.builtWhen}
                       onChange={(e) => setForm({ ...form, builtWhen: e.target.value })}
@@ -404,8 +368,8 @@ export default function RescueIntakeClient() {
                     </select>
                   </div>
                   <div>
-                    <label className="fieldLabel">{t("step1.builtByLabel")}</label>
-                    <input
+                    <label htmlFor="intake-step1-builtByLabel" className="fieldLabel">{t("step1.builtByLabel")}</label>
+                    <input id="intake-step1-builtByLabel"
                       className="input"
                       placeholder={t("step1.builtByPlaceholder")}
                       value={form.builtBy}
@@ -426,19 +390,7 @@ export default function RescueIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, previousVendorStatus: opt })}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "14px 1fr",
-                          gap: 14,
-                          alignItems: "center",
-                          padding: "14px 16px",
-                          borderRadius: 12,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         <div
                           style={{
@@ -493,19 +445,7 @@ export default function RescueIntakeClient() {
                         key={u}
                         type="button"
                         onClick={() => setForm({ ...form, urgency: u })}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "14px 1fr",
-                          gap: 14,
-                          alignItems: "center",
-                          padding: "14px 16px",
-                          borderRadius: 12,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         <div
                           style={{
@@ -532,8 +472,8 @@ export default function RescueIntakeClient() {
                 </div>
               </div>
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step2.alreadyTriedLabel")}</label>
-                <textarea
+                <label htmlFor="intake-step2-alreadyTriedLabel" className="fieldLabel">{t("step2.alreadyTriedLabel")}</label>
+                <textarea id="intake-step2-alreadyTriedLabel"
                   className="textarea"
                   rows={3}
                   value={form.alreadyTried}
@@ -564,8 +504,8 @@ export default function RescueIntakeClient() {
                   ))}
                 </div>
                 <div style={{ marginTop: 12 }}>
-                  <label className="fieldLabel">{t("step3.assetAccessNotesLabel")}</label>
-                  <textarea
+                  <label htmlFor="intake-step3-assetAccessNotesLabel" className="fieldLabel">{t("step3.assetAccessNotesLabel")}</label>
+                  <textarea id="intake-step3-assetAccessNotesLabel"
                     className="textarea"
                     rows={2}
                     value={form.assetAccessNotes}
@@ -576,8 +516,8 @@ export default function RescueIntakeClient() {
               </div>
 
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step3.previousVendorReasonLabel")}</label>
-                <textarea
+                <label htmlFor="intake-step3-previousVendorReasonLabel" className="fieldLabel">{t("step3.previousVendorReasonLabel")}</label>
+                <textarea id="intake-step3-previousVendorReasonLabel"
                   className="textarea"
                   rows={2}
                   value={form.previousVendorReason}
@@ -596,18 +536,7 @@ export default function RescueIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, seoPreservation: opt })}
-                        style={{
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          fontSize: 14,
-                          fontWeight: active ? 600 : 400,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          color: active ? "var(--accent)" : "var(--fg)",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         {t(`enums.seo.${opt}`)}
                       </button>
@@ -617,8 +546,8 @@ export default function RescueIntakeClient() {
                 {(form.seoPreservation === "yes-critical" ||
                   form.seoPreservation === "somewhat") && (
                   <div style={{ marginTop: 12 }}>
-                    <label className="fieldLabel">{t("step3.urlsToPreserveLabel")}</label>
-                    <textarea
+                    <label htmlFor="intake-step3-urlsToPreserveLabel" className="fieldLabel">{t("step3.urlsToPreserveLabel")}</label>
+                    <textarea id="intake-step3-urlsToPreserveLabel"
                       className="textarea"
                       rows={2}
                       value={form.urlsToPreserve}
@@ -657,18 +586,7 @@ export default function RescueIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, budget: opt })}
-                        style={{
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          fontSize: 14,
-                          fontWeight: active ? 600 : 400,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          color: active ? "var(--accent)" : "var(--fg)",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         {t(`enums.budget.${opt}`)}
                       </button>
@@ -678,8 +596,8 @@ export default function RescueIntakeClient() {
               </div>
 
               <div>
-                <label className="fieldLabel">{t("step4.decisionMakerLabel")}</label>
-                <input
+                <label htmlFor="intake-step4-decisionMakerLabel" className="fieldLabel">{t("step4.decisionMakerLabel")}</label>
+                <input id="intake-step4-decisionMakerLabel"
                   className="input"
                   value={form.decisionMaker}
                   onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })}
@@ -690,8 +608,8 @@ export default function RescueIntakeClient() {
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
                 <div className="grid2">
                   <div>
-                    <label className="fieldLabel">{t("step4.emailLabel")}</label>
-                    <input
+                    <label htmlFor="intake-step4-emailLabel" className="fieldLabel">{t("step4.emailLabel")}</label>
+                    <input id="intake-step4-emailLabel"
                       className="input"
                       type="email"
                       placeholder={t("step4.emailPlaceholder")}
@@ -700,8 +618,8 @@ export default function RescueIntakeClient() {
                     />
                   </div>
                   <div>
-                    <label className="fieldLabel">{t("step4.phoneLabel")}</label>
-                    <input
+                    <label htmlFor="intake-step4-phoneLabel" className="fieldLabel">{t("step4.phoneLabel")}</label>
+                    <input id="intake-step4-phoneLabel"
                       className="input"
                       type="tel"
                       placeholder={t("step4.phonePlaceholder")}
@@ -712,8 +630,8 @@ export default function RescueIntakeClient() {
                 </div>
               </div>
               <div>
-                <label className="fieldLabel">{t("step4.notesLabel")}</label>
-                <textarea
+                <label htmlFor="intake-step4-notesLabel" className="fieldLabel">{t("step4.notesLabel")}</label>
+                <textarea id="intake-step4-notesLabel"
                   className="textarea"
                   rows={3}
                   value={form.notes}
@@ -722,7 +640,7 @@ export default function RescueIntakeClient() {
                 />
               </div>
               <p style={{ fontSize: 12, color: "var(--muted)" }}>{t("step4.privacyNote")}</p>
-              {error ? <div style={{ color: "var(--accent)", fontSize: 14 }}>{error}</div> : null}
+              {error ? <p role="alert" className="customerNotice">{error}</p> : null}
             </>
           )}
         </div>
@@ -756,6 +674,6 @@ export default function RescueIntakeClient() {
           </button>
         )}
       </div>
-    </main>
+    </div>
   );
 }

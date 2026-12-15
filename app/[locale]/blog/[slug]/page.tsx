@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import CustomerHeading from "@/components/site/CustomerHeading";
 import StructuredData from "@/components/seo/StructuredData";
 import {
   articleNode,
@@ -219,27 +220,11 @@ export default async function BlogPostPage({
   return (
     <>
       <StructuredData graph={graph} />
-      <main className="container section">
-        <nav style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
-          <Link href="/" style={{ color: "inherit" }}>Home</Link>
-          {" / "}
-          <Link href="/blog" style={{ color: "inherit" }}>Blog</Link>
-          {" / "}
-          <span>{post.tags[0]}</span>
-        </nav>
-
-        <article>
-          <div className="kicker">
-            <span className="kickerDot" aria-hidden="true" />
-            {post.tags.join(" · ")} · {post.readingMinutes} min read
-          </div>
-
-          <h1 className="h1" style={{ marginTop: 12, maxWidth: 900 }}>
-            {post.headline}
-          </h1>
-
-          <div className="smallNote" style={{ marginTop: 16 }}>
-            Published {new Date(post.publishedAt).toLocaleDateString("en-US", {
+      <div className="customerFrame customerFrameProse">
+        <nav className="customerBreadcrumb" aria-label="Breadcrumb"><Link href="/blog">Blog</Link></nav>
+        <article className="customerDocument">
+          <CustomerHeading title={post.headline} description={post.lead} meta={<>
+            {post.readingMinutes} min read · By Komlan Kouhiko · {new Date(post.publishedAt).toLocaleDateString("en-US", {
               year: "numeric", month: "long", day: "numeric",
             })}
             {post.updatedAt && post.updatedAt !== post.publishedAt && (
@@ -250,44 +235,27 @@ export default async function BlogPostPage({
                 })}
               </>
             )}
-            {" · "}By Komlan Kouhiko
-          </div>
-
-          <p className="p" style={{ marginTop: 32, maxWidth: 720, fontSize: 18, lineHeight: 1.7, opacity: 0.9 }}>
-            {post.lead}
-          </p>
-
-          <div style={{ marginTop: 24 }}>
+          </>} />
+          <div>
             {post.body.map((block, i) => renderBlock(block, i))}
           </div>
         </article>
 
-        <div style={{ height: 64 }} />
-
-        <section>
-          <h2 className="h2">Keep reading</h2>
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-            gap: 12,
-            marginTop: 16,
-          }}>
+        <section className="customerSection">
+          <h2 className="customerSectionTitle">Keep reading</h2>
+          <div className="customerList">
             {otherPosts.slice(0, 3).map((other) => (
               <Link
                 key={other.slug}
                 href={`/blog/${other.slug}`}
-                className="panel"
-                style={{ display: "block", padding: 16, textDecoration: "none" }}
               >
-                <div className="smallNote">{other.tags[0]}</div>
-                <div style={{ fontWeight: 700, fontSize: 16, marginTop: 6 }}>
-                  {other.headline}
-                </div>
+                <h3>{other.headline}</h3>
+                <span className="customerMeta">{other.tags[0]}</span>
               </Link>
             ))}
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }

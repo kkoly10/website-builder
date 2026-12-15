@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
@@ -65,41 +66,15 @@ function BookMissingPanel() {
   const t = useTranslations("book.missing");
 
   return (
-    <main className="container" style={{ padding: "28px 0 80px" }}>
+    <div className="customerFrame customerFrameForm">
       <RecoverQuoteRedirect />
-
-      <section className="card">
-        <div className="cardInner">
-          <div className="kicker">
-            <span className="kickerDot" aria-hidden="true" />
-            {t("kicker")}
-          </div>
-
-          <div style={{ height: 10 }} />
-          <h1 className="h2">{t("title")}</h1>
-
-          <p className="p">{t("body")}</p>
-
-          <div style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <Link className="btn btnPrimary" href="/estimate">
-              {t("ctaEstimate")}
-            </Link>
-            <Link className="btn btnGhost" href="/build">
-              {t("ctaEdit")}
-            </Link>
-            {/* /portal lives outside [locale]; render with raw next/link so /fr/build does not prefix it */}
-            <RawLink className="btn btnGhost" href="/portal">
-              {t("ctaPortal")}
-            </RawLink>
-            <a
-              href="mailto:hello@crecystudio.com?subject=Help%20finding%20my%20quote"
-              className="btn btnGhost"
-            >
-              {t("ctaHelp")}
-            </a>
-          </div>
-        </div>
-      </section>
-    </main>
+      <CustomerHeading title={t("title")} description={t("body")} />
+      <div className="customerActions">
+        <Link className="btn btnPrimary" href="/estimate">{t("ctaEstimate")}</Link>
+        <Link className="customerActionLink" href="/build">{t("ctaEdit")}</Link>
+        <RawLink className="customerActionLink" href="/portal">{t("ctaPortal")}</RawLink>
+        <a className="customerActionLink" href="mailto:hello@crecystudio.com?subject=Help%20finding%20my%20quote">{t("ctaHelp")}</a>
+      </div>
+    </div>
   );
 }

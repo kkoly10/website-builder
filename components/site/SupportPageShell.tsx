@@ -1,11 +1,12 @@
 import { Link } from "@/i18n/navigation";
 import RawLink from "next/link";
 import type { ReactNode } from "react";
+import CustomerHeading from "./CustomerHeading";
 
 type Cta = {
   href: string;
   label: string;
-  variant?: "primary" | "ghost";
+  variant?: "primary";
   // Set true for destinations outside the [locale] segment (e.g. /portal,
   // mailto:, external URLs) so the i18n Link does not add a locale prefix
   // that would 404 on /fr or /es.
@@ -13,35 +14,26 @@ type Cta = {
 };
 
 export default function SupportPageShell({
-  kicker,
   title,
   description,
   children,
   ctas,
 }: {
-  kicker: string;
   title: string;
   description?: string;
   children: ReactNode;
   ctas?: Cta[];
 }) {
   return (
-    <main className="container section marketingPage">
-      <header className="marketingHero heroFadeUp">
-        <p className="kicker">
-          <span className="kickerDot" />
-          {kicker}
-        </p>
-        <h1 className="h1">{title}</h1>
-        {description ? <p className="p maxW860">{description}</p> : null}
-      </header>
+    <div className="customerFrame">
+      <CustomerHeading title={title} description={description} />
 
       {children}
 
       {ctas?.length ? (
-        <div className="row marketingActions">
+        <div className="customerActions">
           {ctas.map((cta) => {
-            const className = `btn ${cta.variant === "ghost" ? "btnGhost" : "btnPrimary"}`;
+            const className = cta.variant === "primary" ? "btn btnPrimary" : "customerActionLink";
             // mailto:, tel:, http(s):, and explicitly raw destinations bypass
             // i18n routing — those targets don't live under [locale].
             const isExternalScheme =
@@ -73,6 +65,6 @@ export default function SupportPageShell({
           })}
         </div>
       ) : null}
-    </main>
+    </div>
   );
 }

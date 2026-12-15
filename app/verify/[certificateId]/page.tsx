@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import type { ReactElement } from "react";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { headers } from "next/headers";
@@ -103,134 +104,48 @@ export default async function VerifyPage({
     downloadUrl = signed?.signedUrl ?? null;
   }
 
-  const containerStyle = {
-    fontFamily: "'Georgia', serif",
-    maxWidth: 680,
-    margin: "48px auto",
-    padding: "0 24px 80px",
-    color: "#1a1a1a",
-  } as const;
-
   if (!data) {
     return (
-      <main style={containerStyle}>
-        <div style={{ textAlign: "center", padding: "80px 0" }}>
-          <div style={{ fontSize: 40, marginBottom: 16 }}>⚠</div>
-          <h1 style={{ fontFamily: "Georgia, serif", fontSize: 24, fontWeight: 400, marginBottom: 12 }}>
-            Certificate not found
-          </h1>
-          <p style={{ color: "#666", fontSize: 15 }}>
-            The certificate ID you provided does not match any record in our system.
-          </p>
+      <div className="publicTheme">
+        <div className="customerFrame customerFrameForm">
+          <CustomerHeading title="Certificate not found" description="We couldn’t find a certificate with this ID." />
         </div>
-      </main>
+      </div>
     );
   }
 
   const maskedEmail = maskEmail(data.accepted_by_email);
 
   return (
-    <main style={containerStyle}>
-      {/* Header */}
-      <div style={{ textAlign: "center", marginBottom: 40, paddingBottom: 32, borderBottom: "2px solid #1a1a1a" }}>
-        <div style={{ fontSize: 13, color: "#666", marginBottom: 12 }}>
-          CrecyStudio · Web Design & Development
-        </div>
-        <h1 style={{ fontFamily: "Georgia, serif", fontSize: 32, fontWeight: 400, margin: "0 0 8px" }}>
-          Certificate of Completion
-        </h1>
-        {verified ? (
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 16px", background: "#f0faf4", border: "1px solid #b2dfcc", borderRadius: 20, fontSize: 13, fontWeight: 700, color: "#1a7a4a" }}>
-            ✓ Verified
-          </div>
-        ) : (
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 16px", background: "#fef9ec", border: "1px solid #f0d080", borderRadius: 20, fontSize: 13, fontWeight: 700, color: "#8a6000" }}>
-            ⚠ Status: {data.status}
-          </div>
-        )}
-      </div>
-
-      {/* Certificate ID */}
-      <section style={{ marginBottom: 28 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: "#888", marginBottom: 6 }}>Certificate ID</div>
-        <div style={{ fontFamily: "monospace", fontSize: 13, background: "#f5f5f5", padding: "8px 12px", borderRadius: 4, border: "1px solid #e0e0e0" }}>
-          {data.id}
-        </div>
-      </section>
-
-      {/* Parties */}
-      <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 28 }}>
-        <div style={{ padding: "14px 16px", border: "1px solid #e0e0e0", borderRadius: 8 }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "#888", marginBottom: 6 }}>From (Studio)</div>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 16, fontWeight: 400, marginBottom: 2 }}>CrecyStudio</div>
-          <div style={{ fontFamily: "monospace", fontSize: 12, color: "#666" }}>hello@crecystudio.com</div>
-        </div>
-        <div style={{ padding: "14px 16px", border: "1px solid #e0e0e0", borderRadius: 8 }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "#888", marginBottom: 6 }}>To (Client)</div>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 16, fontWeight: 400, marginBottom: 2 }}>{leadName || "—"}</div>
-          {/* Masked: full email kept in DB for audit, public sees first 2 chars only */}
-          <div style={{ fontFamily: "monospace", fontSize: 12, color: "#666" }}>{maskedEmail}</div>
-        </div>
-      </section>
-
-      {/* Audit trail — public-safe subset. IP dropped from public view;
-         it's preserved in agreements.accepted_ip for the internal audit
-         trail. The body_hash + accepted_at give enough proof to verify
-         "this signature happened" without leaking signer details. */}
-      <section style={{ marginBottom: 28 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: "#888", marginBottom: 10 }}>Audit Trail</div>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-          <thead>
-            <tr style={{ background: "#f5f5f5" }}>
-              <th style={{ textAlign: "left", padding: "8px 12px", fontWeight: 700, fontSize: 11, color: "#666", borderBottom: "1px solid #e0e0e0" }}>Event</th>
-              <th style={{ textAlign: "left", padding: "8px 12px", fontWeight: 700, fontSize: 11, color: "#666", borderBottom: "1px solid #e0e0e0" }}>Detail</th>
-              <th style={{ textAlign: "left", padding: "8px 12px", fontWeight: 700, fontSize: 11, color: "#666", borderBottom: "1px solid #e0e0e0" }}>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style={{ borderBottom: "1px solid #e0e0e0" }}>
-              <td style={{ padding: "9px 12px" }}>Agreement published</td>
-              <td style={{ padding: "9px 12px", color: "#888" }}>—</td>
-              <td style={{ padding: "9px 12px", fontFamily: "monospace", fontSize: 12, color: "#555" }}>{fmtDate(data.published_at)}</td>
-            </tr>
-            <tr>
-              <td style={{ padding: "9px 12px" }}>Agreement accepted</td>
-              <td style={{ padding: "9px 12px", fontFamily: "monospace", fontSize: 12 }}>{maskedEmail}</td>
-              <td style={{ padding: "9px 12px", fontFamily: "monospace", fontSize: 12, color: "#555" }}>{fmtDate(data.accepted_at)}</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      {/* Document fingerprint — the canonical proof. Anyone can rehash
-         the agreement text and compare to this value. Doesn't leak PII. */}
-      <section style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: "#888", marginBottom: 6 }}>Document Fingerprint (SHA-256)</div>
-        <div style={{ fontFamily: "monospace", fontSize: 12, wordBreak: "break-all", background: "#f5f5f5", padding: "8px 12px", borderRadius: 4, border: "1px solid #e0e0e0", color: "#444" }}>
-          {data.body_hash || "Not available"}
-        </div>
-      </section>
-
-      {/* Download */}
-      {downloadUrl && (
-        <div style={{ textAlign: "center", marginBottom: 40 }}>
-          <a
-            href={downloadUrl}
-            style={{ display: "inline-block", background: "#1a1a1a", color: "#fff", padding: "12px 28px", borderRadius: 8, textDecoration: "none", fontSize: 14, fontFamily: "sans-serif" }}
-          >
-            Download Certificate PDF
-          </a>
-        </div>
-      )}
-
-      {/* Footer */}
-      <div style={{ borderTop: "1px solid #e0e0e0", paddingTop: 20, textAlign: "center" }}>
-        <p style={{ fontSize: 12, color: "#aaa", fontFamily: "sans-serif", lineHeight: 1.6, margin: 0 }}>
+    <div className="publicTheme">
+      <div className="customerFrame customerFrameForm customerCertificate">
+        <CustomerHeading title="Certificate of Completion">
+          <span className="customerCertificateStatus" data-verified={verified}>
+            {verified ? "Verified" : `Status: ${data.status}`}
+          </span>
+        </CustomerHeading>
+        <dl className="customerDetails">
+          <div><dt>Certificate ID</dt><dd><code>{data.id}</code></dd></div>
+          <div><dt>Studio</dt><dd>CrecyStudio · hello@crecystudio.com</dd></div>
+          <div><dt>Client</dt><dd>{leadName || "—"} · {maskedEmail}</dd></div>
+        </dl>
+        <section className="customerSection">
+          <h2 className="customerSectionTitle">Audit trail</h2>
+          <dl className="customerDetails">
+            <div><dt>Agreement published</dt><dd>{fmtDate(data.published_at)}</dd></div>
+            <div><dt>Agreement accepted</dt><dd>{fmtDate(data.accepted_at)} · {maskedEmail}</dd></div>
+            <div><dt>Document fingerprint (SHA-256)</dt><dd><code>{data.body_hash || "Not available"}</code></dd></div>
+          </dl>
+        </section>
+        {downloadUrl && <div className="customerActions">
+          <a className="btn btnPrimary" href={downloadUrl}>Download certificate PDF</a>
+        </div>}
+        <p className="smallNote customerSection">
           This document constitutes a valid electronic record under the US ESIGN Act (15 U.S.C. § 7001) and EU eIDAS Regulation (No 910/2014) as a Simple Electronic Signature.
           <br />
-          Verified by CrecyStudio · <a href="https://crecystudio.com" style={{ color: "#aaa" }}>crecystudio.com</a>
+          Verified by CrecyStudio · <a href="https://crecystudio.com">crecystudio.com</a>
         </p>
       </div>
-    </main>
+    </div>
   );
 }

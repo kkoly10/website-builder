@@ -1,44 +1,21 @@
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import TrackLink from "@/components/site/TrackLink";
-import ScrollReveal from "@/components/site/ScrollReveal";
-import styles from "./work.module.css";
+import { PUBLIC_WORK } from "@/lib/public-work";
+import styles from "../home.module.css";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "work" });
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    openGraph: { title: t("metaTitle"), description: t("metaDescription") },
-    twitter: { title: t("metaTitle"), description: t("metaDescription") },
-  };
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return { title, description, openGraph: { title, description }, twitter: { title, description } };
 }
 
-const VENTURE_KEYS = ["korent", "couranr", "couranrmarket", "fleiko"] as const;
-
-const VENTURE_LIVE_URL: Record<(typeof VENTURE_KEYS)[number], string> = {
-  korent: "https://korent.app",
-  couranr: "https://couranr.com",
-  couranrmarket: "https://couranrmarket.com",
-  fleiko: "https://fleiko.com",
-};
-
-const VENTURE_CASE_STUDY_HREF: Partial<Record<(typeof VENTURE_KEYS)[number], string>> = {
-  fleiko: "/work/fleiko",
-};
-
-export default async function WorkPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function WorkPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   return <WorkContent />;
@@ -46,80 +23,51 @@ export default async function WorkPage({
 
 function WorkContent() {
   const t = useTranslations("work");
+  const projects = useTranslations("home.workInView.projects");
+  const common = useTranslations("common");
 
   return (
-    <main className={styles.page}>
-      <ScrollReveal />
-
-      <header className={`${styles.hero} heroFadeUp`}>
-        <div className="container">
-          <p className={styles.kicker}>{t("kicker")}</p>
-          <h1 className={styles.title}>
-            {t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
-          </h1>
-          <p className={styles.subtitle}>{t("subtitle")}</p>
-        </div>
-      </header>
-
-      <section className={`${styles.section} fadeUp`}>
-        <div className="container">
-          <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>{t("venturesLabel")}</p>
-            <p className={styles.sectionIntro}>{t("venturesIntro")}</p>
-          </div>
-
-          <div className={styles.grid}>
-            {VENTURE_KEYS.map((key) => (
-              <article key={key} className={styles.card}>
-                <p className={styles.ventureBadge}>{t("ventureBadge")}</p>
-                <h2 className={styles.ventureName}>{t(`ventures.${key}.name`)}</h2>
-                <p className={styles.tagline}>{t(`ventures.${key}.tagline`)}</p>
-                <p className={styles.summary}>{t(`ventures.${key}.summary`)}</p>
-                <div className={styles.chips}>
-                  <span className={styles.chip}>{t(`ventures.${key}.chip1`)}</span>
-                  <span className={styles.chip}>{t(`ventures.${key}.chip2`)}</span>
-                  <span className={styles.chip}>{t(`ventures.${key}.chip3`)}</span>
-                  <span className={styles.chip}>{t(`ventures.${key}.chip4`)}</span>
+    <div className={styles.page}>
+      <section className={`container ${styles.section}`} aria-labelledby="work-title">
+        <h1 id="work-title" className={styles.sectionTitle}>{t("portfolioTitle")}</h1>
+        <p className={styles.heroLead}>{t("portfolioIntro")}</p>
+        <div className={styles.projects}>
+          {PUBLIC_WORK.map((project) => (
+            <article id={project.key} className={styles.project} key={project.key}>
+              <h2>{projects(`${project.key}.name`)}</h2>
+              <figure>
+                <div className={styles.projectImage}>
+                  <Image src={project.image} alt={projects(`${project.key}.imageAlt`)}
+                    width={project.width} height={project.height} className={styles.screenshot}
+                    sizes="(max-width: 700px) 90vw, (max-width: 1440px) 45vw, 650px" />
                 </div>
-                <a
-                  href={VENTURE_LIVE_URL[key]}
-                  className={styles.ventureLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t(`ventures.${key}.linkLabel`)} <span aria-hidden>↗</span>
+                <figcaption className={styles.caption}>{projects(`${project.key}.visualLabel`)}</figcaption>
+              </figure>
+              <dl className={styles.workNarrative}>
+                <div><dt>{t("problem")}</dt><dd>{t(`proof.${project.key}.problem`)}</dd></div>
+                <div><dt>{t("shipped")}</dt><dd>{projects(`${project.key}.body`)}</dd></div>
+                <div><dt>{t("inUse")}</dt><dd>{t(`proof.${project.key}.outcome`)}</dd></div>
+              </dl>
+              <div className={styles.workLinks}>
+                <a href={project.href} target="_blank" rel="noopener noreferrer" className={styles.textLink}>
+                  {projects("open")} <span aria-hidden="true">↗</span>
                 </a>
-                {VENTURE_CASE_STUDY_HREF[key] && (
-                  <Link href={VENTURE_CASE_STUDY_HREF[key]!} className={styles.ventureLink}>
-                    {t(`ventures.${key}.caseStudyLink`)} →
-                  </Link>
-                )}
-              </article>
-            ))}
-          </div>
+                {"caseStudy" in project && <Link href={project.caseStudy} className={styles.textLink}>{t("ventures.fleiko.caseStudyLink")}</Link>}
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      <section className={`${styles.closing} fadeUp`}>
-        <div className="container">
-          <div className={styles.closingActions}>
-            <TrackLink
-              href="/build/intro"
-              event="cta_work_closing_start"
-              className="btn btnPrimary"
-            >
-              {t("ctaPrimary")}
-            </TrackLink>
-            <TrackLink
-              href="/contact?type=web_app"
-              event="cta_work_closing_custom_app"
-              className="btn btnGhost"
-            >
-              {t("ctaSecondary")}
-            </TrackLink>
+      <section className={styles.closing}>
+        <div className={`container ${styles.closingInner}`}>
+          <h2 className={styles.sectionTitle}>{t("portfolioCtaTitle")}</h2>
+          <div className={styles.workLinks}>
+            <TrackLink href="/start" event="cta_work_closing_start" className="btn btnPrimary">{common("bookCall")}</TrackLink>
+            <TrackLink href="/custom-app-intake" event="cta_work_closing_custom_app" className={styles.textLink}>{t("portfolioBrief")}</TrackLink>
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

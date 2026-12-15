@@ -1,5 +1,6 @@
 "use client";
 
+import CustomerHeading from "@/components/site/CustomerHeading";
 import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -66,15 +67,9 @@ export default function EstimateClient({ view }: Props) {
 
   if (!view) {
     return (
-      <main className="container estimateEmpty">
-        <div className="kicker">
-          <span className="kickerDot" aria-hidden="true" />
-          {t("empty.kicker")}
-        </div>
-        <div style={{ height: 12 }} />
-        <h1 className="h2">{t("empty.title")}</h1>
-        <p className="p maxW860">{t("empty.body")}</p>
-        <div className="estimateEmptyActions">
+      <div className="customerFrame customerFrameForm">
+        <CustomerHeading title={t("empty.title")} description={t("empty.body")} />
+        <div className="customerActions">
           <Link href="/build/intro" className="btn btnPrimary">
             {t("empty.ctaQuote")}
           </Link>
@@ -85,7 +80,7 @@ export default function EstimateClient({ view }: Props) {
             {t("empty.ctaHome")}
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -95,25 +90,14 @@ export default function EstimateClient({ view }: Props) {
   const primarySchedule = view.variant !== "fast" && view.callToBook;
 
   return (
-    <main className="estimatePage">
-      <div className="container estimateBreadcrumb">
-        <span>{t("breadcrumb")}</span>
-        <span className="estimateBreadcrumbSep">/</span>
-        <span className="estimateBreadcrumbAccent">{t("breadcrumbFor", { name: view.businessName })}</span>
+    <div className="estimatePage customerQuote">
+      <div className="customerFrame customerQuoteIntro">
+        <CustomerHeading title={view.heroTitle} description={view.heroBody}
+          meta={view.heroMeta || t("breadcrumbFor", { name: view.businessName })} />
       </div>
-
-      <header className="estimateHero">
-        <div className="container">
-          <div className="estimateHeroLabel">{t("heroLabel")}</div>
-          <h1 className="estimateHeroTitle">{view.heroTitle}</h1>
-          <p className="estimateHeroBody">{view.heroBody}</p>
-          {view.heroMeta ? <p className="estimateHeroMeta">{view.heroMeta}</p> : null}
-        </div>
-      </header>
 
       <section className="estimateModule">
         <div className="container">
-          <div className="estimateSectionLabel">{t("investmentSectionLabel")}</div>
           <h2 className="estimateSectionTitle">{t("investmentSectionTitle")}</h2>
           <p className="estimateSectionBody">{view.investmentIntro}</p>
 
@@ -137,7 +121,6 @@ export default function EstimateClient({ view }: Props) {
             <div className="estimatePriceRail">
               {view.contextNote ? (
                 <aside className="estimateContextCard">
-                  <div className="estimateContextLabel">{t("contextLabel")}</div>
                   <h3>{view.contextNote}</h3>
                   {view.contextDetails.length ? (
                     <ul className="estimateContextList">
@@ -183,7 +166,7 @@ export default function EstimateClient({ view }: Props) {
                       target={primarySchedule.external ? "_blank" : undefined}
                       rel={primarySchedule.external ? "noreferrer" : undefined}
                     >
-                      {primarySchedule.label} <span className="estimateButtonArrow">-&gt;</span>
+                      {primarySchedule.label}
                     </a>
                   ) : null}
 
@@ -194,8 +177,7 @@ export default function EstimateClient({ view }: Props) {
                       onClick={onAccept}
                       disabled={accepting}
                     >
-                      {accepting ? t("creatingCheckout") : view.acceptLabel}{" "}
-                      <span className="estimateButtonArrow">-&gt;</span>
+                      {accepting ? t("creatingCheckout") : view.acceptLabel}
                     </button>
                   ) : null}
 
@@ -205,7 +187,7 @@ export default function EstimateClient({ view }: Props) {
                   {view.existingCallNote ? (
                     <div className="estimateExistingCallNote">{view.existingCallNote}</div>
                   ) : null}
-                  {acceptError ? <div className="estimateActionError">{acceptError}</div> : null}
+                  {acceptError ? <div className="estimateActionError" role="alert">{acceptError}</div> : null}
                 </div>
               </article>
             </div>
@@ -229,7 +211,6 @@ export default function EstimateClient({ view }: Props) {
 
       <section className="estimateProcessSection">
         <div className="container">
-          <div className="estimateSectionLabel">{t("processSectionLabel")}</div>
           <h2 className="estimateSectionTitle">
             {view.variant === "deep"
               ? t("processTitleDeep")
@@ -257,7 +238,6 @@ export default function EstimateClient({ view }: Props) {
         <div className="container">
           <div className="estimateTierIntro">
             <div>
-              <div className="estimateSectionLabel">{t("tierContextLabel")}</div>
               <h2 className="estimateSectionTitle">{t("tierContextTitle")}</h2>
             </div>
             <p className="estimateTierIntroBody">{view.tierIntro}</p>
@@ -269,7 +249,7 @@ export default function EstimateClient({ view }: Props) {
                 key={tier.key}
                 className={tier.current ? "estimateTierCard estimateTierCardCurrent" : "estimateTierCard"}
               >
-                <div className="estimateTierName">/ {tier.name}</div>
+                <div className="estimateTierName">{tier.name}</div>
                 <div className="estimateTierRange">{tier.range}</div>
                 <p className="estimateTierDetail">{tier.detail}</p>
                 <div className="estimateTierMeta">{tier.meta}</div>
@@ -303,7 +283,7 @@ export default function EstimateClient({ view }: Props) {
                 target={primarySchedule.external ? "_blank" : undefined}
                 rel={primarySchedule.external ? "noreferrer" : undefined}
               >
-                {primarySchedule.label} <span className="estimateButtonArrow">-&gt;</span>
+                {primarySchedule.label}
               </a>
             ) : null}
 
@@ -314,8 +294,7 @@ export default function EstimateClient({ view }: Props) {
                 onClick={onAccept}
                 disabled={accepting}
               >
-                {accepting ? t("creatingCheckout") : view.acceptLabel}{" "}
-                <span className="estimateButtonArrow">-&gt;</span>
+                {accepting ? t("creatingCheckout") : view.acceptLabel}
               </button>
             ) : null}
 
@@ -326,10 +305,10 @@ export default function EstimateClient({ view }: Props) {
             ) : null}
 
             <div className="estimateFineprint">{view.closing.fineprint}</div>
-            {acceptError ? <div className="estimateActionError">{acceptError}</div> : null}
+            {acceptError ? <div className="estimateActionError" role="alert">{acceptError}</div> : null}
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

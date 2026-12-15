@@ -1,5 +1,6 @@
 "use client";
 
+import CustomerHeading from "@/components/site/CustomerHeading";
 import { Link } from "@/i18n/navigation";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -33,7 +34,6 @@ export default function OpsBookClient({ intake }: { intake: Intake }) {
   const locale = useLocale();
   const t = useTranslations("opsBook.client");
   const tBestTimes = useTranslations("opsBook.client.bestTimes");
-  const tBook = useTranslations("opsBook");
 
   const intakeId = useMemo(() => String(intake?.id ?? "").trim(), [intake]);
 
@@ -88,23 +88,12 @@ export default function OpsBookClient({ intake }: { intake: Intake }) {
   const signupHref = `/signup?next=${encodeURIComponent(nextUrl)}`;
 
   return (
-    <main className="container" style={{ padding: "32px 0 80px" }}>
-      <div className="kicker">
-        <span className="kickerDot" aria-hidden="true" />
-        {tBook("callBookingKicker")}
-      </div>
-
-      <div style={{ height: 12 }} />
-      <h1 className="h1">{t("title")}</h1>
-      <p className="p" style={{ maxWidth: 900, marginTop: 10 }}>
-        {t("subtitle")}
-      </p>
-
-      <div style={{ height: 18 }} />
+    <div className="customerFrame customerFrameForm customerInquiry customerBooking">
+      <CustomerHeading title={t("title")} description={t("subtitle")} />
 
       <section className="panel">
         <div className="panelHeader">
-          <div>{t("summaryHeading")}</div>
+          <h2 className="customerSectionTitle">{t("summaryHeading")}</h2>
           <div className="smallNote">{t("summaryNote")}</div>
         </div>
 
@@ -119,9 +108,9 @@ export default function OpsBookClient({ intake }: { intake: Intake }) {
 
             <div style={{ textAlign: "right" }}>
               {intake.recommendation_tier ? (
-                <div className="badge badgeHot">{intake.recommendation_tier}</div>
+                <div className="customerMeta">{intake.recommendation_tier}</div>
               ) : (
-                <div className="badge">{t("fallbackBadge")}</div>
+                <div className="customerMeta">{t("fallbackBadge")}</div>
               )}
               {intake.recommendation_price_range ? (
                 <div className="pDark" style={{ marginTop: 6 }}>
@@ -137,11 +126,9 @@ export default function OpsBookClient({ intake }: { intake: Intake }) {
         </div>
       </section>
 
-      <div style={{ height: 18 }} />
-
       <section className="panel">
         <div className="panelHeader">
-          <div>{t("callDetailsHeading")}</div>
+          <h2 className="customerSectionTitle">{t("callDetailsHeading")}</h2>
           <div className="smallNote">{t("callDetailsNote")}</div>
         </div>
 
@@ -235,6 +222,6 @@ export default function OpsBookClient({ intake }: { intake: Intake }) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

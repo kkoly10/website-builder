@@ -5,13 +5,12 @@ import {
   createInitialSite,
   EditorSite,
   PageType,
-  Section,
 } from "../../lib/editorState";
 import Sidebar from "./Sidebar";
 import Preview from "./Preview";
 
 export default function EditorShell() {
-  const [site, setSite] = useState<EditorSite>(createInitialSite());
+  const [site, setSite] = useState<EditorSite>(createInitialSite);
   const [page, setPage] = useState<PageType>("home");
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(
     null
@@ -39,7 +38,7 @@ export default function EditorShell() {
   }
 
   return (
-    <div style={{ display: "flex", height: "100vh" }}>
+    <div className="customerEditor">
       <Sidebar
         currentPage={page}
         setPage={setPage}
@@ -47,9 +46,9 @@ export default function EditorShell() {
         updateSection={updateSection}
       />
 
-      <main style={{ flex: 1, overflow: "auto" }}>
-        <Preview page={currentPage} selectSection={setSelectedSectionId} />
-      </main>
+      <section className="customerEditorCanvas" aria-label="Website preview">
+        <Preview page={currentPage} selectedSectionId={selectedSectionId} selectSection={setSelectedSectionId} />
+      </section>
     </div>
   );
 }

@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { trackEvent } from "@/lib/analytics/client";
-import ScrollReveal from "@/components/site/ScrollReveal";
 import { getWebAppPricing } from "@/lib/pricing";
+import styles from "../intake.module.css";
+
+const MIN_DESCRIPTION_LENGTH = 21;
 
 type CustomAppFormState = {
   projectDescription: string;
@@ -129,23 +133,9 @@ function CheckRow({
   onChange: () => void;
 }) {
   return (
-    <label
-      className="checkRow"
-      style={{
-        cursor: "pointer",
-        background: checked ? "var(--accent-soft)" : "var(--paper-2)",
-        borderColor: checked ? "var(--accent)" : "var(--rule)",
-      }}
-    >
-      <div className="checkLeft">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={onChange}
-          style={{ accentColor: "var(--accent)" }}
-        />
-        <div className="checkLabel">{label}</div>
-      </div>
+    <label className={styles.checkOption}>
+      <input type="checkbox" checked={checked} onChange={onChange} />
+      <span>{label}</span>
     </label>
   );
 }
@@ -160,86 +150,60 @@ type RadioGroupProps = {
 
 function RadioGroup({ options, value, onChange, labelFn, descFn }: RadioGroupProps) {
   return (
-    <div style={{ display: "grid", gap: 8 }}>
-      {options.map((opt) => {
-        const active = value === opt;
-        return (
-          <button
-            key={opt}
-            type="button"
-            onClick={() => onChange(opt)}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "14px 1fr",
-              gap: 14,
-              alignItems: "center",
-              padding: "14px 16px",
-              borderRadius: 12,
-              textAlign: "left",
-              cursor: "pointer",
-              border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-              background: active ? "var(--accent-bg)" : "transparent",
-              transition: "all 0.15s",
-            }}
-          >
-            <div
-              style={{
-                width: 14,
-                height: 14,
-                borderRadius: "50%",
-                border: `2px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                background: active ? "var(--accent)" : "transparent",
-                transition: "all 0.15s",
-                flexShrink: 0,
-              }}
-            />
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: "var(--fg)" }}>
-                {labelFn(opt)}
-              </div>
-              {descFn && (
-                <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>
-                  {descFn(opt)}
-                </div>
-              )}
-            </div>
-          </button>
-        );
-      })}
+    <div className={styles.choices}>
+      {options.map((option) => (
+        <button
+          key={option}
+          type="button"
+          className={styles.choice}
+          aria-pressed={value === option}
+          onClick={() => onChange(option)}
+        >
+          <span>
+            <span className={styles.choiceName}>{labelFn(option)}</span>
+            {descFn && <span className={styles.choiceDetail}>{descFn(option)}</span>}
+          </span>
+          <span className={styles.choiceIndicator} aria-hidden="true" />
+        </button>
+      ))}
     </div>
   );
 }
 
-export default function CustomAppIntakeClient() {
+export default function CustomAppIntakeClient({ isSaas = false }: { isSaas?: boolean }) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("customAppIntake");
   const tStep = useTranslations("customAppIntake.stepTitles");
 
   const [step, setStep] = useState(1);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState<CustomAppFormState>({
     projectDescription: "",
     companyName: "",
     contactName: "",
-    targetUsers: "paying-customers",
+    targetUsers: "",
     currentSolution: "",
-    userScale: "under-100",
-    stage: "validated",
-    scopePreference: "not-sure",
-    timeline: "3-6-months",
+    userScale: "",
+    stage: "",
+    scopePreference: "",
+    timeline: "",
     integrations: [],
     integrationNotes: "",
     compliance: [],
     budget: "",
     budgetFlexibility: "",
     decisionMaker: "",
-    approvalProcess: "solo",
-    postLaunch: "not-decided",
+    approvalProcess: "",
+    postLaunch: "",
     email: "",
     phone: "",
   });
+
+  useProtectLocaleDraft(form);
 
   function toggleIntegration(v: string) {
     setForm((p) => ({
@@ -255,21 +219,31 @@ export default function CustomAppIntakeClient() {
       ...p,
       compliance: p.compliance.includes(v)
         ? p.compliance.filter((i) => i !== v)
-        : [...p.compliance, v],
+        : v === "none" ? [v] : [...p.compliance.filter((i) => i !== "none"), v],
     }));
   }
 
   const TOTAL_STEPS = 4;
 
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    stepHeadingRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
+
   function canAdvance() {
     if (step === 1) {
-      return form.projectDescription.trim().length > 20 && form.companyName.trim().length > 0 && form.contactName.trim().length > 0;
+      return (
+        form.projectDescription.trim().length >= MIN_DESCRIPTION_LENGTH &&
+        form.companyName.trim().length > 0 && form.contactName.trim().length > 0
+      );
     }
     return true;
   }
 
   async function submit() {
-    if (!form.email.trim().includes("@")) {
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
       setError(t("validation.validEmail"));
       return;
     }
@@ -293,6 +267,7 @@ export default function CustomAppIntakeClient() {
         compliance: form.compliance,
         budget: form.budget,
         budgetFlexibility: form.budgetFlexibility,
+        projectIntent: isSaas ? "saas" : undefined,
       });
 
       const res = await fetch("/api/submit-estimate", {
@@ -316,26 +291,28 @@ export default function CustomAppIntakeClient() {
             position: recommendation.position,
             isCustomScope: recommendation.isCustomScope,
             reasons: recommendation.reasons,
+            estimatorSummary: recommendation.estimatorSummary,
             complexityFlags: recommendation.complexityFlags,
             complexityScore: recommendation.complexityScore,
           },
           intakeRaw: {
+            projectIntent: isSaas ? "saas" : undefined,
             companyName: form.companyName,
             projectDescription: form.projectDescription,
-            targetUsers: form.targetUsers,
+            targetUsers: form.targetUsers || null,
             currentSolution: form.currentSolution,
-            userScale: form.userScale,
-            stage: form.stage,
-            scopePreference: form.scopePreference,
-            timeline: form.timeline,
+            userScale: form.userScale || null,
+            stage: form.stage || null,
+            scopePreference: form.scopePreference || null,
+            timeline: form.timeline || null,
             integrations: form.integrations,
             integrationNotes: form.integrationNotes,
             compliance: form.compliance,
             budget: form.budget,
             budgetFlexibility: form.budgetFlexibility,
             decisionMaker: form.decisionMaker,
-            approvalProcess: form.approvalProcess,
-            postLaunch: form.postLaunch,
+            approvalProcess: form.approvalProcess || null,
+            postLaunch: form.postLaunch || null,
           },
         }),
       });
@@ -371,295 +348,251 @@ export default function CustomAppIntakeClient() {
     }
   }
 
+  const stepHeading = step === TOTAL_STEPS ? tStep("4") : t(step === 1 && isSaas ? "saasHeading" : `step${step}.heading`);
+  const incompleteScope = !form.targetUsers || !form.timeline || !form.scopePreference || form.scopePreference === "not-sure";
+
   return (
-    <main className="container" style={{ padding: "48px 0 80px", maxWidth: 760 }}>
-      <ScrollReveal />
+    <div className={styles.page}>
+      <header>
+        <p className={styles.stepCount}>
+          {t("stepCounter", { current: step, total: TOTAL_STEPS })}
+        </p>
+        <h1 className={styles.title} ref={stepHeadingRef} tabIndex={-1}>
+          {stepHeading}
+        </h1>
+        {step < TOTAL_STEPS && (
+          <p className={styles.lead}>{t(step === 1 ? "briefIntro" : "optionalDetails")}</p>
+        )}
+      </header>
+      <progress className={styles.progress} value={step} max={TOTAL_STEPS} aria-hidden="true" />
 
-      <div className="kicker">
-        <span className="kickerDot" /> {t("kicker")}
-      </div>
-      <h1 className="h1" style={{ marginTop: 12 }}>
-        {t("title")}
-      </h1>
-      <p className="p" style={{ marginBottom: 24 }}>
-        {t("stepCounter", { current: step, total: TOTAL_STEPS, stepTitle: tStep(String(step)) })}
-      </p>
-
-      {/* Progress bar */}
-      <div
-        style={{
-          height: 4,
-          background: "var(--stroke)",
-          borderRadius: 99,
-          marginBottom: 28,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            width: `${(step / TOTAL_STEPS) * 100}%`,
-            height: "100%",
-            background: "var(--accent)",
-            transition: "width 0.3s ease",
-          }}
-        />
-      </div>
-
-      <section className="card">
-        <div className="cardInner" style={{ display: "grid", gap: 20 }}>
-          {step === 1 && (
-            <>
-              <h2 className="h2">{t("step1.heading")}</h2>
-              <div>
-                <label className="fieldLabel">{t("step1.descriptionLabel")}</label>
-                <textarea
-                  className="textarea"
-                  rows={4}
-                  placeholder={t("step1.descriptionPlaceholder")}
-                  value={form.projectDescription}
-                  onChange={(e) => setForm({ ...form, projectDescription: e.target.value })}
-                />
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-                <div>
-                  <label className="fieldLabel">{t("step1.companyLabel")}</label>
-                  <input
-                    className="input"
-                    placeholder={t("step1.companyPlaceholder")}
-                    value={form.companyName}
-                    onChange={(e) => setForm({ ...form, companyName: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="fieldLabel">{t("step1.contactLabel")}</label>
-                  <input
-                    className="input"
-                    placeholder={t("step1.contactPlaceholder")}
-                    value={form.contactName}
-                    onChange={(e) => setForm({ ...form, contactName: e.target.value })}
-                  />
-                </div>
-              </div>
-              {!canAdvance() && form.projectDescription.length > 0 && form.projectDescription.length < 20 && (
-                <p style={{ fontSize: 13, color: "var(--muted)" }}>
-                  {t("step1.descriptionHint")}
-                </p>
-              )}
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <h2 className="h2">{t("step2.heading")}</h2>
-              <div>
-                <label className="fieldLabel">{t("step2.targetUsersLabel")}</label>
-                <div style={{ marginTop: 10 }}>
-                  <RadioGroup
-                    options={TARGET_USER_OPTIONS}
-                    value={form.targetUsers}
-                    onChange={(v) => setForm({ ...form, targetUsers: v })}
-                    labelFn={(v) => t(`enums.targetUsers.${v}`)}
-                  />
-                </div>
-              </div>
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step2.currentSolutionLabel")}</label>
-                <textarea
-                  className="textarea"
-                  rows={3}
-                  placeholder={t("step2.currentSolutionPlaceholder")}
-                  value={form.currentSolution}
-                  onChange={(e) => setForm({ ...form, currentSolution: e.target.value })}
-                />
-              </div>
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step2.userScaleLabel")}</label>
-                <div style={{ marginTop: 10 }}>
-                  <RadioGroup
-                    options={USER_SCALE_OPTIONS}
-                    value={form.userScale}
-                    onChange={(v) => setForm({ ...form, userScale: v })}
-                    labelFn={(v) => t(`enums.userScale.${v}`)}
-                  />
-                </div>
-              </div>
-
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step2.integrationsLabel")}</label>
-                <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-                  {CUSTOM_APP_INTEGRATION_OPTIONS.map((opt) => (
-                    <CheckRow
-                      key={opt}
-                      label={t(`enums.integrations.${opt}`)}
-                      checked={form.integrations.includes(opt)}
-                      onChange={() => toggleIntegration(opt)}
-                    />
-                  ))}
-                </div>
-                <div style={{ marginTop: 12 }}>
-                  <label className="fieldLabel">{t("step2.integrationNotesLabel")}</label>
-                  <textarea
-                    className="textarea"
-                    rows={2}
-                    value={form.integrationNotes}
-                    onChange={(e) => setForm({ ...form, integrationNotes: e.target.value })}
-                    placeholder={t("step2.integrationNotesPlaceholder")}
-                  />
-                </div>
-              </div>
-
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step2.complianceLabel")}</label>
-                <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-                  {CUSTOM_APP_COMPLIANCE_OPTIONS.map((opt) => (
-                    <CheckRow
-                      key={opt}
-                      label={t(`enums.compliance.${opt}`)}
-                      checked={form.compliance.includes(opt)}
-                      onChange={() => toggleCompliance(opt)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-
-          {step === 3 && (
-            <>
-              <h2 className="h2">{t("step3.heading")}</h2>
-              <div>
-                <label className="fieldLabel">{t("step3.stageLabel")}</label>
-                <div style={{ marginTop: 10 }}>
-                  <RadioGroup
-                    options={STAGE_OPTIONS}
-                    value={form.stage}
-                    onChange={(v) => setForm({ ...form, stage: v })}
-                    labelFn={(v) => t(`enums.stage.${v}.label`)}
-                    descFn={(v) => t(`enums.stage.${v}.desc`)}
-                  />
-                </div>
-              </div>
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step3.scopeLabel")}</label>
-                <div style={{ marginTop: 10 }}>
-                  <RadioGroup
-                    options={SCOPE_OPTIONS}
-                    value={form.scopePreference}
-                    onChange={(v) => setForm({ ...form, scopePreference: v })}
-                    labelFn={(v) => t(`enums.scope.${v}.label`)}
-                    descFn={(v) => t(`enums.scope.${v}.desc`)}
-                  />
-                </div>
-              </div>
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step3.timelineLabel")}</label>
-                <div style={{ marginTop: 10 }}>
-                  <RadioGroup
-                    options={TIMELINE_OPTIONS}
-                    value={form.timeline}
-                    onChange={(v) => setForm({ ...form, timeline: v })}
-                    labelFn={(v) => t(`enums.timeline.${v}`)}
-                  />
-                </div>
-              </div>
-
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step3.budgetLabel")}</label>
-                <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 8, marginTop: 4 }}>
-                  {t("step3.budgetNote")}
-                </p>
-                <div style={{ marginTop: 10 }}>
-                  <RadioGroup
-                    options={CUSTOM_APP_BUDGET_OPTIONS}
-                    value={form.budget}
-                    onChange={(v) => setForm({ ...form, budget: v })}
-                    labelFn={(v) => t(`enums.budget.${v}`)}
-                  />
-                </div>
-              </div>
-
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step3.decisionMakerLabel")}</label>
-                <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 8, marginTop: 4 }}>
-                  {t("step3.decisionMakerHelper")}
-                </p>
+      <div className={styles.questions}>
+        {step === 1 && (
+          <>
+            <div className={styles.field}>
+              <label htmlFor="app-intake-description">{t("step1.descriptionLabel")}</label>
+              <textarea
+                id="app-intake-description"
+                className="textarea"
+                rows={4}
+                required
+                aria-describedby="app-intake-description-hint"
+                placeholder={t("step1.descriptionPlaceholder")}
+                value={form.projectDescription}
+                onChange={(e) => setForm({ ...form, projectDescription: e.target.value })}
+              />
+              <p className={styles.note} id="app-intake-description-hint">
+                {t("step1.descriptionHint", { minimum: MIN_DESCRIPTION_LENGTH })}
+              </p>
+            </div>
+            <div className={styles.columns}>
+              <div className={styles.field}>
+                <label htmlFor="app-intake-company">{t("step1.companyLabel")}</label>
                 <input
+                  id="app-intake-company"
                   className="input"
-                  value={form.decisionMaker}
-                  onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })}
-                  placeholder={t("step3.decisionMakerPlaceholder")}
+                  required
+                  placeholder={t("step1.companyPlaceholder")}
+                  value={form.companyName}
+                  onChange={(e) => setForm({ ...form, companyName: e.target.value })}
                 />
               </div>
+              <div className={styles.field}>
+                <label htmlFor="app-intake-name">{t("step1.contactLabel")}</label>
+                <input
+                  id="app-intake-name"
+                  className="input"
+                  required
+                  placeholder={t("step1.contactPlaceholder")}
+                  value={form.contactName}
+                  onChange={(e) => setForm({ ...form, contactName: e.target.value })}
+                />
+              </div>
+            </div>
+          </>
+        )}
 
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step3.approvalLabel")}</label>
-                <div style={{ marginTop: 10 }}>
-                  <RadioGroup
-                    options={APPROVAL_OPTIONS}
-                    value={form.approvalProcess}
-                    onChange={(v) => setForm({ ...form, approvalProcess: v })}
-                    labelFn={(v) => t(`enums.approval.${v}`)}
+        {step === 2 && (
+          <>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step2.targetUsersLabel")}</legend>
+              <RadioGroup
+                options={TARGET_USER_OPTIONS}
+                value={form.targetUsers}
+                onChange={(v) => setForm({ ...form, targetUsers: v })}
+                labelFn={(v) => t(`enums.targetUsers.${v}`)}
+              />
+            </fieldset>
+            <div className={styles.field}>
+              <label htmlFor="app-intake-current-solution">{t("step2.currentSolutionLabel")}</label>
+              <textarea
+                id="app-intake-current-solution"
+                className="textarea"
+                rows={3}
+                placeholder={t("step2.currentSolutionPlaceholder")}
+                value={form.currentSolution}
+                onChange={(e) => setForm({ ...form, currentSolution: e.target.value })}
+              />
+            </div>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step2.userScaleLabel")}</legend>
+              <RadioGroup
+                options={USER_SCALE_OPTIONS}
+                value={form.userScale}
+                onChange={(v) => setForm({ ...form, userScale: v })}
+                labelFn={(v) => t(`enums.userScale.${v}`)}
+              />
+            </fieldset>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step2.integrationsLabel")}</legend>
+              <div className={`${styles.columns} ${styles.checkList}`}>
+                {CUSTOM_APP_INTEGRATION_OPTIONS.map((opt) => (
+                  <CheckRow
+                    key={opt}
+                    label={t(`enums.integrations.${opt}`)}
+                    checked={form.integrations.includes(opt)}
+                    onChange={() => toggleIntegration(opt)}
                   />
-                </div>
+                ))}
               </div>
-            </>
-          )}
-
-          {step === 4 && (
-            <>
-              <div
-                style={{
-                  background: "var(--accent-bg)",
-                  border: "1px solid var(--accent)",
-                  padding: 20,
-                  borderRadius: 12,
-                }}
-              >
-                <div className="fieldLabel" style={{ color: "var(--accent)" }}>
-                  {t("step4.nextStep")}
-                </div>
-                <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6, color: "var(--fg)" }}>
-                  {t("step4.nextStepValue")}
-                </div>
-                <div className="pDark" style={{ marginTop: 8 }}>
-                  {t("step4.nextStepDetail")}
-                </div>
+              <div className={styles.field}>
+                <label htmlFor="app-intake-integration-notes">{t("step2.integrationNotesLabel")}</label>
+                <textarea
+                  id="app-intake-integration-notes"
+                  className="textarea"
+                  rows={2}
+                  value={form.integrationNotes}
+                  onChange={(e) => setForm({ ...form, integrationNotes: e.target.value })}
+                  placeholder={t("step2.integrationNotesPlaceholder")}
+                />
               </div>
-
-              <div
-                style={{
-                  border: "1px solid var(--stroke)",
-                  background: "var(--panel2)",
-                  borderRadius: 12,
-                  padding: "16px 18px",
-                }}
-              >
-                <div className="fieldLabel" style={{ marginBottom: 10 }}>
-                  {t("step4.summaryLabel")}
-                </div>
-                <div style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)" }}>
-                  <p><strong style={{ color: "var(--fg)" }}>{t("step4.summaryScope")}</strong> {t(`enums.scope.${form.scopePreference}.label`)}</p>
-                  <p><strong style={{ color: "var(--fg)" }}>{t("step4.summaryStage")}</strong> {t(`enums.stage.${form.stage}.label`)}</p>
-                  <p><strong style={{ color: "var(--fg)" }}>{t("step4.summaryTimeline")}</strong> {t(`enums.timeline.${form.timeline}`)}</p>
-                  <p><strong style={{ color: "var(--fg)" }}>{t("step4.summaryUsers")}</strong> {t(`enums.targetUsers.${form.targetUsers}`)}</p>
-                </div>
+            </fieldset>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step2.complianceLabel")}</legend>
+              <div className={`${styles.columns} ${styles.checkList}`}>
+                {CUSTOM_APP_COMPLIANCE_OPTIONS.map((opt) => (
+                  <CheckRow
+                    key={opt}
+                    label={t(`enums.compliance.${opt}`)}
+                    checked={form.compliance.includes(opt)}
+                    onChange={() => toggleCompliance(opt)}
+                  />
+                ))}
               </div>
+            </fieldset>
+          </>
+        )}
 
-              <h2 className="h2">{t("step4.contactHeading")}</h2>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-                <div>
-                  <label className="fieldLabel">{t("step4.emailLabel")}</label>
+        {step === 3 && (
+          <>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step3.stageLabel")}</legend>
+              <RadioGroup
+                options={STAGE_OPTIONS}
+                value={form.stage}
+                onChange={(v) => setForm({ ...form, stage: v })}
+                labelFn={(v) => t(`enums.stage.${v}.label`)}
+                descFn={(v) => t(`enums.stage.${v}.desc`)}
+              />
+            </fieldset>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step3.scopeLabel")}</legend>
+              <RadioGroup
+                options={SCOPE_OPTIONS}
+                value={form.scopePreference}
+                onChange={(v) => setForm({ ...form, scopePreference: v })}
+                labelFn={(v) => t(`enums.scope.${v}.label`)}
+                descFn={(v) => t(`enums.scope.${v}.desc`)}
+              />
+            </fieldset>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step3.timelineLabel")}</legend>
+              <RadioGroup
+                options={TIMELINE_OPTIONS}
+                value={form.timeline}
+                onChange={(v) => setForm({ ...form, timeline: v })}
+                labelFn={(v) => t(`enums.timeline.${v}`)}
+              />
+            </fieldset>
+            <fieldset className={styles.questionGroup} aria-describedby="app-intake-budget-note">
+              <legend>{t("step3.budgetLabel")}</legend>
+              <p className={styles.note} id="app-intake-budget-note">{t("step3.budgetNote")}</p>
+              <RadioGroup
+                options={CUSTOM_APP_BUDGET_OPTIONS}
+                value={form.budget}
+                onChange={(v) => setForm({ ...form, budget: v })}
+                labelFn={(v) => t(`enums.budget.${v}`)}
+              />
+            </fieldset>
+            <div className={styles.field}>
+              <label htmlFor="app-intake-decision-maker">{t("step3.decisionMakerLabel")}</label>
+              <p className={styles.note} id="app-intake-decision-maker-hint">
+                {t("step3.decisionMakerHelper")}
+              </p>
+              <input
+                id="app-intake-decision-maker"
+                className="input"
+                aria-describedby="app-intake-decision-maker-hint"
+                value={form.decisionMaker}
+                onChange={(e) => setForm({ ...form, decisionMaker: e.target.value })}
+                placeholder={t("step3.decisionMakerPlaceholder")}
+              />
+            </div>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step3.approvalLabel")}</legend>
+              <RadioGroup
+                options={APPROVAL_OPTIONS}
+                value={form.approvalProcess}
+                onChange={(v) => setForm({ ...form, approvalProcess: v })}
+                labelFn={(v) => t(`enums.approval.${v}`)}
+              />
+            </fieldset>
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <section className={styles.summary}>
+              <h2>{t("step4.summaryLabel")}</h2>
+              <dl>
+                <dt>{t("step4.summaryScope")}</dt>
+                <dd>{form.scopePreference ? t(`enums.scope.${form.scopePreference}.label`) : t("notProvided")}</dd>
+                <dt>{t("step4.summaryStage")}</dt>
+                <dd>{form.stage ? t(`enums.stage.${form.stage}.label`) : t("notProvided")}</dd>
+                <dt>{t("step4.summaryTimeline")}</dt>
+                <dd>{form.timeline ? t(`enums.timeline.${form.timeline}`) : t("notProvided")}</dd>
+                <dt>{t("step4.summaryUsers")}</dt>
+                <dd>{form.targetUsers ? t(`enums.targetUsers.${form.targetUsers}`) : t("notProvided")}</dd>
+              </dl>
+              {incompleteScope && <p className={styles.note}>{t("indicativeEstimate")}</p>}
+            </section>
+
+            <section>
+              <h2 className={styles.subheading}>{t("step4.nextStep")}</h2>
+              <p className={styles.note}>
+                <strong>{t("step4.nextStepValue")}</strong> {t("step4.nextStepDetail")}
+              </p>
+            </section>
+
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step4.contactHeading")}</legend>
+              <div className={styles.columns}>
+                <div className={styles.field}>
+                  <label htmlFor="app-intake-email">{t("step4.emailLabel")}</label>
                   <input
+                    id="app-intake-email"
                     className="input"
                     type="email"
+                    required
                     placeholder={t("step4.emailPlaceholder")}
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                   />
                 </div>
-                <div>
-                  <label className="fieldLabel">{t("step4.phoneLabel")}</label>
+                <div className={styles.field}>
+                  <label htmlFor="app-intake-phone">{t("step4.phoneLabel")}</label>
                   <input
+                    id="app-intake-phone"
                     className="input"
                     type="tel"
                     placeholder={t("step4.phonePlaceholder")}
@@ -668,65 +601,60 @@ export default function CustomAppIntakeClient() {
                   />
                 </div>
               </div>
+            </fieldset>
 
-              <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step4.postLaunchLabel")}</label>
-                <div style={{ marginTop: 10 }}>
-                  <RadioGroup
-                    options={POST_LAUNCH_OPTIONS}
-                    value={form.postLaunch}
-                    onChange={(v) => setForm({ ...form, postLaunch: v })}
-                    labelFn={(v) => t(`enums.postLaunch.${v}`)}
-                  />
-                </div>
-              </div>
+            <fieldset className={styles.questionGroup}>
+              <legend>{t("step4.postLaunchLabel")}</legend>
+              <RadioGroup
+                options={POST_LAUNCH_OPTIONS}
+                value={form.postLaunch}
+                onChange={(v) => setForm({ ...form, postLaunch: v })}
+                labelFn={(v) => t(`enums.postLaunch.${v}`)}
+              />
+            </fieldset>
+            <div className={styles.field}>
+              <label htmlFor="app-intake-budget-flex">{t("step4.budgetFlexibilityLabel")}</label>
+              <input
+                id="app-intake-budget-flex"
+                className="input"
+                value={form.budgetFlexibility}
+                onChange={(e) => setForm({ ...form, budgetFlexibility: e.target.value })}
+                placeholder={t("step4.budgetFlexibilityPlaceholder")}
+              />
+            </div>
+            <p className={styles.note}>{t("step4.privacyNote")}</p>
+            {error && <p role="alert" className={styles.note}>{error}</p>}
+          </>
+        )}
+      </div>
 
-              <div>
-                <label className="fieldLabel">{t("step4.budgetFlexibilityLabel")}</label>
-                <input
-                  className="input"
-                  value={form.budgetFlexibility}
-                  onChange={(e) => setForm({ ...form, budgetFlexibility: e.target.value })}
-                  placeholder={t("step4.budgetFlexibilityPlaceholder")}
-                />
-              </div>
-
-              <p style={{ fontSize: 13, color: "var(--muted)" }}>{t("step4.privacyNote")}</p>
-
-              {error ? <div style={{ color: "var(--accent)", fontSize: 14 }}>{error}</div> : null}
-            </>
-          )}
-        </div>
-      </section>
-
-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 24 }}>
-        {step > 1 ? (
-          <button className="btn btnGhost" onClick={() => setStep(step - 1)}>
+      <div className={styles.stepActions}>
+        {step > 1 && (
+          <button type="button" className="btn btnQuiet" onClick={() => setStep(step - 1)}>
             {t("nav.back")}
           </button>
-        ) : (
-          <div />
         )}
 
         {step < TOTAL_STEPS ? (
           <button
-            className="btn btnPrimary"
+            type="button"
+            className={`btn btnPrimary ${styles.nextButton}`}
             onClick={() => setStep(step + 1)}
             disabled={!canAdvance()}
-            style={{ opacity: canAdvance() ? 1 : 0.5 }}
           >
             {t("nav.continue")}
           </button>
         ) : (
           <button
-            className="btn btnPrimary"
+            type="button"
+            className={`btn btnPrimary ${styles.nextButton}`}
             onClick={submit}
             disabled={loading || !form.email.trim().includes("@")}
           >
-            {loading ? t("nav.submitting") : `${t("nav.submit")} →`}
+            {loading ? t("nav.submitting") : t("nav.submit")}
           </button>
         )}
       </div>
-    </main>
+    </div>
   );
 }

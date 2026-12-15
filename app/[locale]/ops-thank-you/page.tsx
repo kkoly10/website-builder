@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
@@ -56,75 +57,26 @@ function OpsThankYouContent({
   const customerNext = "/";
 
   return (
-    <main className="container">
-      <section className="section">
-        <div className="card">
-          <div className="cardInner">
-            <div className="kicker">
-              <span className="kickerDot" aria-hidden="true" />
-              {t("kicker")}
-            </div>
-
-            <div style={{ height: 10 }} />
-            <h1 className="h2">{t("title")}</h1>
-
-            <p className="p">{t("body")}</p>
-
-            <div className="pills">
-              {opsIntakeId ? (
-                <span className="pill">
-                  {t("intakePillPrefix")} {opsIntakeId.slice(0, 8)}…
-                </span>
-              ) : null}
-              {callRequestId ? (
-                <span className="pill">
-                  {t("callPillPrefix")} {callRequestId.slice(0, 8)}…
-                </span>
-              ) : null}
-            </div>
-
-            <div className="card" style={{ marginTop: 14, background: "var(--paper-2)" }}>
-              <div className="cardInner">
-                <div style={{ fontWeight: 900, marginBottom: 8 }}>{t("createAccountCardTitle")}</div>
-                <p className="p" style={{ marginTop: 0 }}>
-                  {t("createAccountCardBody")}
-                </p>
-
-                <div className="heroActions">
-                  <Link
-                    href={`/signup?next=${encodeURIComponent(customerNext)}`}
-                    className="btn btnPrimary"
-                  >
-                    {t("createAccountCta")}
-                  </Link>
-
-                  <Link
-                    href={`/login?next=${encodeURIComponent(customerNext)}`}
-                    className="btn btnGhost"
-                  >
-                    {t("signInCta")}
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <div className="heroActions">
-              <Link href="/systems" className="btn btnGhost">
-                {t("submitAnotherCta")}
-              </Link>
-              {opsIntakeId ? (
-                // /portal/ops/* lives outside the [locale] segment — render with raw next/link
-                <RawLink
-                  href={`/portal/ops/${encodeURIComponent(opsIntakeId)}`}
-                  className="btn btnGhost"
-                >
-                  {t("openWorkspaceCta")}
-                </RawLink>
-              ) : null}
-            </div>
-          </div>
+    <div className="customerFrame customerFrameForm">
+      <CustomerHeading title={t("title")} description={t("body")} />
+      {(opsIntakeId || callRequestId) && (
+        <dl className="customerDetails">
+          {opsIntakeId && <div><dt>{t("intakePillPrefix")}</dt><dd>{opsIntakeId.slice(0, 8)}…</dd></div>}
+          {callRequestId && <div><dt>{t("callPillPrefix")}</dt><dd>{callRequestId.slice(0, 8)}…</dd></div>}
+        </dl>
+      )}
+      <section className="customerSection">
+        <h2 className="customerSectionTitle">{t("createAccountCardTitle")}</h2>
+        <p className="customerIntro">{t("createAccountCardBody")}</p>
+        <div className="customerActions">
+          <Link href={`/signup?next=${encodeURIComponent(customerNext)}`} className="btn btnPrimary">{t("createAccountCta")}</Link>
+          <Link href={`/login?next=${encodeURIComponent(customerNext)}`} className="customerActionLink">{t("signInCta")}</Link>
         </div>
       </section>
-    </main>
+      <div className="customerActions">
+        {opsIntakeId && <RawLink href={`/portal/ops/${encodeURIComponent(opsIntakeId)}`} className="customerActionLink">{t("openWorkspaceCta")}</RawLink>}
+        <Link href="/systems" className="customerActionLink">{t("submitAnotherCta")}</Link>
+      </div>
+    </div>
   );
 }

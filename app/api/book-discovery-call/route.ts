@@ -108,9 +108,9 @@ async function maybeCreateCalendarEvent(
   availabilityNote: string | null,
   selectedSlot: string | null,
   slotLabel: string | null,
-): Promise<{ meetUrl: string | null }> {
+): Promise<{ created: boolean; meetUrl: string | null }> {
   const client = await getCalendarClient();
-  if (!client) return { meetUrl: null };
+  if (!client) return { created: false, meetUrl: null };
   const { calendar, calendarId } = client;
 
   const result = await runCalendarOp("book-discovery-call.calendar_insert", async () => {
@@ -163,12 +163,9 @@ async function maybeCreateCalendarEvent(
   // Meet URL lives in conferenceData.entryPoints filtered by
   // entryPointType === "video". The phone/sip entry points exist
   // alongside but aren't useful for an emailed CTA. If the result is
-  // null (calendar op failed and was logged to Sentry) or the
-  // createRequest came back status.statusCode === "pending" (rare
-  // but documented async case — see Google Calendar API docs), we
-  // proceed without a Meet URL. The .ics invite + emails still
-  // ship; the client just doesn't get a one-click join link.
-  if (!result) return { meetUrl: null };
+  // null, the calendar event was not created. If only conferencing is
+  // pending, the event is valid and can be confirmed without a Meet link.
+  if (!result) return { created: false, meetUrl: null };
   const entryPoints = result.data.conferenceData?.entryPoints ?? [];
   const meetUrl = entryPoints.find((e) => e.entryPointType === "video")?.uri ?? null;
   if (!meetUrl && selectedSlot) {
@@ -181,7 +178,7 @@ async function maybeCreateCalendarEvent(
       },
     });
   }
-  return { meetUrl };
+  return { created: true, meetUrl };
 }
 
 async function findLeadByEmail(email: string) {
@@ -223,6 +220,7 @@ export async function POST(req: Request) {
     const email = String(body.email ?? "").trim().toLowerCase();
     const company = String(body.company ?? "").trim() || null;
     const projectType = String(body.projectType ?? "").trim() || null;
+    const projectGoal = String(body.projectGoal ?? "").trim().slice(0, 1200) || null;
     const availabilityNote = String(body.availabilityNote ?? "").trim() || null;
     const selectedSlot = String(body.selectedSlot ?? "").trim() || null;
     const slotLabel = String(body.slotLabel ?? "").trim() || null;
@@ -233,12 +231,18 @@ export async function POST(req: Request) {
     if (!email || !email.includes("@")) {
       return NextResponse.json({ ok: false, error: "A valid email address is required." }, { status: 400 });
     }
+    if (selectedSlot && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(selectedSlot)) {
+      return NextResponse.json({ ok: false, error: "Choose an available time." }, { status: 400 });
+    }
+    const slotStart = selectedSlot ? parseSelectedSlot(selectedSlot) : null;
+    if (selectedSlot && (!slotStart || slotStart.getTime() <= Date.now())) {
+      return NextResponse.json({ ok: false, error: "Choose an available time." }, { status: 400 });
+    }
+    const requestedAvailability = slotLabel || selectedSlot || availabilityNote;
 
     const preferredLocale = pickPreferredLocale(body?.locale);
     const emailLang: EmailLocale = normalizeEmailLocale(preferredLocale);
     const leadId = await ensureLeadId(email, name, preferredLocale);
-
-    const scheduledAt = selectedSlot ? parseSelectedSlot(selectedSlot)?.toISOString() ?? null : null;
 
     const insert = await supabaseAdmin
       .from("discovery_calls")
@@ -248,10 +252,11 @@ export async function POST(req: Request) {
         lead_name: name,
         company,
         project_type: projectType,
-        availability_note: slotLabel || availabilityNote,
-        scheduled_at: scheduledAt,
+        ...(projectGoal ? { project_goal: projectGoal } : {}),
+        availability_note: requestedAvailability,
+        scheduled_at: slotStart?.toISOString() ?? null,
         preferred_locale: preferredLocale,
-        status: scheduledAt ? "confirmed" : "pending",
+        status: "pending",
       })
       .select("id")
       .single();
@@ -275,39 +280,44 @@ export async function POST(req: Request) {
     if (insert.error) throw new Error(insert.error.message);
     const callId = String(insert.data.id);
 
-    const { meetUrl } = await maybeCreateCalendarEvent(
+    const calendar = await maybeCreateCalendarEvent(
       callId,
       name,
       email,
       availabilityNote,
       selectedSlot,
       slotLabel,
-    );
+    ).catch((error) => {
+      captureBackgroundError(error, { where: "book-discovery-call.calendar", extra: { callId } });
+      return { created: false, meetUrl: null };
+    });
 
-    // Persist the Meet URL so admin tooling can surface it without
-    // re-hitting Google Calendar, and so any future reminder/cron
-    // re-sends the same link. Best-effort: a failure here is logged
-    // but doesn't roll back the booking — the URL still went out in
-    // the email + .ics, the DB just won't reflect it.
-    if (meetUrl) {
-      const updateRes = await supabaseAdmin
+    // Pending rows reserve the slot while Calendar is being updated. Release
+    // it if no event was created and retain the requested time for follow-up.
+    let confirmed = false;
+    if (slotStart) {
+      const update = await supabaseAdmin
         .from("discovery_calls")
-        .update({ meet_join_url: meetUrl })
+        .update(calendar.created
+          ? { status: "confirmed", meet_join_url: calendar.meetUrl }
+          : { scheduled_at: null })
         .eq("id", callId);
-      if (updateRes.error) {
-        captureBackgroundError(updateRes.error, {
-          where: "book-discovery-call.meet_url_persist",
-          extra: { callId },
+      if (update.error) {
+        captureBackgroundError(update.error, {
+          where: "book-discovery-call.finalize_slot",
+          extra: { callId, calendarCreated: calendar.created },
         });
       }
+      confirmed = calendar.created && !update.error;
     }
+    const confirmedLabel = confirmed ? (slotLabel || selectedSlot) : null;
+    const meetUrl = confirmed ? calendar.meetUrl : null;
 
     // Build .ics invite when a specific slot was booked
-    const slotStart = scheduledAt && selectedSlot ? parseSelectedSlot(selectedSlot) : null;
-    const icsAttachment = slotStart && slotLabel
+    const icsAttachment = slotStart && confirmedLabel
       ? {
           filename: "discovery-call.ics",
-          content: buildCalendarInvite(callId, name, email, ADMIN_EMAIL || null, slotStart, slotLabel, meetUrl),
+          content: buildCalendarInvite(callId, name, email, ADMIN_EMAIL || null, slotStart, confirmedLabel, meetUrl),
           content_type: "text/calendar; method=REQUEST; charset=UTF-8",
         }
       : null;
@@ -316,18 +326,18 @@ export async function POST(req: Request) {
       await sendResendEmail({
         to: email,
         from: FROM_EMAIL,
-        subject: scheduledAt
+        subject: confirmed
           ? t("discovery.subject_scheduled", emailLang)
           : t("discovery.subject_pending", emailLang),
-        html: scheduledAt && slotLabel
-          ? buildDiscoveryClientEmailScheduled(name, slotLabel, slotStart, emailLang, meetUrl)
+        html: confirmedLabel
+          ? buildDiscoveryClientEmailScheduled(name, confirmedLabel, slotStart, emailLang, meetUrl)
           : buildDiscoveryClientEmail(name, emailLang),
         ...(icsAttachment ? { attachments: [icsAttachment] } : {}),
       });
     } catch (emailErr) {
       captureBackgroundError(emailErr, {
         where: "book-discovery-call.client_confirmation",
-        extra: { callId, email, scheduled: !!scheduledAt },
+        extra: { callId, email, scheduled: confirmed },
       });
     }
 
@@ -339,14 +349,14 @@ export async function POST(req: Request) {
         await sendResendEmail({
           to: ADMIN_EMAIL,
           from: FROM_EMAIL,
-          subject: `Discovery call — ${name}${slotLabel ? " · scheduled" : " · request"}`,
-          html: buildDiscoveryAdminEmail(callId, name, email, company, projectType, availabilityNote, slotLabel, meetUrl),
+          subject: `Discovery call — ${name}${confirmed ? " · scheduled" : " · request"}`,
+          html: buildDiscoveryAdminEmail(callId, name, email, company, projectType, requestedAvailability, confirmedLabel, meetUrl, projectGoal),
           ...(icsAttachment ? { attachments: [icsAttachment] } : {}),
         });
       } catch (emailErr) {
         captureBackgroundError(emailErr, {
           where: "book-discovery-call.admin_notification",
-          extra: { callId, email, scheduled: !!scheduledAt },
+          extra: { callId, email, scheduled: confirmed },
         });
       }
     } else {
@@ -357,10 +367,10 @@ export async function POST(req: Request) {
       event: "discovery_call_requested",
       page: "/start",
       ip,
-      metadata: { callId, preferredLocale, projectType, scheduled: !!scheduledAt },
+      metadata: { callId, preferredLocale, projectType, scheduled: confirmed },
     });
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, status: confirmed ? "confirmed" : "pending" });
   } catch (error: any) {
     return NextResponse.json({ ok: false, error: error?.message || "Unknown error" }, { status: 500 });
   }

@@ -40,7 +40,6 @@ function ProcessContent() {
 
   const steps = STEP_KEYS.map((key) => ({
     key,
-    step: t(`${key}.step`),
     title: t(`${key}.title`),
     body: t(`${key}.body`),
   }));
@@ -52,53 +51,44 @@ function ProcessContent() {
   }));
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <ScrollReveal />
 
       <section className={`${styles.hero} heroFadeUp`}>
         <div className="container">
           <div className={styles.heroInner}>
-            <p className={styles.label}>{t("label")}</p>
             <h1 className={styles.title}>{t("title")}</h1>
             <p className={styles.intro}>{t("intro")}</p>
           </div>
         </div>
       </section>
 
-      <section className={styles.darkBand}>
+      <section className={styles.section}>
         <div className="container">
-          <p className={styles.darkLead}>{t("lead")}</p>
+          <p className={styles.intro}>{t("lead")}</p>
 
-          <div className={styles.darkGrid}>
+          <ol className={styles.processSteps}>
             {steps.map((step) => (
-              <article key={step.key} className={styles.darkCard}>
-                <p className={styles.darkStep}>{step.step}</p>
-                <h3>{step.title}</h3>
+              <li key={step.key}>
+                <h2>{step.title}</h2>
                 <p>{step.body}</p>
-              </article>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      <section style={{ padding: "2.5rem 0", borderTop: "1px solid var(--rule)", borderBottom: "1px solid var(--rule)" }}>
-        <div className="container">
-          <p className={styles.sectionLabel}>{t("founderNoteLabel")}</p>
-          <p className={styles.sectionNote} style={{ maxWidth: 640, marginTop: "0.5rem" }}>{t("founderNote")}</p>
-        </div>
-      </section>
+      <div className="container"><p className={styles.sectionNote}>{t("founderNote")}</p></div>
 
       <section className={styles.section}>
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>{t("byLaneLabel")}</p>
             <h2 className={styles.sectionTitle}>{t("byLaneTitle")}</h2>
           </div>
 
           <div className={styles.gridThree}>
             {notes.map((note) => (
-              <article key={note.key} className={styles.card}>
-                <p className={styles.cardKicker}>{t("byLaneKicker")}</p>
+              <article key={note.key} className={styles.processNote}>
                 <h3>{note.title}</h3>
                 <p>{note.body}</p>
               </article>
@@ -106,15 +96,15 @@ function ProcessContent() {
           </div>
 
           <div className={styles.ctaRow}>
-            <Link href="/build/intro" className="btn btnPrimary">
+            <Link href="/build/intro?projectType=website" className="btn btnPrimary">
               {t("ctaPrimary")}
             </Link>
-            <Link href="/pricing" className="btn btnGhost">
+            <Link href="/pricing" className="btn btnQuiet">
               {t("ctaSecondary")}
             </Link>
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import CustomerHeading from "@/components/site/CustomerHeading";
 import StructuredData from "@/components/seo/StructuredData";
 import { breadcrumbListNode, siteGraph } from "@/lib/seo/structuredData";
 import { LOCATIONS } from "@/lib/seo/locations";
@@ -42,13 +43,6 @@ export async function generateMetadata({
   };
 }
 
-const CITY_GRID_STYLE: React.CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-  gap: 12,
-  marginTop: 16,
-};
-
 export default async function LocationsIndexPage({
   params,
 }: {
@@ -68,77 +62,34 @@ export default async function LocationsIndexPage({
   return (
     <>
       <StructuredData graph={graph} />
-      <main className="container section">
-        <nav style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
-          <Link href="/" style={{ color: "inherit" }}>Home</Link>
-          {" / "}
-          <span>Locations</span>
-        </nav>
-
-        <div className="kicker">
-          <span className="kickerDot" aria-hidden="true" />
-          CrecyStudio · Local
-        </div>
-
-        <h1 className="h1" style={{ marginTop: 12 }}>
-          Where we work
-        </h1>
-
-        <p className="p" style={{ maxWidth: 720, marginTop: 16 }}>
-          CrecyStudio is based in Stafford, VA. We serve clients in person
-          across the DMV — Fredericksburg, Richmond, Northern Virginia,
-          Washington DC, and Maryland — and async-first across the US, Canada,
-          and UK.
-        </p>
-
-        <div style={{ height: 32 }} />
-
-        <h2 className="h2">DMV cities &amp; areas</h2>
-        <div style={CITY_GRID_STYLE}>
+      <div className="customerFrame">
+        <CustomerHeading title="Where we work" description="CrecyStudio is based in Stafford, Virginia. We work in person across Virginia, Washington, DC, and Maryland, and remotely across the US, Canada, and UK." />
+        <h2 className="customerSectionTitle">DMV cities &amp; areas</h2>
+        <div className="customerList">
           {LOCATIONS.map((location) => (
             <Link
               key={location.slug}
               href={`/locations/${location.slug}`}
-              className="panel"
-              style={{ display: "block", padding: 16, textDecoration: "none" }}
             >
-              <div style={{ fontWeight: 700, fontSize: 16 }}>{location.shortName}</div>
-              <div className="smallNote" style={{ marginTop: 6 }}>
+              <h3>{location.shortName}</h3>
+              <p>
                 {location.distanceFromHomeMiles == null
                   ? "Our home base."
                   : `~${location.distanceFromHomeMiles} mi from Stafford.`}
-              </div>
+              </p>
             </Link>
           ))}
         </div>
 
-        <div style={{ height: 48 }} />
-
-        <h2 className="h2">English-speaking markets</h2>
-        <p className="p" style={{ maxWidth: 720, marginTop: 12 }}>
-          For remote clients, we work async-first across the United States,
-          Canada, and the United Kingdom. Same workflow, same workspace,
-          same accountability — just no in-person kickoff.
-        </p>
-
-        <div style={{ height: 48 }} />
-
-        <section className="panel" style={{ padding: 24 }}>
-          <h2 className="h2">Start a project from anywhere in the DMV</h2>
-          <p className="p" style={{ marginTop: 12 }}>
-            Book a free 20-minute discovery call. No pitch, no commitment —
-            just a conversation about what you&apos;re building.
-          </p>
-          <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
-            <Link href="/book" className="btn btnPrimary">
-              Book discovery call
-            </Link>
-            <Link href="/contact" className="btn btnGhost">
-              Or send a message
-            </Link>
+        <section className="customerSection customerDocument">
+          <h2 className="customerSectionTitle">Working remotely</h2>
+          <p>Remote clients use the same project workspace to review scope, milestones, and progress.</p>
+          <div className="customerActions">
+            <Link href="/start" className="btn btnPrimary">Book a call</Link>
+            <Link href="/contact" className="customerActionLink">Send a message</Link>
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }

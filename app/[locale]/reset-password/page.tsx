@@ -39,5 +39,5 @@ export default async function ResetPasswordPage({
 
 function ResetLoadingCard() {
   const t = useTranslations("auth.resetPassword");
-  return <ConversionShell kicker={t("loadingKicker")} title={t("title")} />;
+  return <ConversionShell title={t("title")} />;
 }

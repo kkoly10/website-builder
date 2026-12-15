@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -26,26 +27,12 @@ export default async function OpsPortalEntryPage({
   const t = await getTranslations("portal.opsEntry");
 
   return (
-    <main className="container section">
-      <div className="card">
-        <div className="cardInner">
-          <div className="kicker">
-            <span className="kickerDot" aria-hidden="true" />
-            {t("kicker")}
-          </div>
-          <div style={{ height: 10 }} />
-          <h1 className="h2">{t("title")}</h1>
-          <p className="p">{t("body")}</p>
-          <div className="row" style={{ marginTop: 14 }}>
-            <Link href="/portal" className="btn btnPrimary">
-              {t("ctaBack")}
-            </Link>
-            <Link href="/ops-intake" className="btn btnGhost">
-              {t("ctaIntake")}
-            </Link>
-          </div>
-        </div>
+    <div className="customerFrame customerFrameForm">
+      <CustomerHeading title={t("title")} description={t("body")} />
+      <div className="customerActions">
+        <Link href="/portal" className="btn btnPrimary">{t("ctaBack")}</Link>
+        <Link href="/ops-intake" className="customerActionLink">{t("ctaIntake")}</Link>
       </div>
-    </main>
+    </div>
   );
 }

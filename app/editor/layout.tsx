@@ -30,8 +30,7 @@ export default async function EditorLayout({
     <>
       <style>{`
         .topNav,
-        .footer,
-        nav {
+        .footer {
           display: none !important;
         }
         .mainContent {
@@ -42,7 +41,7 @@ export default async function EditorLayout({
           overflow: hidden;
         }
       `}</style>
-      <div className="authenticatedTheme productAppTheme">{children}</div>
+      <div className="authenticatedTheme productAppTheme customerWorkspaceTheme">{children}</div>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -13,29 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NotFound() {
   const t = await getTranslations("notFound");
   return (
-    <main className="container" style={{ padding: "80px 0", textAlign: "center" }}>
-      <div className="kicker">
-        <span className="kickerDot" aria-hidden="true" />
-        CrecyStudio
+    <div className="customerFrame customerFrameForm">
+      <CustomerHeading title={t("h1")} description={t("body")} />
+      <div className="customerActions">
+        <Link href="/" className="btn btnPrimary">{t("backHome")}</Link>
+        <Link href="/contact" className="customerActionLink">{t("contactUs")}</Link>
       </div>
-
-      <div style={{ height: 16 }} />
-
-      <h1 className="h1">{t("h1")}</h1>
-      <p className="p" style={{ maxWidth: 500, margin: "12px auto 0" }}>
-        {t("body")}
-      </p>
-
-      <div style={{ height: 28 }} />
-
-      <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-        <Link href="/" className="btn btnPrimary">
-          {t("backHome")}
-        </Link>
-        <Link href="/contact" className="btn btnGhost">
-          {t("contactUs")}
-        </Link>
-      </div>
-    </main>
+    </div>
   );
 }

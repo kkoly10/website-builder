@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { readConsentCookie, writeConsentCookie } from "@/lib/consent";
+import { Link } from "@/i18n/navigation";
 
 // GDPR-compliant cookie banner. Renders only when no choice has been
 // stored. Defaults to "no tracking" until the user opts in — analytics
@@ -33,69 +34,24 @@ export default function CookieConsentBanner() {
 
   return (
     <div
+      className="customerConsent"
       role="dialog"
       aria-modal="false"
       aria-labelledby="cc-title"
       aria-describedby="cc-body"
-      style={{
-        position: "fixed",
-        bottom: 16,
-        left: 16,
-        right: 16,
-        maxWidth: 540,
-        margin: "0 auto",
-        background: "#0d0d0d",
-        color: "#ffffff",
-        padding: "20px 22px",
-        borderRadius: 12,
-        boxShadow: "0 12px 32px rgba(0,0,0,0.24)",
-        zIndex: 9999,
-        fontFamily: "var(--font-body, system-ui)",
-      }}
     >
-      <p id="cc-title" style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>
+      <p id="cc-title">
         {t("title")}
       </p>
-      <p id="cc-body" style={{ margin: "8px 0 16px", fontSize: 13, lineHeight: 1.5, color: "#a1a1a6" }}>
+      <p id="cc-body">
         {t("body")}{" "}
-        <a
-          href="/privacy"
-          style={{ color: "#ffffff", textDecoration: "underline" }}
-        >
-          {t("learnMore")}
-        </a>
+        <Link href="/privacy">{t("learnMore")}</Link>
       </p>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <button
-          type="button"
-          onClick={() => decide("accepted")}
-          style={{
-            background: "#a8362b",
-            color: "#fff",
-            border: 0,
-            padding: "9px 16px",
-            borderRadius: 6,
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: "pointer",
-          }}
-        >
+      <div className="customerConsentActions">
+        <button type="button" className="btn btnGhost" onClick={() => decide("accepted")}>
           {t("accept")}
         </button>
-        <button
-          type="button"
-          onClick={() => decide("declined")}
-          style={{
-            background: "transparent",
-            color: "#ffffff",
-            border: "1px solid #3a3a3c",
-            padding: "9px 16px",
-            borderRadius: 6,
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: "pointer",
-          }}
-        >
+        <button type="button" className="btn btnGhost" onClick={() => decide("declined")}>
           {t("decline")}
         </button>
       </div>

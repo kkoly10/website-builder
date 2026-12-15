@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
@@ -50,27 +51,17 @@ function EcommerceSuccessContent({
   const t = useTranslations("ecomSuccess");
 
   return (
-    <main className="container" style={{ paddingBottom: 80 }}>
-      <section className="section" style={{ maxWidth: 760, margin: "0 auto" }}>
-        <div className="card">
-          <div className="cardInner" style={{ textAlign: "center", padding: "40px 30px" }}>
-            <div className="kicker">{t("kicker")}</div>
-            <h1 className="h1" style={{ marginTop: 10 }}>{t("title")}</h1>
-            <p className="pDark">
-              {t("bodyPrefix")} {t("intakeIdLabel")}{" "}
-              <strong>{ecomIntakeId?.slice(0, 8) || t("emptyId")}</strong>{" "}
-              • {t("callIdLabel")}{" "}
-              <strong>{callRequestId?.slice(0, 8) || t("emptyId")}</strong>
-            </p>
-            <p className="pDark" style={{ marginTop: 8 }}>{t("whatNext")}</p>
-            <div style={{ marginTop: 18, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-              <Link href="/pricing#ecommerce" className="btn btnGhost">{t("ctaPricing")}</Link>
-              {/* /portal lives outside [locale] — render with raw next/link so /fr/portal isn't generated. */}
-              <RawLink href="/portal" className="btn btnPrimary">{t("ctaPortal")}</RawLink>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+    <div className="customerFrame customerFrameForm">
+      <CustomerHeading title={t("title")} description={t("bodyPrefix")} />
+      <p className="customerIntro">{t("whatNext")}</p>
+      <dl className="customerDetails">
+        <div><dt>{t("intakeIdLabel")}</dt><dd>{ecomIntakeId?.slice(0, 8) || t("emptyId")}</dd></div>
+        <div><dt>{t("callIdLabel")}</dt><dd>{callRequestId?.slice(0, 8) || t("emptyId")}</dd></div>
+      </dl>
+      <div className="customerActions">
+        <RawLink href="/portal" className="btn btnPrimary">{t("ctaPortal")}</RawLink>
+        <Link href="/pricing#ecommerce" className="customerActionLink">{t("ctaPricing")}</Link>
+      </div>
+    </div>
   );
 }

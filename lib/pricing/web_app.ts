@@ -46,6 +46,7 @@ function describesClientPortal(input: WebAppPricingInput): boolean {
 }
 
 function isSaaSSignal(input: WebAppPricingInput): boolean {
+  if (input.projectIntent === "saas") return true;
   const desc = `${input.projectDescription} ${input.integrationNotes}`.toLowerCase();
   if (/saas|subscription|recurring billing|multi.?tenant/.test(desc)) return true;
   if (input.targetUsers === "paying-customers" && /sign.?up|self.?serve|onboard/.test(desc)) {
@@ -72,8 +73,18 @@ export function getWebAppPricing(
   let complexityScore = 0;
 
   const integrationCount = input.integrations.length;
-  const complianceCount = input.compliance.length;
+  const complianceCount = input.compliance.filter((answer) => answer !== "none").length;
   const isUrgent = /asap|urgent|critical|days/i.test(input.timeline ?? "");
+  const indicative = !input.targetUsers || !input.timeline || !input.scopePreference || input.scopePreference === "not-sure";
+
+  if (indicative) {
+    flags.push("Scope needs confirmation — indicative estimate");
+    reasons.push({
+      label: "Scope details still open",
+      note: "Confirm the intended users, scope, and timeline before final pricing.",
+      impact: "supporting",
+    });
+  }
 
   // Volume signals
   if (integrationCount >= 4) {
@@ -113,14 +124,14 @@ export function getWebAppPricing(
     complexityScore += 1;
   }
 
-  if (input.scopePreference === "full-scope") {
+  if (input.scopePreference === "full" || input.scopePreference === "full-scope") {
     complexityScore += 1;
     reasons.push({
       label: "Full-scope build",
       note: "Building beyond MVP scope expands what we ship before launch.",
       impact: "upward",
     });
-  } else if (input.scopePreference === "mvp-only") {
+  } else if (input.scopePreference === "mvp" || input.scopePreference === "mvp-only") {
     reasons.push({
       label: "MVP-first scope",
       note: "Focused MVP keeps build cost contained while validating with real users.",
@@ -174,7 +185,7 @@ export function getWebAppPricing(
     band = WEB_APP_TIER_CONFIG.portal_dashboard_mvp;
     reasons.push({
       label: "Portal / dashboard MVP",
-      note: "Mixed audience or dashboard-style scope lands in the portal/dashboard MVP tier.",
+      note: "Dashboard or portal MVP is the initial planning band when the brief suggests no more specific tier.",
       impact: "fit",
     });
   }
@@ -194,7 +205,9 @@ export function getWebAppPricing(
     displayRange: formatRange(band.min, band.max),
     publicMessage: PRICING_MESSAGES.depositPolicy,
     summary: `${tierLabel} (${formatRange(band.min, band.max)})`,
-    estimatorSummary: `Estimated investment: ${formatRange(band.min, band.max)} based on the scope you described.`,
+    estimatorSummary: indicative
+      ? `Indicative investment: ${formatRange(band.min, band.max)}. Confirm scope, audience, and timeline before pricing the project.`
+      : `Estimated investment: ${formatRange(band.min, band.max)} based on the scope you described.`,
     reasons,
     complexityFlags: flags,
     complexityScore,

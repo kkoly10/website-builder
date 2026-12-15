@@ -3,9 +3,10 @@
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics/client";
-import ScrollReveal from "@/components/site/ScrollReveal";
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+import styles from "../../intake.module.css";
 
 // Use the canonical LeadProjectType so this picker stays in sync with the
 // rest of the codebase. Adds "client_portal" to the picker — previously
@@ -85,6 +86,7 @@ function isProjectType(value: string | null): value is ProjectType {
 
 export default function BuildIntroClient() {
   const t = useTranslations("buildIntro");
+  const common = useTranslations("common");
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -104,6 +106,7 @@ export default function BuildIntroClient() {
   }, [urlIntent]);
 
   const [projectType, setProjectType] = useState<ProjectType | null>(initialProjectType);
+  const quizHeadingRef = useRef<HTMLHeadingElement>(null);
   const [quiz, setQuiz] = useState<QuizState>({
     goal: initialGoal,
     pages: "1-3",
@@ -111,6 +114,8 @@ export default function BuildIntroClient() {
     contentReady: "some",
     budget: "not-sure",
   });
+
+  useProtectLocaleDraft(quiz);
 
   // Non-website deeplink: the URL had ?projectType=web_app|automation|ecommerce|
   // rescue on initial load. Redirect immediately to the lane intake and skip
@@ -127,6 +132,12 @@ export default function BuildIntroClient() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (projectType !== "website" || initialProjectType !== null) return;
+    quizHeadingRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [projectType, initialProjectType]);
 
   const handleProjectTypeSelect = (type: ProjectType) => {
     trackEvent({
@@ -160,302 +171,192 @@ export default function BuildIntroClient() {
             ? "2-3 weeks"
             : "4+ weeks",
       contentReady: contentMap[quiz.contentReady],
+      budget: quiz.budget,
     });
     return `/build?${params.toString()}`;
   }, [quiz, rec]);
 
-  // Deeplink-in-flight: render minimal redirect notice while router.replace runs.
+  // Non-website deep links briefly show the existing redirect notice.
   if (projectType !== null && projectType !== "website") {
     return (
-      <main className="container" style={{ maxWidth: 780, padding: "48px 0 80px" }}>
-        <h1
-          style={{
-            margin: 0,
-            color: "var(--fg)",
-            fontFamily: "var(--font-display)",
-            fontSize: 24,
-            fontWeight: 500,
-          }}
-        >
-          {t("redirecting")}
-        </h1>
-      </main>
+      <div className={styles.page}>
+        <h1 className={styles.title}>{t("redirecting")}</h1>
+      </div>
     );
   }
 
-  // Step 0: project-type picker (no project type chosen yet).
   if (projectType === null) {
     return (
-      <main className="container" style={{ maxWidth: 780, padding: "48px 0 80px" }}>
-        <ScrollReveal />
+      <div className={styles.page}>
+        <header className={styles.intro}>
+          <h1 className={styles.title}>{t("routerTitle")}</h1>
+          <p className={styles.lead}>{t("routerSubtitle")}</p>
+        </header>
 
-        <div className="portalStory heroFadeUp" style={{ paddingBottom: 28 }}>
-          <div className="portalStoryKicker">
-            <span className="portalStoryKickerDot" />
-            {t("routerKicker")}
-          </div>
-          <h1
-            className="portalStoryHeadline"
-            style={{ fontSize: "clamp(28px, 5vw, 40px)" }}
-          >
-            {t("routerTitle")}
-          </h1>
-          <p className="portalStoryBody">{t("routerSubtitle")}</p>
-        </div>
-
-        <div className="portalPanel fadeUp">
-          <div style={{ display: "grid", gap: 8 }}>
-            {PROJECT_TYPE_KEYS.map((pt) => (
+        <ul className={styles.choices} role="list">
+          {PROJECT_TYPE_KEYS.map((type) => (
+            <li key={type}>
               <button
-                key={pt}
                 type="button"
-                onClick={() => handleProjectTypeSelect(pt)}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "14px 1fr",
-                  gap: 14,
-                  alignItems: "center",
-                  padding: "16px 18px",
-                  borderRadius: 12,
-                  textAlign: "left",
-                  cursor: "pointer",
-                  border: "1px solid var(--stroke)",
-                  background: "transparent",
-                  transition: "all 0.15s",
-                }}
+                className={styles.choice}
+                onClick={() => handleProjectTypeSelect(type)}
               >
-                <div
-                  style={{
-                    width: 14,
-                    height: 14,
-                    borderRadius: "50%",
-                    border: "2px solid var(--stroke)",
-                    background: "transparent",
-                    transition: "all 0.15s",
-                  }}
-                />
-                <div>
-                  <div style={{ fontSize: 15, fontWeight: 600, color: "var(--fg)" }}>
-                    {t(`projectTypes.${pt}.label`)}
-                  </div>
-                  <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>
-                    {t(`projectTypes.${pt}.desc`)}
-                  </div>
-                </div>
+                <span>
+                  <span className={styles.choiceName}>{t(`projectTypes.${type}.label`)}</span>
+                  <span className={styles.choiceDetail}>{t(`projectTypes.${type}.desc`)}</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.stepActions}>
+          <Link href="/start" className="btn btnQuiet">{common("bookCall")}</Link>
+          <p className={styles.note}>{t("unsurePrompt")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.intro}>
+        <h1 className={styles.title} ref={quizHeadingRef} tabIndex={-1}>
+          {t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
+        </h1>
+        <p className={styles.lead}>{t("subtitle")}</p>
+      </header>
+      <div className={styles.quiz}>
+        <section>
+          <h2 className={styles.subheading}>{t("goalQuestion")}</h2>
+          <div className={styles.choices}>
+            {GOAL_KEYS.map((goal) => (
+              <button
+                key={goal}
+                type="button"
+                className={styles.choice}
+                aria-pressed={quiz.goal === goal}
+                onClick={() => setQuiz((current) => ({ ...current, goal }))}
+              >
+                <span>
+                  <span className={styles.choiceName}>{t(`goals.${goal}.label`)}</span>
+                  <span className={styles.choiceDetail}>{t(`goals.${goal}.desc`)}</span>
+                </span>
+                <span className={styles.choiceIndicator} aria-hidden="true" />
               </button>
             ))}
           </div>
-        </div>
-      </main>
-    );
-  }
+        </section>
 
-  // projectType === "website" — existing 5-step quiz, preserved verbatim.
-  return (
-    <main className="container" style={{ maxWidth: 780, padding: "48px 0 80px" }}>
-      <ScrollReveal />
-
-      {/* Hero */}
-      <div className="portalStory heroFadeUp" style={{ paddingBottom: 28 }}>
-        <div className="portalStoryKicker">
-          <span className="portalStoryKickerDot" />
-          {t("kicker")}
-        </div>
-        <h1 className="portalStoryHeadline" style={{ fontSize: "clamp(28px, 5vw, 40px)" }}>
-          {t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
-        </h1>
-        <p className="portalStoryBody">{t("subtitle")}</p>
-      </div>
-
-      {/* Goal */}
-      <div className="portalPanel fadeUp" style={{ marginBottom: 14 }}>
-        <div className="portalPanelHeader">
-          <h2 className="portalPanelTitle">{t("goalQuestion")}</h2>
-        </div>
-        <div style={{ display: "grid", gap: 8 }}>
-          {GOAL_KEYS.map((g) => {
-            const active = quiz.goal === g;
-            return (
-              <button key={g} type="button" onClick={() => setQuiz((q) => ({ ...q, goal: g }))}
-                style={{
-                  display: "grid", gridTemplateColumns: "14px 1fr", gap: 14, alignItems: "center",
-                  padding: "14px 16px", borderRadius: 12, textAlign: "left", cursor: "pointer",
-                  border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                  background: active ? "var(--accent-bg)" : "transparent",
-                  transition: "all 0.15s",
-                }}>
-                <div style={{
-                  width: 14, height: 14, borderRadius: "50%",
-                  border: `2px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                  background: active ? "var(--accent)" : "transparent",
-                  transition: "all 0.15s",
-                }} />
-                <div>
-                  <div style={{ fontSize: 15, fontWeight: 600, color: "var(--fg)" }}>{t(`goals.${g}.label`)}</div>
-                  <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>{t(`goals.${g}.desc`)}</div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Pages + Timeline */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
-        <div className="portalPanel fadeUp">
-          <div className="portalPanelHeader">
-            <h2 className="portalPanelTitle">{t("pagesQuestion")}</h2>
-          </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {PAGE_KEYS.map((p) => {
-              const active = quiz.pages === p;
-              return (
-                <button key={p} type="button" onClick={() => setQuiz((q) => ({ ...q, pages: p }))}
-                  style={{
-                    padding: "8px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600,
-                    border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                    background: active ? "var(--accent-bg)" : "transparent",
-                    color: active ? "var(--accent)" : "var(--muted)",
-                    cursor: "pointer", transition: "all 0.15s",
-                  }}>
-                  {t(`pages.${p}`)}
+        <div className={styles.columns}>
+          <section>
+            <h2 className={styles.subheading}>{t("pagesQuestion")}</h2>
+            <div className={styles.inlineOptions}>
+              {PAGE_KEYS.map((pages) => (
+                <button
+                  key={pages}
+                  type="button"
+                  className={styles.inlineOption}
+                  aria-pressed={quiz.pages === pages}
+                  onClick={() => setQuiz((current) => ({ ...current, pages }))}
+                >
+                  {t(`pages.${pages}`)}
                 </button>
-              );
-            })}
-          </div>
-        </div>
+              ))}
+            </div>
+          </section>
 
-        <div className="portalPanel fadeUp">
-          <div className="portalPanelHeader">
-            <h2 className="portalPanelTitle">{t("timelineQuestion")}</h2>
-          </div>
-          <div style={{ display: "grid", gap: 6 }}>
-            {TIMELINE_KEYS.map((tl) => {
-              const active = quiz.timeline === tl;
-              return (
-                <button key={tl} type="button" onClick={() => setQuiz((q) => ({ ...q, timeline: tl }))}
-                  style={{
-                    display: "flex", justifyContent: "space-between", alignItems: "center",
-                    padding: "10px 14px", borderRadius: 10, cursor: "pointer",
-                    border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                    background: active ? "var(--accent-bg)" : "transparent",
-                    transition: "all 0.15s",
-                  }}>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: active ? "var(--accent)" : "var(--fg)" }}>{t(`timelines.${tl}.label`)}</span>
-                  <span style={{ fontSize: 12, color: "var(--muted)" }}>{t(`timelines.${tl}.desc`)}</span>
+          <section>
+            <h2 className={styles.subheading}>{t("timelineQuestion")}</h2>
+            <div className={styles.choices}>
+              {TIMELINE_KEYS.map((timeline) => (
+                <button
+                  key={timeline}
+                  type="button"
+                  className={styles.choice}
+                  aria-pressed={quiz.timeline === timeline}
+                  onClick={() => setQuiz((current) => ({ ...current, timeline }))}
+                >
+                  <span>
+                    <span className={styles.choiceName}>{t(`timelines.${timeline}.label`)}</span>
+                    <span className={styles.choiceDetail}>{t(`timelines.${timeline}.desc`)}</span>
+                  </span>
+                  <span className={styles.choiceIndicator} aria-hidden="true" />
                 </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+              ))}
+            </div>
+          </section>
 
-      {/* Content + Budget */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
-        <div className="portalPanel fadeUp">
-          <div className="portalPanelHeader">
-            <h2 className="portalPanelTitle">{t("contentQuestion")}</h2>
-          </div>
-          <div style={{ display: "grid", gap: 6 }}>
-            {CONTENT_KEYS.map((c) => {
-              const active = quiz.contentReady === c;
-              return (
-                <button key={c} type="button" onClick={() => setQuiz((q) => ({ ...q, contentReady: c }))}
-                  style={{
-                    padding: "10px 14px", borderRadius: 10, fontSize: 13, textAlign: "left",
-                    border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                    background: active ? "var(--accent-bg)" : "transparent",
-                    color: active ? "var(--fg)" : "var(--muted)",
-                    fontWeight: active ? 600 : 400, cursor: "pointer", transition: "all 0.15s",
-                  }}>
-                  {t(`content.${c}`)}
+          <section>
+            <h2 className={styles.subheading}>{t("contentQuestion")}</h2>
+            <div className={styles.choices}>
+              {CONTENT_KEYS.map((contentReady) => (
+                <button
+                  key={contentReady}
+                  type="button"
+                  className={styles.choice}
+                  aria-pressed={quiz.contentReady === contentReady}
+                  onClick={() => setQuiz((current) => ({ ...current, contentReady }))}
+                >
+                  {t(`content.${contentReady}`)}
+                  <span className={styles.choiceIndicator} aria-hidden="true" />
                 </button>
-              );
-            })}
-          </div>
-        </div>
+              ))}
+            </div>
+          </section>
 
-        <div className="portalPanel fadeUp">
-          <div className="portalPanelHeader">
-            <h2 className="portalPanelTitle">{t("budgetQuestion")}</h2>
-          </div>
-          <div style={{ display: "grid", gap: 6 }}>
-            {BUDGET_KEYS.map((b) => {
-              const active = quiz.budget === b;
-              return (
-                <button key={b} type="button" onClick={() => setQuiz((q) => ({ ...q, budget: b }))}
-                  style={{
-                    padding: "10px 14px", borderRadius: 10, fontSize: 13, textAlign: "left",
-                    border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                    background: active ? "var(--accent-bg)" : "transparent",
-                    color: active ? "var(--fg)" : "var(--muted)",
-                    fontWeight: active ? 600 : 400, cursor: "pointer", transition: "all 0.15s",
-                  }}>
-                  {t(`budgets.${b}`)}
+          <section>
+            <h2 className={styles.subheading}>{t("budgetQuestion")}</h2>
+            <div className={styles.choices}>
+              {BUDGET_KEYS.map((budget) => (
+                <button
+                  key={budget}
+                  type="button"
+                  className={styles.choice}
+                  aria-pressed={quiz.budget === budget}
+                  onClick={() => setQuiz((current) => ({ ...current, budget }))}
+                >
+                  {t(`budgets.${budget}`)}
+                  <span className={styles.choiceIndicator} aria-hidden="true" />
                 </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Recommendation */}
-      <div className="portalPanel fadeUp" style={{
-        borderColor: "var(--accent)",
-        background: "var(--panel)",
-      }}>
-        <div className="portalPanelHeader">
-          <h2 className="portalPanelTitle">{t("recommendationLabel")}</h2>
+              ))}
+            </div>
+          </section>
         </div>
 
-        <div style={{
-          padding: "16px 18px", borderRadius: 12,
-          border: "1px solid var(--rule)",
-          background: "var(--accent-bg)",
-          marginBottom: 16,
-        }}>
-          <div style={{
-            fontFamily: "var(--font-display)",
-            fontSize: 22, fontWeight: 500, color: "var(--fg)",
-            letterSpacing: "-0.02em",
-          }}>
-            {t(`recommendations.${rec.key}.headline`)}
-          </div>
-          <div style={{
-            fontSize: 14, color: "var(--muted)", marginTop: 6, lineHeight: 1.55,
-          }}>
-            {t(`recommendations.${rec.key}.desc`)}
-          </div>
-        </div>
+        <section className={styles.summary}>
+          <h2>{t("recommendationLabel")}</h2>
+          <p><strong>{t(`recommendations.${rec.key}.headline`)}</strong></p>
+          <p>{t(`recommendations.${rec.key}.desc`)}</p>
+          {quiz.budget !== "not-sure" && (
+            <p className={styles.note}>
+              {t("budgetNotedPrefix")} <strong>{t(`budgets.${quiz.budget}`)}</strong>{" "}
+              {t("budgetNotedSuffix")}
+            </p>
+          )}
+        </section>
 
-        {quiz.budget !== "not-sure" && (
-          <div style={{
-            fontSize: 13, color: "var(--muted)", marginBottom: 16,
-            padding: "10px 14px", borderRadius: 10,
-            border: "1px solid var(--stroke)", background: "var(--panel2)",
-          }}>
-            {t("budgetNotedPrefix")} <strong style={{ color: "var(--fg)" }}>
-              {t(`budgets.${quiz.budget}`)}
-            </strong> {t("budgetNotedSuffix")}
-          </div>
-        )}
-
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <Link href={intakeHref} className="btn btnPrimary btnLg"
+        <div className={styles.actions}>
+          <Link
+            href={intakeHref}
+            className="btn btnPrimary"
             onClick={() => trackEvent({
               event: "cta_build_intro_continue",
-              metadata: { goal: quiz.goal, pages: quiz.pages, timeline: quiz.timeline, contentReady: quiz.contentReady, budget: quiz.budget },
-            })}>
+              metadata: {
+                goal: quiz.goal,
+                pages: quiz.pages,
+                timeline: quiz.timeline,
+                contentReady: quiz.contentReady,
+                budget: quiz.budget,
+              },
+            })}
+          >
             {t("continueCta")}
           </Link>
-          <Link href="/systems" className="btn btnGhost">
-            {t("altSystemsCta")}
-          </Link>
-          <Link href="/ecommerce/intake" className="btn btnGhost">
-            {t("altEcomCta")}
-          </Link>
+          <Link href="/systems" className="btn btnQuiet">{t("altSystemsCta")}</Link>
+          <Link href="/ecommerce/intake" className="btn btnQuiet">{t("altEcomCta")}</Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

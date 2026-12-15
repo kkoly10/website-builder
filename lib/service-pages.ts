@@ -1,4 +1,5 @@
 import type { ServicePageProps } from "@/components/service-page/ServicePage";
+import { CUSTOM_APP_SERVICE_COPY } from "./custom-app-service-copy";
 
 type Locale = "en" | "fr" | "es";
 type ServiceId =
@@ -12,10 +13,26 @@ type ServiceId =
   | "ai_integration"
   | "saas";
 
-// ServiceData mirrors ServicePageProps. We translate by swapping locale-keyed
-// objects under each ServiceId. /fr and /es fall back to the en entry if a
-// locale's copy hasn't been authored yet — the page renders, just in English.
+// Full service copies are locale-keyed. Partial translations keep the entry
+// point in the selected language and identify the English detail sections.
 type ServiceData = ServicePageProps;
+
+const SERVICE_OVERVIEWS = {
+  fr: {
+    client_portals: ["Des portails clients pour suivre le travail.", "Réunissez les documents, échanges, validations et paiements dans un espace privé que vos clients peuvent consulter.", "Planifier un portail client"],
+    website_rescue: ["Remettez votre site web en état.", "Nous examinons les problèmes de votre site et définissons les corrections nécessaires pour le rendre fiable.", "Demander un audit de site"],
+    care_plans: ["Un accompagnement après le lancement.", "Nous assurons le suivi, la maintenance et les améliorations de votre site ou logiciel en fonction de vos besoins.", "Parler de maintenance"],
+    ai_integration: ["De l’IA intégrée à vos processus.", "Nous ajoutons des fonctions IA à vos outils existants en partant du travail réel de votre équipe et de vos données.", "Décrire votre projet IA"],
+    saas: ["Votre produit SaaS, du cadrage à l’exploitation.", "Nous construisons des produits avec comptes, rôles, facturation et outils d’administration pour votre équipe.", "Planifier votre produit SaaS"],
+  },
+  es: {
+    client_portals: ["Portales donde tus clientes siguen el trabajo.", "Reúne documentos, conversaciones, aprobaciones y pagos en un espacio privado para tus clientes.", "Planificar un portal de clientes"],
+    website_rescue: ["Recupera el funcionamiento de tu sitio web.", "Revisamos los problemas de tu sitio y definimos las correcciones necesarias para volverlo fiable.", "Solicitar una auditoría web"],
+    care_plans: ["Acompañamiento después del lanzamiento.", "Hacemos seguimiento, mantenimiento y mejoras de tu sitio o aplicación según lo que necesite tu equipo.", "Consultar sobre mantenimiento"],
+    ai_integration: ["IA integrada en tus flujos de trabajo.", "Añadimos funciones de IA a tus herramientas a partir del trabajo real de tu equipo y de tus datos.", "Describir tu proyecto de IA"],
+    saas: ["Tu producto SaaS, de la idea a la operación.", "Construimos productos con cuentas, roles, facturación y herramientas de administración para tu equipo.", "Planificar tu producto SaaS"],
+  },
+};
 
 const CROSS_LINKS: Record<ServiceId, ServicePageProps["crossLinks"]> = {
   websites: [
@@ -72,7 +89,7 @@ const saasData: Partial<Record<Locale, ServiceData>> = {};
 
 websitesData.en = {
   eyebrow: "Website building",
-  title: "A website that makes people trust your business before they even call you.",
+  title: "Websites that build trust and bring in inquiries.",
   intro:
     "Your website is the first thing new customers check — and if it doesn't earn trust in five seconds, they move on. You walk away from this engagement with a site that looks the part, loads fast, and turns browsers into calls. Built custom to your business, owned by you, live in 2–3 weeks.",
   heroStats: [
@@ -81,7 +98,7 @@ websitesData.en = {
     "$0 until scope is approved",
     "Yours: code, domain, content",
   ],
-  primaryCta: { label: "Get a free estimate", href: "/build/intro" },
+  primaryCta: { label: "Get a free estimate", href: "/build/intro?projectType=website" },
   secondaryCta: { label: "See How It Works", href: "/process" },
   whoItsForTitle: "Best for small businesses that need a credible online presence.",
   whoItsFor: [
@@ -171,13 +188,13 @@ websitesData.en = {
   crossLinks: CROSS_LINKS.websites,
   finalTitle: "Your next customer is already Googling you.",
   finalText: "Make sure they like what they find — and call.",
-  finalPrimaryCta: { label: "Answer 5 questions, get a price", href: "/build/intro" },
+  finalPrimaryCta: { label: "Answer 5 questions, get a price", href: "/build/intro?projectType=website" },
   finalSecondaryCta: { label: "See recent work", href: "/work" },
 };
 
 websitesData.fr = {
   eyebrow: "Création de sites web",
-  title: "Un site web qui inspire confiance avant même qu'on vous appelle.",
+  title: "Des sites web qui inspirent confiance.",
   intro:
     "Votre site est la première chose qu'on consulte. S'il paraît dépassé, charge lentement ou n'explique pas ce que vous faites — vous perdez des clients avant qu'ils ne vous contactent. Nous concevons des sites sur mesure qui paraissent professionnels, convertissent les visiteurs et reflètent vraiment la qualité de votre entreprise.",
   heroStats: [
@@ -186,7 +203,7 @@ websitesData.fr = {
     "0 $ tant que la portée n'est pas approuvée",
     "À vous : code, domaine, contenu",
   ],
-  primaryCta: { label: "Obtenir un devis gratuit", href: "/build/intro" },
+  primaryCta: { label: "Obtenir un devis gratuit", href: "/build/intro?projectType=website" },
   secondaryCta: { label: "Voir comment ça marche", href: "/process" },
   whoItsForTitle: "Idéal pour les petites entreprises qui ont besoin d'une présence en ligne crédible.",
   whoItsFor: [
@@ -274,13 +291,13 @@ websitesData.fr = {
   crossLinks: CROSS_LINKS.websites,
   finalTitle: "Prêt à arrêter de perdre des clients à cause d'une mauvaise première impression ?",
   finalText: "Faisons en sorte que les gens vous appellent vraiment.",
-  finalPrimaryCta: { label: "Démarrer votre devis gratuit", href: "/build/intro" },
+  finalPrimaryCta: { label: "Démarrer votre devis gratuit", href: "/build/intro?projectType=website" },
   finalSecondaryCta: { label: "Parler d'abord à un humain", href: "/contact" },
 };
 
 websitesData.es = {
   eyebrow: "Construcción de sitios web",
-  title: "Un sitio web que genera confianza en tu negocio antes de que te llamen.",
+  title: "Sitios web que inspiran confianza.",
   intro:
     "Tu sitio web es lo primero que la gente revisa. Si se ve desactualizado, carga lento o no explica lo que haces — estás perdiendo clientes antes de que te contacten. Construimos sitios a medida que se ven profesionales, convierten visitantes y representan de verdad lo bueno que es tu negocio.",
   heroStats: [
@@ -289,7 +306,7 @@ websitesData.es = {
     "$0 hasta que se apruebe el alcance",
     "Tuyo: código, dominio, contenido",
   ],
-  primaryCta: { label: "Pedir una estimación gratuita", href: "/build/intro" },
+  primaryCta: { label: "Pedir una estimación gratuita", href: "/build/intro?projectType=website" },
   secondaryCta: { label: "Ver cómo funciona", href: "/process" },
   whoItsForTitle: "Ideal para pequeñas empresas que necesitan una presencia en línea creíble.",
   whoItsFor: [
@@ -377,13 +394,13 @@ websitesData.es = {
   crossLinks: CROSS_LINKS.websites,
   finalTitle: "¿Listo para dejar de perder clientes por una mala primera impresión?",
   finalText: "Hagamos que la gente te llame de verdad.",
-  finalPrimaryCta: { label: "Iniciar tu estimación gratuita", href: "/build/intro" },
+  finalPrimaryCta: { label: "Iniciar tu estimación gratuita", href: "/build/intro?projectType=website" },
   finalSecondaryCta: { label: "Hablar primero con una persona", href: "/contact" },
 };
 
 systemsData.en = {
   eyebrow: "Workflow automation",
-  title: "Stop doing the same task twice. We build the automation so you don't have to.",
+  title: "Automate the work your team repeats.",
   intro:
     "If you're copying data between tools, sending the same emails manually, or losing track of client requests — your business has an operations problem. We audit what's broken, build the automation that fixes it, and document everything so it doesn't become a mystery.",
   heroStats: [
@@ -484,7 +501,7 @@ systemsData.en = {
 
 systemsData.fr = {
   eyebrow: "Automatisation de workflow",
-  title: "Arrêtez de faire la même tâche deux fois. Nous construisons l'automatisation à votre place.",
+  title: "Automatisez les tâches répétitives de votre équipe.",
   intro:
     "Si vous copiez des données entre des outils, envoyez les mêmes e-mails à la main ou perdez la trace des demandes clients — votre entreprise a un problème opérationnel. Nous auditons ce qui est cassé, construisons l'automatisation qui le répare, et tout documentons pour que cela ne devienne pas un mystère.",
   heroStats: [
@@ -582,7 +599,7 @@ systemsData.fr = {
 
 systemsData.es = {
   eyebrow: "Automatización de workflow",
-  title: "Deja de hacer la misma tarea dos veces. Construimos la automatización por ti.",
+  title: "Automatiza el trabajo repetitivo de tu equipo.",
   intro:
     "Si copias datos entre herramientas, envías los mismos correos a mano o pierdes el rastro de las solicitudes de los clientes — tu negocio tiene un problema operativo. Auditamos lo que está roto, construimos la automatización que lo arregla y documentamos todo para que no se convierta en un misterio.",
   heroStats: [
@@ -680,7 +697,7 @@ systemsData.es = {
 
 ecommerceData.en = {
   eyebrow: "E-commerce services",
-  title: "Build your store, fix what's broken, or let us run the whole thing.",
+  title: "Build, improve, or run your online store.",
   intro:
     "Most store owners come to us one of three ways: they need a store that actually works from day one, their checkout is bleeding money they can't see, or they're buried in daily ops and can't grow. We fix all three — pick the one that matches where you are right now.",
   heroStats: [
@@ -781,7 +798,7 @@ ecommerceData.en = {
 
 ecommerceData.fr = {
   eyebrow: "Services e-commerce",
-  title: "Construisez votre boutique, réparez ce qui est cassé, ou laissez-nous tout gérer.",
+  title: "Créez, améliorez ou gérez votre boutique en ligne.",
   intro:
     "Que vous ayez besoin d'une nouvelle boutique en ligne construite de zéro, d'un paiement défectueux à corriger, ou de quelqu'un pour gérer vos opérations quotidiennes — nous proposons les trois. Choisissez le service qui correspond à là où vous en êtes maintenant.",
   heroStats: [
@@ -878,7 +895,7 @@ ecommerceData.fr = {
 
 ecommerceData.es = {
   eyebrow: "Servicios de e-commerce",
-  title: "Construye tu tienda, arregla lo que está roto, o déjanos llevar todo.",
+  title: "Crea, mejora o gestiona tu tienda en línea.",
   intro:
     "Ya sea que necesites una nueva tienda en línea construida desde cero, un checkout roto arreglado, o alguien que se encargue de tus operaciones diarias — ofrecemos las tres. Elige el servicio que coincida con donde estás ahora.",
   heroStats: [
@@ -976,12 +993,14 @@ ecommerceData.es = {
 // ─── Custom Web Apps ────────────────────────────────────────────────────────
 
 const customWebAppsData: Partial<Record<Locale, ServiceData>> = {};
+customWebAppsData.fr = { ...CUSTOM_APP_SERVICE_COPY.fr, crossLinks: CROSS_LINKS.custom_web_apps };
+customWebAppsData.es = { ...CUSTOM_APP_SERVICE_COPY.es, crossLinks: CROSS_LINKS.custom_web_apps };
 
 customWebAppsData.en = {
   eyebrow: "Custom web apps",
-  title: "When a website isn't enough, we build the system that runs the business.",
+  title: "Custom web apps for the way you work.",
   intro:
-    "CrecyStudio builds custom software for businesses that have outgrown spreadsheets, disconnected tools, or off-the-shelf limits. Product strategy, architecture, implementation, launch, and handoff are handled as one system.",
+    "We build portals, dashboards, and internal tools for teams that have outgrown spreadsheets and disconnected software. We take projects from discovery through launch and handoff.",
   heroStats: [
     "Discovery sprint from $2,500",
     "MVP from $18K",
@@ -1036,7 +1055,7 @@ customWebAppsData.en = {
   ],
   pricingTitle: "Priced to the scope, not to a template.",
   pricingIntro:
-    "All Web Apps projects start with a 30-minute strategy call. Prices are ranges — final scope determines cost. Discovery sprint is optional for clear, well-defined scopes.",
+    "Share your project brief to request a scoping conversation. The final price depends on what we agree to build. A discovery sprint is optional when the scope is already clear.",
   pricingCards: [
     {
       label: "Discovery sprint",
@@ -1159,8 +1178,8 @@ customWebAppsData.en = {
   crossLinks: CROSS_LINKS.custom_web_apps,
   finalTitle: "Tell us what you're building.",
   finalText:
-    "A 30-minute working session to map the system, priorities, likely budget, and the best first step. If the scope and timeline fit, the next move will be clear by the end of the call.",
-  finalPrimaryCta: { label: "Book a free 30-min scoping call", href: "/custom-app-intake" },
+    "Send a brief about your project, then share times for a scoping call. We’ll review what you need and arrange the conversation.",
+  finalPrimaryCta: { label: "Send a custom app brief", href: "/custom-app-intake" },
   finalSecondaryCta: { label: "See selected work", href: "/work" },
   founderCallout: true,
   riskReversal: "The discovery call has no commitment. If a different approach is better for the project, we'll say so.",
@@ -1341,7 +1360,7 @@ clientPortalsData.en = {
   finalTitle: "See what a modern client workspace looks like.",
   finalText:
     "20-minute walkthrough — you'll see the actual system before we talk scope or pricing. No pitch. If it fits your workflow, we'll scope a version built for your business.",
-  finalPrimaryCta: { label: "Book a 20-min portal demo", href: "/portal-intake" },
+  finalPrimaryCta: { label: "Send a client portal brief", href: "/portal-intake" },
   finalSecondaryCta: { label: "See our work", href: "/work" },
   founderCallout: true,
   riskReversal: "Not sure we're a fit? The discovery call has no commitment — I'll tell you honestly if this project isn't right for us.",
@@ -1515,7 +1534,7 @@ websiteRescueData.en = {
   finalTitle: "Every day you wait, your site is costing you leads.",
   finalText:
     "The audit is a fixed-price deliverable — the report is yours regardless of what comes next. Worst case: you spend $1,000 and know exactly what's wrong. Best case: your site becomes your best salesperson. Audits start within 5 business days.",
-  finalPrimaryCta: { label: "Book my audit", href: "/rescue-intake" },
+  finalPrimaryCta: { label: "Request a website audit", href: "/rescue-intake" },
   finalSecondaryCta: { label: "Not sure? Send me your URL", href: "/contact" },
   riskReversal: "The audit report is yours regardless of what you decide next — you owe nothing beyond the initial fixed scope.",
 };
@@ -1679,7 +1698,7 @@ aiIntegrationData.en = {
     "Human-in-the-loop by default",
     "You own the code, data & prompts",
   ],
-  primaryCta: { label: "Scope your AI build", href: "/build/intro" },
+  primaryCta: { label: "Scope your AI build", href: "/build/ai-intake" },
   secondaryCta: { label: "See it in our work", href: "/work" },
   whoItsForTitle: "Best for businesses past the “let's try ChatGPT” phase.",
   whoItsFor: [
@@ -1867,9 +1886,8 @@ aiIntegrationData.en = {
   finalTitle: "Tell us the workflow that's costing you the most.",
   finalText:
     "We'll assess whether AI is the right tool for the workflow and, if it is, define the controls, integration work, and production scope required to launch it safely.",
-  finalPrimaryCta: { label: "Scope your AI build", href: "/build/intro" },
+  finalPrimaryCta: { label: "Scope your AI build", href: "/build/ai-intake" },
   finalSecondaryCta: { label: "See recent work", href: "/work" },
-  projectType: "ai_integration",
 };
 
 saasData.en = {
@@ -1883,7 +1901,7 @@ saasData.en = {
     "Retention loops, not just features",
     "$0 due until scope is approved",
   ],
-  primaryCta: { label: "Start a Discovery Sprint", href: "/build/intro" },
+  primaryCta: { label: "Plan your SaaS product", href: "/custom-app-intake?intent=saas" },
   secondaryCta: { label: "See selected work", href: "/work" },
   whoItsForTitle: "Best for founders and teams ready to turn a validated product idea into operating software.",
   whoItsFor: [
@@ -2085,9 +2103,8 @@ saasData.en = {
   finalTitle: "Tell us the SaaS you're trying to ship.",
   finalText:
     "The Discovery Sprint defines the product, architecture, delivery sequence, and budget for a fixed fee, giving you a concrete build plan before the larger engagement begins.",
-  finalPrimaryCta: { label: "Start a Discovery Sprint", href: "/build/intro" },
+  finalPrimaryCta: { label: "Send a SaaS brief", href: "/custom-app-intake?intent=saas" },
   finalSecondaryCta: { label: "See our SaaS products", href: "/work" },
-  projectType: "saas",
   founderCallout: true,
   riskReversal:
     "The Discovery Sprint is fixed-scope and stands on its own; there is no retainer commitment required to receive the build plan.",
@@ -2115,5 +2132,22 @@ export function getServicePageData(locale: string, id: ServiceId): ServiceData {
   if (!data) {
     throw new Error(`getServicePageData: no data for service "${id}" (locale=${locale}). Add an "en" entry to the data map.`);
   }
-  return data;
+  if (normalized === "en" || map[normalized]) return data;
+
+  const overviews: Partial<Record<ServiceId, string[]>> = SERVICE_OVERVIEWS[normalized];
+  const translated = overviews[id];
+  if (!translated) return { ...data, detailsLanguage: "en" };
+  const [title, intro, action] = translated;
+  const pricing = id === "website_rescue";
+  const secondaryLabel = normalized === "fr"
+    ? pricing ? "Voir les tarifs" : "Voir nos réalisations"
+    : pricing ? "Ver precios" : "Ver nuestros proyectos";
+  return {
+    ...data,
+    title,
+    intro,
+    primaryCta: { ...data.primaryCta, label: action },
+    secondaryCta: { ...data.secondaryCta, label: secondaryLabel },
+    detailsLanguage: "en",
+  };
 }

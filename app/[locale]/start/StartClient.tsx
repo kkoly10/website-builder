@@ -1,273 +1,162 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+import styles from "../intake.module.css";
 
-const PROJECT_TYPE_KEYS = [
-  "website",
-  "ecommerce",
-  "custom_app",
-  "portal",
-  "automation",
-  "rescue",
-  "not_sure",
-] as const;
-type ProjectType = (typeof PROJECT_TYPE_KEYS)[number];
-
-type SlotDay = { date: string; label: string; times: string[] };
-
-function formatTimeLabel(time: string, locale: string): string {
-  const [h, m] = time.split(":").map(Number);
-  // Anchor to today; only hour/minute are surfaced. Intl honors each locale's
-  // 12h vs 24h convention (en → "10:00 AM", fr/es → "10:00").
-  const d = new Date();
-  d.setHours(h, m, 0, 0);
-  return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(d);
-}
-
-const PILL_STYLE_BASE: React.CSSProperties = {
-  padding: "0.4rem 0.9rem",
-  border: "1px solid",
-  font: "500 12px/1 var(--font-mono)",
-  letterSpacing: "0.05em",
-  cursor: "pointer",
-  borderRadius: 2,
-  transition: "border-color 0.12s, background 0.12s, color 0.12s",
-};
-
-function pillStyle(active: boolean): React.CSSProperties {
-  return {
-    ...PILL_STYLE_BASE,
-    borderColor: active ? "var(--ink)" : "var(--rule)",
-    background: active ? "var(--ink)" : "transparent",
-    color: active ? "var(--paper)" : "var(--ink)",
-  };
-}
+type SlotDay = { date: string; times: string[] };
+type BookingResult = { status: "confirmed" | "pending"; timeLabel: string };
 
 export default function StartClient() {
   const t = useTranslations("start");
   const locale = useLocale();
-
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [company, setCompany] = useState("");
-  const [projectType, setProjectType] = useState<ProjectType | "">("");
-  const [availability, setAvailability] = useState(""); // fallback textarea
-
-  // Slot picker state
+  const [form, setForm] = useState({ name: "", email: "", goal: "", availability: "" });
   const [slots, setSlots] = useState<SlotDay[] | null>(null);
-  const [slotsLoading, setSlotsLoading] = useState(true);
-  const [noCalendar, setNoCalendar] = useState(false);
-  const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("");
-  const [slotLabel, setSlotLabel] = useState("");
-
-  const [loading, setLoading] = useState(false);
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState<BookingResult | null>(null);
+  useProtectLocaleDraft(Boolean(time || Object.values(form).some((value) => value.trim())), !result);
 
   useEffect(() => {
-    fetch("/api/book-discovery-call/slots")
-      .then((r) => r.json())
-      .then((json) => {
-        if (!json.ok || json.noCalendar) {
-          setNoCalendar(true);
-        } else {
-          setSlots(json.slots ?? []);
-          if (json.slots?.length > 0) setSelectedDate(json.slots[0].date);
-        }
+    const controller = new AbortController();
+    fetch("/api/book-discovery-call/slots", { signal: controller.signal })
+      .then((response) => response.json())
+      .then((data) => {
+        const days: SlotDay[] = data.ok ? data.slots ?? [] : [];
+        setSlots(days);
+        setDate(days[0]?.date ?? "");
       })
-      .catch(() => setNoCalendar(true))
-      .finally(() => setSlotsLoading(false));
+      .catch(() => {
+        if (!controller.signal.aborted) setSlots([]);
+      });
+    return () => controller.abort();
   }, []);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  const hasSlots = Boolean(slots?.length);
+  const validEmail = /^\S+@\S+\.\S+$/.test(form.email.trim());
+  const dayLabel = (value: string) => new Intl.DateTimeFormat(locale, {
+    weekday: "short", month: "short", day: "numeric", timeZone: "UTC",
+  }).format(new Date(`${value}T12:00:00Z`));
+  const timeLabel = (value: string) => new Intl.DateTimeFormat(locale, {
+    hour: "numeric", minute: "2-digit", timeZone: "UTC",
+  }).format(new Date(`2000-01-01T${value}:00Z`));
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting || slots === null) return;
     setError("");
 
-    if (!name.trim()) { setError(t("errorNameRequired")); return; }
-    if (!email.trim() || !email.includes("@")) { setError(t("errorInvalidEmail")); return; }
-    if (!noCalendar && (!selectedDate || !selectedTime)) {
-      setError(t("slotRequired"));
-      return;
-    }
+    const name = form.name.trim();
+    const projectGoal = form.goal.trim();
+    const availability = form.availability.trim();
+    if (!name) return setError(t("errorNameRequired"));
+    if (!validEmail) return setError(t("errorInvalidEmail"));
+    if (!projectGoal) return setError(t("goalRequired"));
+    if (hasSlots && (!date || !time)) return setError(t("slotRequired"));
+    if (!hasSlots && !availability) return setError(t("availabilityRequired"));
 
-    const humanLabel = !noCalendar && selectedDate && selectedTime
-      ? t("slotLabelFormat", {
-          day: slots?.find((d) => d.date === selectedDate)?.label ?? selectedDate,
-          time: formatTimeLabel(selectedTime, locale),
-        })
-      : "";
-
-    setLoading(true);
+    const slotLabel = hasSlots ? t("slotLabelFormat", { day: dayLabel(date), time: timeLabel(time) }) : "";
+    setSubmitting(true);
     try {
-      const body: Record<string, unknown> = {
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        company: company.trim() || undefined,
-        projectType: projectType || undefined,
-        locale,
-      };
-
-      if (!noCalendar && selectedDate && selectedTime) {
-        body.selectedSlot = `${selectedDate}T${selectedTime}:00`;
-        body.slotTimezone = "America/New_York";
-        body.slotLabel = humanLabel;
-      } else {
-        body.availabilityNote = availability.trim() || undefined;
-      }
-
-      const res = await fetch("/api/book-discovery-call", {
+      const response = await fetch("/api/book-discovery-call", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name, email: form.email.trim().toLowerCase(), projectGoal, locale,
+          ...(hasSlots ? { selectedSlot: `${date}T${time}:00`, slotLabel } : { availabilityNote: availability }),
+        }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json?.error || t("errorGeneric"));
-      setSlotLabel(humanLabel);
-      setSubmitted(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("errorGeneric"));
+      if (response.status === 409) {
+        const remaining = slots.map((day) => day.date === date
+          ? { ...day, times: day.times.filter((slot) => slot !== time) }
+          : day).filter((day) => day.times.length);
+        setSlots(remaining);
+        setDate(remaining.find((day) => day.date === date)?.date ?? remaining[0]?.date ?? "");
+        setTime("");
+        setError(t("slotTaken"));
+        return;
+      }
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(t("errorGeneric"));
+      setResult({ status: data.status === "confirmed" ? "confirmed" : "pending", timeLabel: slotLabel });
+    } catch {
+      setError(t("errorGeneric"));
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   }
 
-  if (submitted) {
+  if (result) {
+    const confirmed = result.status === "confirmed";
     return (
-      <div style={{ maxWidth: 560, paddingTop: "1rem" }}>
-        <div
-          style={{
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            width: 44, height: 44, borderRadius: "50%",
-            background: "var(--ink)", color: "var(--paper)", fontSize: "1.2rem", marginBottom: "1.25rem",
-          }}
-          aria-hidden
-        >
-          ✓
-        </div>
-        <h2 style={{ margin: "0 0 0.75rem", fontSize: "1.5rem", letterSpacing: "-0.03em" }}>
-          {t("successTitle")}
-        </h2>
-        <p style={{ margin: "0 0 0.6rem", color: "var(--muted)", lineHeight: 1.65 }}>
-          {slotLabel ? t("successBodyScheduled") : t("successBody")}
-        </p>
-        <p style={{ margin: "0 0 1.5rem", color: "var(--muted)", lineHeight: 1.65 }}>
-          {t("successDetail")}
-        </p>
-        <Link href="/process" className="btn btnPrimary">
-          {t("successCta")}
-        </Link>
-      </div>
+      <section className={styles.summary} role="status">
+        <h2>{t(confirmed ? "confirmedTitle" : "successTitle")}</h2>
+        {confirmed && result.timeLabel && <p><strong>{result.timeLabel}</strong></p>}
+        <p>{t(confirmed ? "successBodyScheduled" : "successBody")}</p>
+        <Link href="/process" className="btn btnQuiet">{t("successCta")}</Link>
+      </section>
     );
   }
 
-  const selectedDaySlots = slots?.find((d) => d.date === selectedDate)?.times ?? [];
-
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 560 }} noValidate>
-      {/* Name */}
-      <div style={{ marginBottom: "1.25rem" }}>
-        <label htmlFor="dc-name" className="fieldLabel">{t("nameLabel")} *</label>
-        <input id="dc-name" className="input" value={name}
-          onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} autoComplete="name" />
-      </div>
-
-      {/* Email */}
-      <div style={{ marginBottom: "1.25rem" }}>
-        <label htmlFor="dc-email" className="fieldLabel">{t("emailLabel")} *</label>
-        <input id="dc-email" type="email" className="input" value={email}
-          onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPlaceholder")} autoComplete="email" />
-      </div>
-
-      {/* Company */}
-      <div style={{ marginBottom: "1.25rem" }}>
-        <label htmlFor="dc-company" className="fieldLabel">{t("companyLabel")}</label>
-        <input id="dc-company" className="input" value={company}
-          onChange={(e) => setCompany(e.target.value)} placeholder={t("companyPlaceholder")} autoComplete="organization" />
-      </div>
-
-      {/* Project type */}
-      <div style={{ marginBottom: "1.25rem" }}>
-        <p className="fieldLabel" style={{ margin: "0 0 0.5rem" }}>{t("projectTypeLabel")}</p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
-          {PROJECT_TYPE_KEYS.map((key) => (
-            <button key={key} type="button"
-              onClick={() => setProjectType(projectType === key ? "" : key)}
-              style={pillStyle(projectType === key)}>
-              {t(`projectTypes.${key}` as any)}
-            </button>
-          ))}
+    <form onSubmit={submit} className={styles.questions} noValidate>
+      <div className={styles.columns}>
+        <div className={styles.field}>
+          <label htmlFor="dc-name">{t("nameLabel")}</label>
+          <input id="dc-name" className="input" required autoComplete="name" value={form.name}
+            onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder={t("namePlaceholder")} />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="dc-email">{t("emailLabel")}</label>
+          <input id="dc-email" type="email" className="input" required autoComplete="email" value={form.email}
+            onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder={t("emailPlaceholder")} />
         </div>
       </div>
-
-      {/* Slot picker or availability textarea */}
-      <div style={{ marginBottom: "1.5rem" }}>
-        <p className="fieldLabel" style={{ margin: "0 0 0.6rem" }}>{t("slotPickerLabel")}</p>
-
-        {noCalendar ? (
-          <textarea id="dc-avail" className="textarea" rows={3}
-            value={availability} onChange={(e) => setAvailability(e.target.value)}
-            placeholder={t("availabilityPlaceholder")} />
-        ) : slotsLoading ? (
-          <p style={{ margin: 0, fontSize: ".875rem", color: "var(--muted)" }}>{t("slotPickerLoading")}</p>
-        ) : !slots || slots.length === 0 ? (
-          <p style={{ margin: 0, fontSize: ".875rem", color: "var(--muted)" }}>{t("slotPickerNoSlots")}</p>
-        ) : (
-          <>
-            {/* Day pills */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: ".4rem", marginBottom: ".85rem" }}>
-              {slots.map((day) => (
-                <button key={day.date} type="button"
-                  onClick={() => { setSelectedDate(day.date); setSelectedTime(""); }}
-                  style={pillStyle(selectedDate === day.date)}>
-                  {day.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Time grid */}
-            {selectedDate && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(88px, 1fr))", gap: ".4rem" }}>
-                {selectedDaySlots.map((time) => (
-                  <button key={time} type="button"
-                    onClick={() => setSelectedTime(time)}
-                    style={pillStyle(selectedTime === time)}>
-                    {formatTimeLabel(time, locale)}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <p style={{ margin: ".6rem 0 0", fontSize: ".78rem", color: "var(--muted)" }}>
-              {t("slotPickerTimezone")}
-            </p>
-          </>
-        )}
+      <div className={styles.field}>
+        <label htmlFor="dc-goal">{t("goalLabel")}</label>
+        <textarea id="dc-goal" className="textarea" rows={3} required maxLength={1200} value={form.goal}
+          onChange={(event) => setForm({ ...form, goal: event.target.value })} placeholder={t("goalPlaceholder")} />
       </div>
-
-      {error && (
-        <div role="alert" style={{
-          marginBottom: "1rem", padding: "0.75rem 1rem", border: "1px solid currentColor",
-          color: "var(--accent-2, #8c2c23)", fontSize: "0.875rem", lineHeight: 1.5,
-        }}>
-          {error}
+      {slots === null ? (
+        <p role="status" className={styles.note}>{t("slotPickerLoading")}</p>
+      ) : hasSlots ? (
+        <fieldset className={styles.questionGroup}>
+          <legend>{t("slotPickerLabel")}</legend>
+          <div className={styles.inlineOptions}>
+            {slots.map((day) => (
+              <button key={day.date} type="button" aria-pressed={date === day.date} className={styles.inlineOption}
+                onClick={() => { if (day.date !== date) { setDate(day.date); setTime(""); } }}>
+                {dayLabel(day.date)}
+              </button>
+            ))}
+          </div>
+          <div className={styles.inlineOptions}>
+            {slots.find((day) => day.date === date)?.times.map((slot) => (
+              <button key={slot} type="button" aria-pressed={slot === time} className={styles.inlineOption}
+                onClick={() => setTime(slot)}>{timeLabel(slot)}</button>
+            ))}
+          </div>
+          <p className={styles.note}>{t("slotPickerTimezone")}</p>
+        </fieldset>
+      ) : (
+        <div className={styles.field}>
+          <label htmlFor="dc-availability">{t("availabilityLabel")}</label>
+          <p id="dc-availability-note" className={styles.note}>{t("slotPickerNoSlots")}</p>
+          <textarea id="dc-availability" className="textarea" rows={3} required maxLength={1200}
+            aria-describedby="dc-availability-note" value={form.availability}
+            onChange={(event) => setForm({ ...form, availability: event.target.value })} placeholder={t("availabilityPlaceholder")} />
         </div>
       )}
-
-      <button
-        type="submit"
-        className="btn btnPrimary"
-        disabled={
-          loading ||
-          !name.trim() ||
-          !email.trim().includes("@") ||
-          (!noCalendar && (!selectedDate || !selectedTime))
-        }
-      >
-        {loading ? t("submitting") : t("submit")}
-      </button>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className={styles.actions}>
+        <button className={`btn btnPrimary ${styles.bookingButton}`} type="submit" disabled={submitting || slots === null}>
+          {t(submitting ? "submitting" : hasSlots ? "reserve" : "submit")}
+        </button>
+      </div>
     </form>
   );
 }

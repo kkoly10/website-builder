@@ -1,5 +1,6 @@
 "use client";
 
+import CustomerHeading from "@/components/site/CustomerHeading";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
@@ -79,63 +80,35 @@ export default function PreviewClient() {
   }, [seed.businessName, seed.industry, seed.goal, seed.tone]);
 
   return (
-    <main style={{ maxWidth: 1000, margin: "70px auto", padding: 24 }}>
-      <h1>AI Website Preview</h1>
-      <p>
-        Edit anything you want. When you’re happy, you’ll be able to move to the next step.
-      </p>
-
-      <div style={{ display: "flex", gap: 12, marginBottom: 18, flexWrap: "wrap" }}>
+    <div className="customerFrame customerAiPreview">
+      <CustomerHeading title="AI website preview" description="Edit the content and see your changes in the preview." />
+      <div className="customerActions">
         <button
           onClick={generateDraft}
-          style={{
-            padding: "10px 16px",
-            background: "var(--ink)",
-            color: "#fff",
-            borderRadius: 0,
-            cursor: "pointer",
-          }}
+          className="btn btnPrimary"
           disabled={loading}
         >
           {loading ? "Generating…" : generatedOnce ? "Regenerate" : "Generate"}
         </button>
 
-        <a href="/ai/builder" style={{ alignSelf: "center", color: "var(--muted)" }}>
-          ← Back to AI Builder
+        <a href="/ai/builder" className="customerActionLink">
+          Back to AI builder
         </a>
       </div>
 
       {error && (
-        <div
-          style={{
-            marginBottom: 16,
-            padding: 12,
-            borderRadius: 0,
-            border: "1px solid var(--error)",
-            background: "var(--error-bg)",
-            color: "var(--error)",
-          }}
-        >
-          {error}
-        </div>
+        <p className="customerNotice" role="alert">{error}</p>
       )}
 
       {/* EDIT FORM */}
-      <section
-        style={{
-          border: "1px solid var(--rule)",
-          borderRadius: 0,
-          padding: 18,
-          marginBottom: 24,
-        }}
-      >
-        <h3>Editable Content</h3>
+      <section className="customerSection">
+        <h2 className="customerSectionTitle">Edit content</h2>
 
         <Field label="Business name">
           <input
             value={draft.businessName}
             onChange={(e) => setDraft({ ...draft, businessName: e.target.value })}
-            style={inputStyle}
+            className="input"
           />
         </Field>
 
@@ -143,7 +116,7 @@ export default function PreviewClient() {
           <input
             value={draft.heroHeadline}
             onChange={(e) => setDraft({ ...draft, heroHeadline: e.target.value })}
-            style={inputStyle}
+            className="input"
           />
         </Field>
 
@@ -151,7 +124,7 @@ export default function PreviewClient() {
           <input
             value={draft.heroSubheadline}
             onChange={(e) => setDraft({ ...draft, heroSubheadline: e.target.value })}
-            style={inputStyle}
+            className="input"
           />
         </Field>
 
@@ -159,11 +132,13 @@ export default function PreviewClient() {
           <textarea
             value={draft.about}
             onChange={(e) => setDraft({ ...draft, about: e.target.value })}
-            style={{ ...inputStyle, minHeight: 110 }}
+            className="textarea"
+            rows={4}
           />
         </Field>
 
-        <Field label="Services (edit each line)">
+        <fieldset className="customerDraftField">
+          <legend className="fieldLabel">Services</legend>
           {draft.services.map((s, idx) => (
             <input
               key={idx}
@@ -173,16 +148,17 @@ export default function PreviewClient() {
                 next[idx] = e.target.value;
                 setDraft({ ...draft, services: next });
               }}
-              style={{ ...inputStyle, marginBottom: 8 }}
+              className="input"
+              aria-label={`Service ${idx + 1}`}
             />
           ))}
-        </Field>
+        </fieldset>
 
         <Field label="CTA headline">
           <input
             value={draft.ctaHeadline}
             onChange={(e) => setDraft({ ...draft, ctaHeadline: e.target.value })}
-            style={inputStyle}
+            className="input"
           />
         </Field>
 
@@ -190,20 +166,14 @@ export default function PreviewClient() {
           <input
             value={draft.ctaButton}
             onChange={(e) => setDraft({ ...draft, ctaButton: e.target.value })}
-            style={inputStyle}
+            className="input"
           />
         </Field>
       </section>
 
       {/* LIVE PREVIEW */}
-      <section
-        style={{
-          border: "1px solid var(--rule)",
-          borderRadius: 0,
-          padding: 22,
-        }}
-      >
-        <h3>Live Preview</h3>
+      <section className="customerSection customerSitePreview">
+        <h2 className="customerSectionTitle">Live preview</h2>
 
         <div style={{ border: "1px solid var(--rule)", borderRadius: 0, padding: 22 }}>
           <div style={{ marginBottom: 18 }}>
@@ -250,28 +220,16 @@ export default function PreviewClient() {
           </button>
         </div>
 
-        {/* Next step placeholder */}
-        <div style={{ marginTop: 18, color: "var(--muted2)", fontSize: 14 }}>
-          Next: we’ll add “Save + Email this draft” and a cheap checkout option for the AI site.
-        </div>
       </section>
-    </main>
+    </div>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <div style={{ fontSize: 14, color: "var(--muted)", marginBottom: 6 }}>{label}</div>
+    <label className="customerDraftField">
+      <span className="fieldLabel">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  width: "100%",
-  padding: 12,
-  fontSize: 16,
-  borderRadius: 0,
-  border: "1px solid var(--rule)",
-};

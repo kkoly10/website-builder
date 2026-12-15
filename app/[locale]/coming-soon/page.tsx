@@ -1,5 +1,6 @@
 "use client";
 
+import CustomerHeading from "@/components/site/CustomerHeading";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { getEcomInterestEndpoint } from "@/lib/forms";
@@ -80,16 +81,15 @@ export default function ComingSoonPage() {
   }
 
   return (
-    <main className="container section" >
-      <a href="/" className="pDark">{t("backHome")}</a>
-      <h1 className="h1">{t("title")} <span className="pDark">{t("comingLaterTag")}</span></h1>
-      <p className="p">{t("intro")}<br /><strong>{t("notLiveYet")}</strong> {t("currentFocus")}</p>
+    <div className="customerFrame customerFrameForm customerInquiry customerBooking">
+      <CustomerHeading title={t("title")} description={t("intro")} meta={t("comingLaterTag")} />
+      <p className="customerIntro"><strong>{t("notLiveYet")}</strong> {t("currentFocus")}</p>
       <p className="p">{t("joinCallout")}</p>
 
-      <section className="panel">
+      <section className="panel customerSection">
         {submitted ? (
           <div className="panelBody">
-            <h2 className="h2">{t("onListHeading")}</h2>
+            <h2 className="customerSectionTitle" role="status">{t("onListHeading")}</h2>
             <p className="p">{t("onListBody")}</p>
             <a href="/" className="btn btnGhost">{t("backHome")}</a>
           </div>
@@ -101,20 +101,20 @@ export default function ComingSoonPage() {
             </div>
             <div className="panelBody">
               <form onSubmit={submit}>
-                <div><div className="fieldLabel">{t("emailLabel")}</div><input className="input" value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder={t("emailPlaceholder")} required /></div>
+                <div><label className="fieldLabel" htmlFor="interest-email">{t("emailLabel")}</label><input id="interest-email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder={t("emailPlaceholder")} required /></div>
                 <div><div className="fieldLabel">{t("describeLabel")}</div>
-                  <div className="checkGrid">{SELLER_KEYS.map((opt) => (<button key={opt} type="button" onClick={() => setSellerType(opt)} className={`btn ${sellerType === opt ? "btnPrimary" : "btnGhost"}`}>{t(`sellerType.${opt}`)}</button>))}</div>
+                  <div className="checkGrid">{SELLER_KEYS.map((opt) => (<button key={opt} type="button" onClick={() => setSellerType(opt)} className="customerSelection" aria-pressed={sellerType === opt}>{t(`sellerType.${opt}`)}</button>))}</div>
                 </div>
                 <div><div className="fieldLabel">{t("interestsLabel")}</div>
-                  <div className="checkGrid">{INTEREST_KEYS.map((opt) => (<button key={opt} type="button" onClick={() => toggleInterest(opt)} className={`btn ${interests.includes(opt) ? "btnPrimary" : "btnGhost"}`}>{t(`interests.${opt}`)}</button>))}</div>
+                  <div className="checkGrid">{INTEREST_KEYS.map((opt) => (<button key={opt} type="button" onClick={() => toggleInterest(opt)} className="customerSelection" aria-pressed={interests.includes(opt)}>{t(`interests.${opt}`)}</button>))}</div>
                   <p className="smallNote">{t("interestsHint")}</p>
                 </div>
-                <div><div className="fieldLabel">{t("volumeLabel")}</div>
-                  <select className="select" value={volume} onChange={(e) => setVolume(e.target.value as VolumeKey)}>
+                <div><label className="fieldLabel" htmlFor="interest-volume">{t("volumeLabel")}</label>
+                  <select id="interest-volume" className="select" value={volume} onChange={(e) => setVolume(e.target.value as VolumeKey)}>
                     {VOLUME_KEYS.map((k) => (<option key={k} value={k}>{t(`volume.${k}`)}</option>))}
                   </select>
                 </div>
-                {error && <div className="hint" style={{ borderColor: "var(--accent)", color: "var(--accent)" }}>{error}</div>}
+                {error && <p className="customerNotice" role="alert">{error}</p>}
                 <button type="submit" disabled={submitting} className="btn btnPrimary wFull">{submitting ? t("submitting") : t("submit")}</button>
                 <p className="smallNote">{t("consent")}</p>
               </form>
@@ -122,6 +122,6 @@ export default function ComingSoonPage() {
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }
