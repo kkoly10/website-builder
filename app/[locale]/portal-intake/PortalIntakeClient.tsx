@@ -1,5 +1,6 @@
 "use client";
 
+import InquiryHeading from "@/components/site/InquiryHeading";
 import { useProtectLocaleDraft } from "@/i18n/draftGuard";
 
 import { useState } from "react";
@@ -7,7 +8,6 @@ import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { trackEvent } from "@/lib/analytics/client";
 import { getPortalPricing } from "@/lib/pricing/portal";
-import ScrollReveal from "@/components/site/ScrollReveal";
 
 type PortalFormState = {
   contactName: string;
@@ -145,7 +145,6 @@ export default function PortalIntakeClient() {
     phone: "",
     notes: "",
   });
-
   useProtectLocaleDraft(form);
 
   function toggleFeature(v: string) {
@@ -293,40 +292,11 @@ export default function PortalIntakeClient() {
     }
   }
 
-  const progressPct = (step / 4) * 100;
-
   return (
-    <main className="container" style={{ padding: "48px 0 80px", maxWidth: 760 }}>
-      <ScrollReveal />
-
-      <div className="kicker">
-        <span className="kickerDot" /> {t("kicker")}
-      </div>
-      <h1 className="h1" style={{ marginTop: 12 }}>
-        {t("title")}
-      </h1>
-      <p className="p" style={{ marginBottom: 24 }}>
-        {t("stepCounter", { current: step, stepTitle: t(`stepTitles.${step}`) })}
-      </p>
-
-      <div
-        style={{
-          height: 4,
-          background: "var(--stroke)",
-          borderRadius: 99,
-          marginBottom: 28,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            width: `${progressPct}%`,
-            height: "100%",
-            background: "var(--accent)",
-            transition: "width 0.3s ease",
-          }}
-        />
-      </div>
+    <div className="customerFrame customerFrameForm customerInquiry">
+      <InquiryHeading title={t("title")} step={step} total={4}
+        counter={t("stepCounter", { current: step, stepTitle: t(`stepTitles.${step}`) })}
+      />
 
       <section className="card">
         <div className="cardInner" style={{ display: "grid", gap: 20 }}>
@@ -335,8 +305,8 @@ export default function PortalIntakeClient() {
               <h2 className="h2">{t("step1.heading")}</h2>
               <div className="grid2">
                 <div>
-                  <label className="fieldLabel">{t("step1.contactLabel")}</label>
-                  <input
+                  <label htmlFor="intake-step1-contactLabel" className="fieldLabel">{t("step1.contactLabel")}</label>
+                  <input id="intake-step1-contactLabel"
                     className="input"
                     placeholder={t("step1.contactPlaceholder")}
                     value={form.contactName}
@@ -344,8 +314,8 @@ export default function PortalIntakeClient() {
                   />
                 </div>
                 <div>
-                  <label className="fieldLabel">{t("step1.companyLabel")}</label>
-                  <input
+                  <label htmlFor="intake-step1-companyLabel" className="fieldLabel">{t("step1.companyLabel")}</label>
+                  <input id="intake-step1-companyLabel"
                     className="input"
                     placeholder={t("step1.companyPlaceholder")}
                     value={form.companyName}
@@ -364,19 +334,7 @@ export default function PortalIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, userCount: opt })}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "14px 1fr",
-                          gap: 14,
-                          alignItems: "center",
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         <div
                           style={{
@@ -408,19 +366,7 @@ export default function PortalIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, hasTechTeam: opt })}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "14px 1fr",
-                          gap: 14,
-                          alignItems: "center",
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         <div
                           style={{
@@ -452,19 +398,7 @@ export default function PortalIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, accessType: opt })}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "14px 1fr",
-                          gap: 14,
-                          alignItems: "center",
-                          padding: "14px 16px",
-                          borderRadius: 12,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         <div
                           style={{
@@ -487,8 +421,8 @@ export default function PortalIntakeClient() {
               </div>
 
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step1.currentProcessLabel")}</label>
-                <textarea
+                <label htmlFor="intake-step1-currentProcessLabel" className="fieldLabel">{t("step1.currentProcessLabel")}</label>
+                <textarea id="intake-step1-currentProcessLabel"
                   className="textarea"
                   rows={3}
                   value={form.currentProcess}
@@ -529,8 +463,8 @@ export default function PortalIntakeClient() {
                   ))}
                 </div>
                 <div style={{ marginTop: 12 }}>
-                  <label className="fieldLabel">{t("step2.integrationNotesLabel")}</label>
-                  <textarea
+                  <label htmlFor="intake-step2-integrationNotesLabel" className="fieldLabel">{t("step2.integrationNotesLabel")}</label>
+                  <textarea id="intake-step2-integrationNotesLabel"
                     className="textarea"
                     rows={2}
                     value={form.integrationNotes}
@@ -564,18 +498,7 @@ export default function PortalIntakeClient() {
                         key={tl}
                         type="button"
                         onClick={() => setForm({ ...form, timeline: tl })}
-                        style={{
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          fontSize: 14,
-                          fontWeight: active ? 600 : 400,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          color: active ? "var(--accent)" : "var(--fg)",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         {t(`enums.timeline.${tl}`)}
                       </button>
@@ -603,18 +526,7 @@ export default function PortalIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, budget: opt })}
-                        style={{
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          fontSize: 14,
-                          fontWeight: active ? 600 : 400,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          color: active ? "var(--accent)" : "var(--fg)",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         {t(`enums.budget.${opt}`)}
                       </button>
@@ -624,8 +536,8 @@ export default function PortalIntakeClient() {
               </div>
 
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step3.budgetFlexibilityLabel")}</label>
-                <input
+                <label htmlFor="intake-step3-budgetFlexibilityLabel" className="fieldLabel">{t("step3.budgetFlexibilityLabel")}</label>
+                <input id="intake-step3-budgetFlexibilityLabel"
                   className="input"
                   value={form.budgetFlexibility}
                   onChange={(e) => setForm({ ...form, budgetFlexibility: e.target.value })}
@@ -643,19 +555,7 @@ export default function PortalIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, hardDeadline: opt })}
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "14px 1fr",
-                          gap: 14,
-                          alignItems: "center",
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         <div
                           style={{
@@ -677,8 +577,8 @@ export default function PortalIntakeClient() {
                 </div>
                 {form.hardDeadline === "yes" && (
                   <div style={{ marginTop: 12 }}>
-                    <label className="fieldLabel">{t("step3.deadlineReasonLabel")}</label>
-                    <textarea
+                    <label htmlFor="intake-step3-deadlineReasonLabel" className="fieldLabel">{t("step3.deadlineReasonLabel")}</label>
+                    <textarea id="intake-step3-deadlineReasonLabel"
                       className="textarea"
                       rows={2}
                       value={form.deadlineReason}
@@ -712,18 +612,7 @@ export default function PortalIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, approvalProcess: opt })}
-                        style={{
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          fontSize: 14,
-                          fontWeight: active ? 600 : 400,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          color: active ? "var(--accent)" : "var(--fg)",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         {t(`enums.approval.${opt}`)}
                       </button>
@@ -760,18 +649,7 @@ export default function PortalIntakeClient() {
                         key={opt}
                         type="button"
                         onClick={() => setForm({ ...form, postLaunch: opt })}
-                        style={{
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          fontSize: 14,
-                          fontWeight: active ? 600 : 400,
-                          textAlign: "left",
-                          cursor: "pointer",
-                          border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                          background: active ? "var(--accent-bg)" : "transparent",
-                          color: active ? "var(--accent)" : "var(--fg)",
-                          transition: "all 0.15s",
-                        }}
+                        className="customerSelection" aria-pressed={active}
                       >
                         {t(`enums.postLaunch.${opt}`)}
                       </button>
@@ -783,8 +661,8 @@ export default function PortalIntakeClient() {
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
                 <div className="grid2">
                   <div>
-                    <label className="fieldLabel">{t("step4.emailLabel")}</label>
-                    <input
+                    <label htmlFor="intake-step4-emailLabel" className="fieldLabel">{t("step4.emailLabel")}</label>
+                    <input id="intake-step4-emailLabel"
                       className="input"
                       type="email"
                       placeholder={t("step4.emailPlaceholder")}
@@ -793,8 +671,8 @@ export default function PortalIntakeClient() {
                     />
                   </div>
                   <div>
-                    <label className="fieldLabel">{t("step4.phoneLabel")}</label>
-                    <input
+                    <label htmlFor="intake-step4-phoneLabel" className="fieldLabel">{t("step4.phoneLabel")}</label>
+                    <input id="intake-step4-phoneLabel"
                       className="input"
                       type="tel"
                       placeholder={t("step4.phonePlaceholder")}
@@ -806,8 +684,8 @@ export default function PortalIntakeClient() {
               </div>
 
               <div>
-                <label className="fieldLabel">{t("step4.notesLabel")}</label>
-                <textarea
+                <label htmlFor="intake-step4-notesLabel" className="fieldLabel">{t("step4.notesLabel")}</label>
+                <textarea id="intake-step4-notesLabel"
                   className="textarea"
                   rows={3}
                   value={form.notes}
@@ -816,7 +694,7 @@ export default function PortalIntakeClient() {
                 />
               </div>
               <p style={{ fontSize: 12, color: "var(--muted)" }}>{t("step4.privacyNote")}</p>
-              {error ? <div style={{ color: "var(--accent)", fontSize: 14 }}>{error}</div> : null}
+              {error ? <p role="alert" className="customerNotice">{error}</p> : null}
             </>
           )}
         </div>
@@ -850,6 +728,6 @@ export default function PortalIntakeClient() {
           </button>
         )}
       </div>
-    </main>
+    </div>
   );
 }

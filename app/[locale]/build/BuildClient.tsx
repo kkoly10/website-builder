@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import ScrollReveal from "@/components/site/ScrollReveal";
+import InquiryHeading from "@/components/site/InquiryHeading";
 import { getWebsitePricing } from "@/lib/pricing";
 
 // IMPORTANT: The string literals on these enum types must NOT be translated.
@@ -208,63 +208,23 @@ export default function BuildClient() {
   }
 
   return (
-    <div style={{ width: "100%" }}>
-      <ScrollReveal />
-      {/* Header */}
-      <div className="portalStory heroFadeUp" style={{ paddingBottom: 20 }}>
-        <div className="portalStoryKicker">
-          <span className="portalStoryKickerDot" />
-          {t("kicker")}
-        </div>
-        <h1 className="portalStoryHeadline" style={{ fontSize: "clamp(26px, 5vw, 38px)" }}>
-          {step === 0
-            ? t.rich("step0Title", { em: (chunks) => <em>{chunks}</em> })
-            : tStep(String(step))}
-        </h1>
-        {step === 0 && (
-          <p className="portalStoryBody">{t("step0Subtitle")}</p>
-        )}
-        {step > 0 && step < TOTAL_STEPS && (
-          <div className="portalStoryMeta">
-            <span className="portalStoryMetaItem">
-              {t("stepCounter", { current: step, total: TOTAL_STEPS - 2 })}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Progress */}
-      {step > 0 && step < TOTAL_STEPS && (
-        <div style={{ height: 3, background: "var(--stroke)", borderRadius: 99, marginBottom: 24, overflow: "hidden" }}>
-          <div style={{ width: `${(step / TOTAL_STEPS) * 100}%`, height: "100%", background: "var(--accent)", transition: "width 0.3s ease" }} />
-        </div>
-      )}
-
-      {/* Step bodies — added below */}
-
-      {/* STEP 0 — Chooser */}
+    <div>
+      <InquiryHeading
+        title={step === 0 ? t.rich("step0Title", { em: (chunks) => <em>{chunks}</em> }) : tStep(String(step))}
+        description={step === 0 ? t("step0Subtitle") : undefined}
+        step={step}
+        total={TOTAL_STEPS}
+        counter={step > 0 ? t("stepCounter", { current: step, total: TOTAL_STEPS }) : undefined}
+      />
       {step === 0 && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-          {([
-            { mode: "guided" as Mode, key: "guided" as const, primary: true },
-            { mode: "known" as Mode, key: "known" as const, primary: false },
-          ]).map((opt) => (
-            <button key={opt.mode} type="button" onClick={() => goMode(opt.mode)}
-              style={{
-                padding: "24px 22px", borderRadius: 16, textAlign: "left", cursor: "pointer",
-                border: "1px solid var(--stroke)", background: "var(--panel)",
-                transition: "border-color 0.2s, transform 0.2s",
-                display: "flex", flexDirection: "column", gap: 12,
-              }}>
-              <div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 500, color: "var(--fg)", letterSpacing: "-0.02em" }}>
-                {t(`modes.${opt.key}.title`)}
-              </div>
-              <div style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.5 }}>{t(`modes.${opt.key}.desc`)}</div>
-              <div style={{ marginTop: "auto", paddingTop: 8 }}>
-                <span className={`btn ${opt.primary ? "btnPrimary" : "btnGhost"}`} style={{ pointerEvents: "none" }}>
-                  {t(`modes.${opt.key}.cta`)}
-                </span>
-              </div>
+        <div className="customerChoices">
+          {(["guided", "known"] as const).map((mode) => (
+            <button key={mode} type="button" className="customerChoice" onClick={() => goMode(mode)}>
+              <span>
+                <strong>{t(`modes.${mode}.title`)}</strong>
+                <small>{t(`modes.${mode}.desc`)}</small>
+              </span>
+              <span aria-hidden="true">→</span>
             </button>
           ))}
         </div>
@@ -279,20 +239,20 @@ export default function BuildClient() {
           {form.mode === "guided" ? (
             <div style={{ display: "grid", gap: 14 }}>
               <div>
-                <div className="fieldLabel">{t("step1.primaryGoal")}</div>
-                <select className="select" value={form.intent} onChange={(e) => setForm({ ...form, intent: e.target.value as Intent })}>
+                <label htmlFor="intake-step1-primaryGoal" className="fieldLabel">{t("step1.primaryGoal")}</label>
+                <select id="intake-step1-primaryGoal" className="select" value={form.intent} onChange={(e) => setForm({ ...form, intent: e.target.value as Intent })}>
                   {INTENTS.map((i) => <option key={i} value={i}>{tEnumIntents(i)}</option>)}
                 </select>
               </div>
               {form.intent === "Other" && (
-                <div><div className="fieldLabel">{t("step1.describeGoal")}</div>
-                  <input className="input" value={form.intentOther} onChange={(e) => setForm({ ...form, intentOther: e.target.value })} placeholder={t("step1.goalPlaceholder")} />
+                <div><label htmlFor="intake-step1-describeGoal" className="fieldLabel">{t("step1.describeGoal")}</label>
+                  <input id="intake-step1-describeGoal" className="input" value={form.intentOther} onChange={(e) => setForm({ ...form, intentOther: e.target.value })} placeholder={t("step1.goalPlaceholder")} />
                 </div>
               )}
             </div>
           ) : (
-            <div><div className="fieldLabel">{t("step1.websiteTypeLabel")}</div>
-              <select className="select" value={form.websiteType} onChange={(e) => setForm({ ...form, websiteType: e.target.value as WebsiteType })}>
+            <div><label htmlFor="intake-step1-websiteTypeLabel" className="fieldLabel">{t("step1.websiteTypeLabel")}</label>
+              <select id="intake-step1-websiteTypeLabel" className="select" value={form.websiteType} onChange={(e) => setForm({ ...form, websiteType: e.target.value as WebsiteType })}>
                 {WEBSITE_TYPES.map((tp) => <option key={tp} value={tp}>{tEnumTypes(tp)}</option>)}
               </select>
             </div>
@@ -461,11 +421,11 @@ export default function BuildClient() {
 
       {/* STEP 8 — Contact */}
       {step === 8 && (
-        <div className="portalPanel fadeUp" style={{ borderColor: "var(--accent)", background: "var(--panel)" }}>
+        <div className="portalPanel fadeUp">
           <div className="portalPanelHeader"><h2 className="portalPanelTitle">{t("step8.title")}</h2></div>
           <div style={{ display: "grid", gap: 14 }}>
-            <div><div className="fieldLabel">{t("step8.emailLabel")}</div><input className="input" type="email" value={form.leadEmail} onChange={(e) => setForm({ ...form, leadEmail: e.target.value })} placeholder={t("step8.emailPlaceholder")} /></div>
-            <div><div className="fieldLabel">{t("step8.phoneLabel")}</div><input className="input" type="tel" value={form.leadPhone} onChange={(e) => setForm({ ...form, leadPhone: e.target.value })} placeholder={t("step8.phonePlaceholder")} /></div>
+            <div><label htmlFor="intake-step8-emailLabel" className="fieldLabel">{t("step8.emailLabel")}</label><input id="intake-step8-emailLabel" className="input" type="email" value={form.leadEmail} onChange={(e) => setForm({ ...form, leadEmail: e.target.value })} placeholder={t("step8.emailPlaceholder")} /></div>
+            <div><label htmlFor="intake-step8-phoneLabel" className="fieldLabel">{t("step8.phoneLabel")}</label><input id="intake-step8-phoneLabel" className="input" type="tel" value={form.leadPhone} onChange={(e) => setForm({ ...form, leadPhone: e.target.value })} placeholder={t("step8.phonePlaceholder")} /></div>
           </div>
         </div>
       )}

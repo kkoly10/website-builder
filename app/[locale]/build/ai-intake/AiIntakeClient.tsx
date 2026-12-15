@@ -1,12 +1,12 @@
 "use client";
 
+import InquiryHeading from "@/components/site/InquiryHeading";
 import { useProtectLocaleDraft } from "@/i18n/draftGuard";
 
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { trackEvent } from "@/lib/analytics/client";
-import ScrollReveal from "@/components/site/ScrollReveal";
 import { getAiIntakePricing } from "@/lib/pricing";
 
 type AiIntakeFormState = {
@@ -152,19 +152,7 @@ function RadioGroup({
             key={opt}
             type="button"
             onClick={() => onChange(opt)}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "14px 1fr",
-              gap: 14,
-              alignItems: "center",
-              padding: "14px 16px",
-              borderRadius: 12,
-              textAlign: "left",
-              cursor: "pointer",
-              border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-              background: active ? "var(--accent-bg)" : "transparent",
-              transition: "all 0.15s",
-            }}
+            className="customerSelection" aria-pressed={active}
           >
             <div
               style={{
@@ -268,7 +256,6 @@ export default function AiIntakeClient() {
     email: "",
     phone: "",
   });
-
   useProtectLocaleDraft(form);
 
   function toggleStack(v: string) {
@@ -423,42 +410,11 @@ export default function AiIntakeClient() {
     }
   }
 
-  const progressPct = (step / 4) * 100;
-
   return (
-    <main className="container" style={{ padding: "48px 0 80px", maxWidth: 760 }}>
-      <ScrollReveal />
-
-      <div className="kicker">
-        <span className="kickerDot" /> {t("kicker")}
-      </div>
-      <h1 className="h1" style={{ marginTop: 12 }}>
-        {t("title")}
-      </h1>
-      <p className="p" style={{ marginBottom: 24 }}>
-        {t("stepCounter", { current: step, stepTitle: t(`stepTitles.${step}`) })}
-      </p>
-
-      {/* Progress bar */}
-      <div
-        style={{
-          height: 4,
-          background: "var(--stroke)",
-          borderRadius: 999,
-          marginBottom: 32,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            height: "100%",
-            width: `${progressPct}%`,
-            background: "var(--accent)",
-            borderRadius: 999,
-            transition: "width 0.4s ease",
-          }}
-        />
-      </div>
+    <div className="customerFrame customerFrameForm customerInquiry">
+      <InquiryHeading title={t("title")} step={step} total={4}
+        counter={t("stepCounter", { current: step, stepTitle: t(`stepTitles.${step}`) })}
+      />
 
       {/* ─── Step 1: Use case ─── */}
       {step === 1 && (
@@ -469,12 +425,8 @@ export default function AiIntakeClient() {
             </div>
             <div style={{ display: "grid", gap: 12 }}>
               <div>
-                <label
-                  style={{ display: "block", fontSize: 13, color: "var(--muted)", marginBottom: 6 }}
-                >
-                  {t("step1.contactNameLabel")}
-                </label>
-                <input
+                <label htmlFor="intake-step1-contactNameLabel" className="fieldLabel">{t("step1.contactNameLabel")}</label>
+                <input id="intake-step1-contactNameLabel"
                   type="text"
                   className="input"
                   placeholder={t("step1.contactNamePlaceholder")}
@@ -483,12 +435,8 @@ export default function AiIntakeClient() {
                 />
               </div>
               <div>
-                <label
-                  style={{ display: "block", fontSize: 13, color: "var(--muted)", marginBottom: 6 }}
-                >
-                  {t("step1.companyLabel")}
-                </label>
-                <input
+                <label htmlFor="intake-step1-companyLabel" className="fieldLabel">{t("step1.companyLabel")}</label>
+                <input id="intake-step1-companyLabel"
                   type="text"
                   className="input"
                   placeholder={t("step1.companyPlaceholder")}
@@ -738,18 +686,7 @@ export default function AiIntakeClient() {
                       key={tl}
                       type="button"
                       onClick={() => setForm((p) => ({ ...p, timeline: tl }))}
-                      style={{
-                        padding: "10px 14px",
-                        borderRadius: 10,
-                        fontSize: 13,
-                        textAlign: "left",
-                        border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                        background: active ? "var(--accent-bg)" : "transparent",
-                        color: active ? "var(--fg)" : "var(--muted)",
-                        fontWeight: active ? 600 : 400,
-                        cursor: "pointer",
-                        transition: "all 0.15s",
-                      }}
+                      className="customerSelection" aria-pressed={active}
                     >
                       {t(`enums.timeline.${tl}`)}
                     </button>
@@ -770,18 +707,7 @@ export default function AiIntakeClient() {
                       key={b}
                       type="button"
                       onClick={() => setForm((p) => ({ ...p, budget: b }))}
-                      style={{
-                        padding: "10px 14px",
-                        borderRadius: 10,
-                        fontSize: 13,
-                        textAlign: "left",
-                        border: `1px solid ${active ? "var(--accent)" : "var(--stroke)"}`,
-                        background: active ? "var(--accent-bg)" : "transparent",
-                        color: active ? "var(--fg)" : "var(--muted)",
-                        fontWeight: active ? 600 : 400,
-                        cursor: "pointer",
-                        transition: "all 0.15s",
-                      }}
+                      className="customerSelection" aria-pressed={active}
                     >
                       {t(`enums.budget.${b}`)}
                     </button>
@@ -811,12 +737,8 @@ export default function AiIntakeClient() {
             </div>
             <div style={{ display: "grid", gap: 12 }}>
               <div>
-                <label
-                  style={{ display: "block", fontSize: 13, color: "var(--muted)", marginBottom: 6 }}
-                >
-                  {t("step4.emailLabel")}
-                </label>
-                <input
+                <label htmlFor="intake-step4-emailLabel" className="fieldLabel">{t("step4.emailLabel")}</label>
+                <input id="intake-step4-emailLabel"
                   type="email"
                   className="input"
                   placeholder={t("step4.emailPlaceholder")}
@@ -825,12 +747,8 @@ export default function AiIntakeClient() {
                 />
               </div>
               <div>
-                <label
-                  style={{ display: "block", fontSize: 13, color: "var(--muted)", marginBottom: 6 }}
-                >
-                  {t("step4.phoneLabel")}
-                </label>
-                <input
+                <label htmlFor="intake-step4-phoneLabel" className="fieldLabel">{t("step4.phoneLabel")}</label>
+                <input id="intake-step4-phoneLabel"
                   type="tel"
                   className="input"
                   placeholder={t("step4.phonePlaceholder")}
@@ -839,12 +757,8 @@ export default function AiIntakeClient() {
                 />
               </div>
               <div>
-                <label
-                  style={{ display: "block", fontSize: 13, color: "var(--muted)", marginBottom: 6 }}
-                >
-                  {t("step4.decisionMakerLabel")}
-                </label>
-                <input
+                <label htmlFor="intake-step4-decisionMakerLabel" className="fieldLabel">{t("step4.decisionMakerLabel")}</label>
+                <input id="intake-step4-decisionMakerLabel"
                   type="text"
                   className="input"
                   placeholder={t("step4.decisionMakerPlaceholder")}
@@ -907,6 +821,6 @@ export default function AiIntakeClient() {
           </button>
         )}
       </div>
-    </main>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import CustomerHeading from "@/components/site/CustomerHeading";
 import StructuredData from "@/components/seo/StructuredData";
 import { breadcrumbListNode, siteGraph } from "@/lib/seo/structuredData";
 import { BLOG_POSTS } from "@/lib/blog/posts";
@@ -42,13 +43,6 @@ export async function generateMetadata({
   };
 }
 
-const CARD_GRID_STYLE: React.CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-  gap: 16,
-  marginTop: 24,
-};
-
 export default async function BlogIndexPage({
   params,
 }: {
@@ -75,75 +69,49 @@ export default async function BlogIndexPage({
   return (
     <>
       <StructuredData graph={graph} />
-      <main className="container section">
-        <nav style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12 }}>
-          <Link href="/" style={{ color: "inherit" }}>Home</Link>
-          {" / "}
-          <span>Blog</span>
-        </nav>
-
-        <div className="kicker">
-          <span className="kickerDot" aria-hidden="true" />
-          CrecyStudio · Blog
-        </div>
-
-        <h1 className="h1" style={{ marginTop: 12 }}>
-          Long-form on AI, web work, and how we actually build
-        </h1>
-
-        <p className="p" style={{ maxWidth: 720, marginTop: 16 }}>
-          Practical writing — scoping checklists, hiring guides, technical
-          breakdowns — for business owners and operators making real decisions
-          about web and AI work. Written by the founder of CrecyStudio.
-        </p>
-
-        <div style={CARD_GRID_STYLE}>
+      <div className="customerFrame">
+        <CustomerHeading title="Writing on web and AI" description="Scoping checklists, hiring guides, and technical articles for teams making decisions about software. Written by the founder of CrecyStudio." />
+        <div className="customerList">
           {posts.map((post) => (
             <Link
               key={post.slug}
               href={`/blog/${post.slug}`}
-              className="panel"
-              style={{ display: "block", padding: 20, textDecoration: "none" }}
             >
-              <div className="smallNote" style={{ marginBottom: 8 }}>
+              <h2>{post.headline}</h2>
+              <div className="customerMeta">
                 {post.tags.join(" · ")} · {post.readingMinutes} min read
               </div>
-              <div style={{ fontWeight: 700, fontSize: 18, lineHeight: 1.3, marginBottom: 8 }}>
-                {post.headline}
-              </div>
-              <div className="p" style={{ fontSize: 14, opacity: 0.85 }}>
+              <p>
                 {post.lead.length > 180 ? `${post.lead.slice(0, 177)}…` : post.lead}
-              </div>
-              <div className="smallNote" style={{ marginTop: 12 }}>
+              </p>
+              <time dateTime={post.publishedAt} className="customerListingDate">
                 {new Date(post.publishedAt).toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "long",
                   day: "numeric",
                 })}
-              </div>
+              </time>
             </Link>
           ))}
         </div>
 
-        <div style={{ height: 64 }} />
-
-        <section className="panel" style={{ padding: 24 }}>
-          <h2 className="h2">Working on something we&apos;ve written about?</h2>
-          <p className="p" style={{ marginTop: 12 }}>
+        <section className="customerSection customerDocument">
+          <h2 className="customerSectionTitle">Working on something we&apos;ve written about?</h2>
+          <p>
             Book a free 20-minute discovery call. Whether it&apos;s an AI
             integration, a custom web app, or a website rescue — we&apos;ll
             walk the scope honestly and tell you what fits.
           </p>
-          <div style={{ display: "flex", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
-            <Link href="/book" className="btn btnPrimary">
-              Book discovery call
+          <div className="customerActions">
+            <Link href="/start" className="btn btnPrimary">
+              Book a call
             </Link>
-            <Link href="/contact" className="btn btnGhost">
+            <Link href="/contact" className="customerActionLink">
               Or send a message
             </Link>
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }

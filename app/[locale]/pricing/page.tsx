@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import ScrollReveal from "@/components/site/ScrollReveal";
+import CustomerHeading from "@/components/site/CustomerHeading";
 import styles from "../marketing.module.css";
 
 export const dynamic = "force-dynamic";
@@ -45,19 +45,10 @@ function PricingContent() {
   const t = useTranslations("pricing");
 
   return (
-    <main className={styles.page}>
-      <ScrollReveal />
-
-      {/* Hero */}
-      <section className={`${styles.hero} heroFadeUp`}>
-        <div className="container">
-          <div className={styles.heroInner}>
-            <p className={styles.label}>{t("label")}</p>
-            <h1 className={styles.title}>{t("title")}</h1>
-            <p className={styles.intro}>{t("intro")}</p>
-          </div>
-        </div>
-      </section>
+    <div className={styles.page}>
+      <div className="customerFrame customerPricingIntro">
+        <CustomerHeading title={t("title")} description={t("intro")} />
+      </div>
 
       {/* Anchor nav */}
       <nav className={styles.pricingNav} aria-label={t("nav.aria")}>
@@ -93,9 +84,6 @@ function PricingContent() {
       >
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>
-              {t("websitesSection.sectionLabel")}
-            </p>
             <h2 className={styles.sectionTitle}>
               {t("websitesSection.sectionTitle")}
             </h2>
@@ -135,9 +123,6 @@ function PricingContent() {
       >
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>
-              {t("webAppsSection.sectionLabel")}
-            </p>
             <h2 className={styles.sectionTitle}>
               {t("webAppsSection.sectionTitle")}
             </h2>
@@ -176,9 +161,6 @@ function PricingContent() {
       >
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>
-              {t("automationSection.sectionLabel")}
-            </p>
             <h2 className={styles.sectionTitle}>
               {t("automationSection.sectionTitle")}
             </h2>
@@ -215,9 +197,6 @@ function PricingContent() {
       >
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>
-              {t("ecommerceSection.sectionLabel")}
-            </p>
             <h2 className={styles.sectionTitle}>
               {t("ecommerceSection.sectionTitle")}
             </h2>
@@ -254,9 +233,6 @@ function PricingContent() {
       >
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>
-              {t("rescueSection.sectionLabel")}
-            </p>
             <h2 className={styles.sectionTitle}>
               {t("rescueSection.sectionTitle")}
             </h2>
@@ -296,9 +272,6 @@ function PricingContent() {
       >
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>
-              {t("careSection.sectionLabel")}
-            </p>
             <h2 className={styles.sectionTitle}>
               {t("careSection.sectionTitle")}
             </h2>
@@ -328,6 +301,6 @@ function PricingContent() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

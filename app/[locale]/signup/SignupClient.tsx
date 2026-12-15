@@ -59,7 +59,6 @@ export default function SignupClient() {
 
   return (
     <ConversionShell
-      kicker={tSignup("kicker")}
       title={tSignup("title")}
       subtitle={tSignup("subtitle")}
       footer={
@@ -70,8 +69,9 @@ export default function SignupClient() {
     >
       <form onSubmit={handleSignup} style={{ display: "grid", gap: "1rem" }}>
         <div>
-          <label className="fieldLabel">{t("emailLabel")}</label>
+          <label className="fieldLabel" htmlFor="signup-email">{t("emailLabel")}</label>
           <input
+            id="signup-email"
             className="input"
             type="email"
             value={email}
@@ -83,8 +83,9 @@ export default function SignupClient() {
         </div>
 
         <div>
-          <label className="fieldLabel">{t("passwordLabel")}</label>
+          <label className="fieldLabel" htmlFor="signup-password">{t("passwordLabel")}</label>
           <input
+            id="signup-password"
             className="input"
             type="password"
             value={password}
@@ -100,14 +101,14 @@ export default function SignupClient() {
         </div>
 
         <button className="btn btnPrimary" type="submit" disabled={submitting} style={{ marginTop: 8, padding: "12px", fontSize: 15, width: "100%", justifyContent: "center" }}>
-          {submitting ? tSignup("submitting") : `${tSignup("submit")} →`}
+          {submitting ? tSignup("submitting") : tSignup("submit")}
         </button>
       </form>
 
       {error && (
-        <div style={{ padding: 12, border: "1px solid var(--accent)", background: "var(--accent-bg)", color: "var(--accent-2)", fontSize: 13, fontWeight: 700 }}>
+        <p className="customerNotice" role="alert">
           <strong>{t("errorPrefix")}</strong> {error}
-        </div>
+        </p>
       )}
     </ConversionShell>
   );

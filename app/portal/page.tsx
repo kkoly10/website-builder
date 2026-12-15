@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -10,7 +11,6 @@ import {
   isAdminUser,
 } from "@/lib/supabase/server";
 import { ensureCustomerPortalForQuoteId } from "@/lib/customerPortal";
-import ScrollReveal from "@/components/site/ScrollReveal";
 
 export const dynamic = "force-dynamic";
 
@@ -225,32 +225,17 @@ export default async function PortalPage() {
 
   return (
     <div className="container productWrap portalHub">
-      <ScrollReveal />
-
-      <div className="portalStory heroFadeUp">
-        <div className="portalStoryKicker">
-          <span className="portalStoryKickerDot" />
-          {t("kicker")}
-        </div>
-
-        <h1 className="portalStoryHeadline">
-          {websiteSummary
-            ? t.rich("welcomeBackName", {
-                name: websiteSummary,
-                em: (chunks) => <em>{chunks}</em>,
-              })
+      <header className="portalStory">
+        <CustomerHeading
+          title={websiteSummary
+            ? t.rich("welcomeBackName", { name: websiteSummary, em: (chunks) => <em>{chunks}</em> })
             : t("welcomeBack")}
-        </h1>
-
-        <p className="portalStoryBody">
-          {totalProjects === 0
-            ? t("emptyBody")
-            : t("summaryBody", { count: totalProjects })}
-        </p>
-
+          description={totalProjects === 0 ? t("emptyBody") : t("summaryBody", { count: totalProjects })}
+          meta={t("signedInAs", { email: user.email ?? "" })}
+        />
         <div className="portalStoryActions">
           <Link href="/build/intro" className="portalStoryCta">
-            {t("ctaNewWebsite")} <span className="portalStoryCtaArrow">-&gt;</span>
+            {t("ctaNewWebsite")}
           </Link>
           <Link href="/ops-intake" className="btn btnGhost productBtnSm">
             {t("ctaNewOps")}
@@ -265,67 +250,32 @@ export default async function PortalPage() {
           ) : null}
         </div>
 
-        <div className="portalStoryMeta">
-          <span className="portalStoryMetaItem">
-            {t("signedInAs", { email: user.email ?? "" })}
-          </span>
-        </div>
-      </div>
+      </header>
 
-      <div className="portalHubSummary fadeUp">
-        <LaneSummaryCard
-          lane="website"
+      <div className="customerList customerWorkspaceLanes">
+        <LaneLink
           title={tLanes("website.title")}
-          description={tLanes("website.description")}
           countLabel={t("summaryCount", { count: quoteRows.length })}
-          count={quoteRows.length}
           href={quoteRows.length > 0 ? "#website-projects" : "/build/intro"}
-          cta={
-            quoteRows.length > 0
-              ? tLanes("website.viewCta")
-              : tLanes("website.emptyCta")
-          }
-          primary
+          cta={tLanes(quoteRows.length > 0 ? "website.viewCta" : "website.emptyCta")}
         />
-
-        <div className="portalHubSummarySecondary">
-          <LaneSummaryCard
-            lane="automation"
-            title={tLanes("automation.title")}
-            description={tLanes("automation.description")}
-            countLabel={t("summaryCount", { count: opsRows.length })}
-            count={opsRows.length}
-            href={opsRows.length > 0 ? "#automation-projects" : "/ops-intake"}
-            cta={
-              opsRows.length > 0
-                ? tLanes("automation.viewCta")
-                : tLanes("automation.emptyCta")
-            }
-          />
-          <LaneSummaryCard
-            lane="ecom"
-            title={tLanes("ecom.title")}
-            description={tLanes("ecom.description")}
-            countLabel={t("summaryCount", { count: ecomRows.length })}
-            count={ecomRows.length}
-            href={ecomRows.length > 0 ? "#ecom-projects" : "/ecommerce/intake"}
-            cta={
-              ecomRows.length > 0
-                ? tLanes("ecom.viewCta")
-                : tLanes("ecom.emptyCta")
-            }
-          />
-        </div>
+        <LaneLink
+          title={tLanes("automation.title")}
+          countLabel={t("summaryCount", { count: opsRows.length })}
+          href={opsRows.length > 0 ? "#automation-projects" : "/ops-intake"}
+          cta={tLanes(opsRows.length > 0 ? "automation.viewCta" : "automation.emptyCta")}
+        />
+        <LaneLink
+          title={tLanes("ecom.title")}
+          countLabel={t("summaryCount", { count: ecomRows.length })}
+          href={ecomRows.length > 0 ? "#ecom-projects" : "/ecommerce/intake"}
+          cta={tLanes(ecomRows.length > 0 ? "ecom.viewCta" : "ecom.emptyCta")}
+        />
       </div>
 
       {quoteRows.length > 0 ? (
         <section id="website-projects" className="productSection">
-          <div
-            className={`portalSectionLabel productSectionLabel portalHubSectionWebsite`}
-          >
-            <span className="productSectionDot" />
-            {tLanes("website.label")}
-          </div>
+          <h2 className="customerSectionTitle">{tLanes("website.label")}</h2>
 
           <div className="productList">
             {quoteRows.map((q) => {
@@ -349,7 +299,7 @@ export default async function PortalPage() {
                           href={`/portal/${portalToken}`}
                           className="btn btnPrimary productBtnSm"
                         >
-                          {tCommon("openWorkspace")} -&gt;
+                          {tCommon("openWorkspace")}
                         </Link>
                       );
                     }
@@ -359,13 +309,13 @@ export default async function PortalPage() {
                           href={`/book?quoteId=${q.id}&token=${q.public_token}`}
                           className="btn btnGhost productBtnSm"
                         >
-                          {tCommon("viewEstimate")} -&gt;
+                          {tCommon("viewEstimate")}
                         </Link>
                       );
                     }
                     return (
                       <Link href="/contact" className="btn btnGhost productBtnSm">
-                        {tCommon("getInTouch")} -&gt;
+                        {tCommon("getInTouch")}
                       </Link>
                     );
                   })()}
@@ -378,12 +328,7 @@ export default async function PortalPage() {
 
       {opsRows.length > 0 ? (
         <section id="automation-projects" className="productSection">
-          <div
-            className={`portalSectionLabel productSectionLabel portalHubSectionAutomation`}
-          >
-            <span className="productSectionDot" />
-            {tLanes("automation.label")}
-          </div>
+          <h2 className="customerSectionTitle">{tLanes("automation.label")}</h2>
 
           <div className="productList">
             {opsRows.map((o) => {
@@ -412,7 +357,7 @@ export default async function PortalPage() {
                   }
                   action={
                     <Link href={`/portal/ops/${o.id}`} className="btn btnPrimary productBtnSm">
-                      {tCommon("openWorkspace")} -&gt;
+                      {tCommon("openWorkspace")}
                     </Link>
                   }
                 />
@@ -424,12 +369,7 @@ export default async function PortalPage() {
 
       {ecomRows.length > 0 ? (
         <section id="ecom-projects" className="productSection">
-          <div
-            className={`portalSectionLabel productSectionLabel portalHubSectionEcom`}
-          >
-            <span className="productSectionDot" />
-            {tLanes("ecom.label")}
-          </div>
+          <h2 className="customerSectionTitle">{tLanes("ecom.label")}</h2>
 
           <div className="productList">
             {ecomRows.map((e) => (
@@ -440,7 +380,7 @@ export default async function PortalPage() {
                 meta={[fmtDate(e.created_at, locale), e.store_url || tCommon("noStoreUrl")]}
                 action={
                   <Link href={`/portal/ecommerce/${e.id}`} className="btn btnPrimary productBtnSm">
-                    {tCommon("openWorkspace")} -&gt;
+                    {tCommon("openWorkspace")}
                   </Link>
                 }
               />
@@ -463,40 +403,18 @@ export default async function PortalPage() {
   );
 }
 
-function LaneSummaryCard({
-  lane,
-  title,
-  description,
-  count,
-  countLabel,
-  href,
-  cta,
-  primary = false,
-}: {
-  lane: "website" | "automation" | "ecom";
+function LaneLink({ title, countLabel, href, cta }: {
   title: string;
-  description: string;
-  count: number;
   countLabel: string;
   href: string;
   cta: string;
-  primary?: boolean;
 }) {
   return (
-    <Link
-      href={href}
-      className={`productCard portalHubCard ${
-        primary ? "portalHubCardPrimary" : "portalHubCardSecondary"
-      } portalHubCard${lane.charAt(0).toUpperCase()}${lane.slice(1)}`}
-    >
-      <div className="portalHubCardHead">
-        <span className="portalHubEyebrow">{title}</span>
-        <span className="portalHubMeta">{countLabel}</span>
-      </div>
-      <div className="portalHubCount">{count}</div>
-      <p className="portalHubBody">{description}</p>
-      <div className="portalHubCta">{cta} -&gt;</div>
-    </Link>
+    <div>
+      <h2>{title}</h2>
+      <p className="customerMeta">{countLabel}</p>
+      <Link className="customerActionLink" href={href}>{cta}</Link>
+    </div>
   );
 }
 

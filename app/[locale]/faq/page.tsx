@@ -2,10 +2,9 @@ import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import ScrollReveal from "@/components/site/ScrollReveal";
+import CustomerHeading from "@/components/site/CustomerHeading";
 import StructuredData from "@/components/seo/StructuredData";
 import { faqPageNode, siteGraph } from "@/lib/seo/structuredData";
-import styles from "../marketing.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -68,45 +67,22 @@ function FaqContent() {
   const t = useTranslations("faq");
 
   return (
-    <main className={styles.page}>
-      <ScrollReveal />
-
-      <section className={`${styles.hero} heroFadeUp`}>
-        <div className="container">
-          <div className={styles.heroInner}>
-            <p className={styles.label}>{t("label")}</p>
-            <h1 className={styles.title}>{t("title")}</h1>
-            <p className={styles.intro}>{t("intro")}</p>
-          </div>
+    <div className="customerFrame customerFrameProse">
+      <CustomerHeading title={t("title")} description={t("intro")} />
+      <section aria-label={t("sectionTitle")}>
+        <div className="customerQuestions">
+          {FAQ_KEYS.map((key) => (
+            <details key={key}>
+              <summary>{t(`items.${key}.q`)}</summary>
+              <p>{t(`items.${key}.a`)}</p>
+            </details>
+          ))}
+        </div>
+        <div className="customerActions">
+          <Link href="/contact" className="btn btnPrimary">{t("ctaPrimary")}</Link>
+          <Link href="/websites" className="customerActionLink">{t("ctaSecondary")}</Link>
         </div>
       </section>
-
-      <section className={styles.section}>
-        <div className="container">
-          <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>{t("sectionLabel")}</p>
-            <h2 className={styles.sectionTitle}>{t("sectionTitle")}</h2>
-          </div>
-
-          <div className={styles.faqGrid}>
-            {FAQ_KEYS.map((key) => (
-              <article key={key} className={styles.faqCard}>
-                <h3>{t(`items.${key}.q`)}</h3>
-                <p>{t(`items.${key}.a`)}</p>
-              </article>
-            ))}
-          </div>
-
-          <div className={styles.ctaRow}>
-            <Link href="/websites" className="btn btnGhost">
-              {t("ctaSecondary")}
-            </Link>
-            <Link href="/contact" className="btn btnPrimary">
-              {t("ctaPrimary")}
-            </Link>
-          </div>
-        </div>
-      </section>
-    </main>
+    </div>
   );
 }

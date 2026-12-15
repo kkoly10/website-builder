@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import "./globals.css";
+import "./customer.css";
 import SiteFooter from "@/components/site/SiteFooter";
 import TopNav from "@/components/site/TopNav";
 import CookieConsentBanner from "@/components/site/CookieConsentBanner";

@@ -1,3 +1,4 @@
+import ConversionShell from "@/components/site/ConversionShell";
 // app/auth/create-account/page.tsx
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -146,155 +147,31 @@ export default async function CreateAccountPage({
   }
 
   return (
-    <div
-      className="authPage" style={{
-        display: "grid",
-        placeItems: "center",
-        padding: 20,
-        background: "#0b0b0c",
-        color: "#fff",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 560,
-          border: "1px solid rgba(255,255,255,0.12)",
-          borderRadius: 16,
-          background: "rgba(255,255,255,0.03)",
-          padding: 20,
-        }}
+    <div className="publicTheme">
+      <ConversionShell
+        title="Create client account"
+        subtitle="Open your project workspace to share files and track progress."
+        flash={message}
+        footer={<Link href={`/auth/login${token ? `?token=${encodeURIComponent(token)}` : ""}${prefillEmail ? `${token ? "&" : "?"}email=${encodeURIComponent(prefillEmail)}` : ""}`}>
+          Already have an account? Sign in
+        </Link>}
       >
-        <h1 className="h2">
-          Create client account
-        </h1>
-        <p className="pDark">
-          This is for clients after the quote/call stage so they can access their
-          portal, upload assets, and track project progress.
-        </p>
-
-        {!token ? (
-          <div
-            style={{
-              marginTop: 12,
-              padding: "10px 12px",
-              borderRadius: 10,
-              background: "rgba(255, 80, 80, 0.12)",
-              border: "1px solid rgba(255, 80, 80, 0.35)",
-              fontSize: 14,
-            }}
-          >
-            Missing portal token. Use the client portal link from the quote/call email.
-          </div>
-        ) : null}
-
-        {message ? (
-          <div
-            style={{
-              marginTop: 12,
-              padding: "10px 12px",
-              borderRadius: 10,
-              background: "rgba(0, 180, 120, 0.12)",
-              border: "1px solid rgba(0, 180, 120, 0.35)",
-              fontSize: 14,
-            }}
-          >
-            {message}
-          </div>
-        ) : null}
-
-        {error ? (
-          <div
-            style={{
-              marginTop: 12,
-              padding: "10px 12px",
-              borderRadius: 10,
-              background: "rgba(255, 80, 80, 0.12)",
-              border: "1px solid rgba(255, 80, 80, 0.35)",
-              fontSize: 14,
-              whiteSpace: "pre-wrap",
-            }}
-          >
-            {error}
-          </div>
-        ) : null}
-
-        <form
-          action={createAccount}
-          
-        >
+        {!token && <p className="customerNotice" role="alert">Use the client portal link from your quote or call email to create an account.</p>}
+        {error && <p className="customerNotice" role="alert">{error}</p>}
+        <form action={createAccount}>
           <input type="hidden" name="token" value={token} />
-
           <div>
-            <label className="fieldLabel">
-              Email (must match quote email)
-            </label>
-            <input
-              name="email"
-              type="email"
-              defaultValue={prefillEmail}
-              required
-              placeholder="client@example.com"
-              style={{
-                width: "100%",
-                padding: "12px 14px",
-                borderRadius: 10,
-                border: "1px solid rgba(255,255,255,0.14)",
-                background: "rgba(255,255,255,0.04)",
-                color: "#fff",
-              }}
-            />
+            <label className="fieldLabel" htmlFor="portal-create-email">Email on your quote</label>
+            <input className="input" id="portal-create-email" name="email" type="email" autoComplete="email" defaultValue={prefillEmail} required />
           </div>
-
           <div>
-            <label className="fieldLabel">
-              Password
-            </label>
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={6}
-              placeholder="At least 6 characters"
-              style={{
-                width: "100%",
-                padding: "12px 14px",
-                borderRadius: 10,
-                border: "1px solid rgba(255,255,255,0.14)",
-                background: "rgba(255,255,255,0.04)",
-                color: "#fff",
-              }}
-            />
+            <label className="fieldLabel" htmlFor="portal-create-password">Password</label>
+            <input className="input" id="portal-create-password" name="password" type="password" autoComplete="new-password" minLength={6} required />
+            <p className="smallNote">Use at least 6 characters.</p>
           </div>
-
-          <button
-            type="submit"
-            disabled={!token}
-            style={{
-              marginTop: 4,
-              padding: "12px 14px",
-              borderRadius: 10,
-              border: "none",
-              background: token ? "var(--accent)" : "var(--muted)",
-              color: "var(--paper)",
-              fontWeight: 800,
-              cursor: token ? "pointer" : "not-allowed",
-            }}
-          >
-            Create account
-          </button>
+          <button type="submit" className="btn btnPrimary" disabled={!token}>Create account</button>
         </form>
-
-        <div style={{ marginTop: 14, fontSize: 14 }}>
-          <Link
-            href={`/auth/login${
-              token ? `?token=${encodeURIComponent(token)}` : ""
-            }${prefillEmail ? `${token ? "&" : "?"}email=${encodeURIComponent(prefillEmail)}` : ""}`}
-          >
-            Already have an account? Sign in
-          </Link>
-        </div>
-      </div>
+      </ConversionShell>
     </div>
   );
 }

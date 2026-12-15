@@ -56,7 +56,6 @@ export default function LoginClient() {
 
   return (
     <ConversionShell
-      kicker={tLogin("kicker")}
       title={tLogin("title")}
       subtitle={tLogin("subtitle")}
       flash={flashMessage}
@@ -73,8 +72,9 @@ export default function LoginClient() {
     >
       <form onSubmit={handleLogin} style={{ display: "grid", gap: "1rem" }}>
         <div>
-          <label className="fieldLabel">{t("emailLabel")}</label>
+          <label className="fieldLabel" htmlFor="login-email">{t("emailLabel")}</label>
           <input
+            id="login-email"
             className="input"
             type="email"
             value={email}
@@ -86,8 +86,9 @@ export default function LoginClient() {
         </div>
 
         <div>
-          <label className="fieldLabel">{t("passwordLabel")}</label>
+          <label className="fieldLabel" htmlFor="login-password">{t("passwordLabel")}</label>
           <input
+            id="login-password"
             className="input"
             type="password"
             value={password}
@@ -99,14 +100,14 @@ export default function LoginClient() {
         </div>
 
         <button className="btn btnPrimary" type="submit" disabled={submitting} style={{ marginTop: 8, padding: "12px", fontSize: 15, width: "100%", justifyContent: "center" }}>
-          {submitting ? tLogin("submitting") : `${tLogin("submit")} →`}
+          {submitting ? tLogin("submitting") : tLogin("submit")}
         </button>
       </form>
 
       {error && (
-        <div style={{ padding: 12, border: "1px solid var(--accent)", background: "var(--accent-bg)", color: "var(--accent-2)", fontSize: 13, fontWeight: 700 }}>
+        <p className="customerNotice" role="alert">
           <strong>{t("errorPrefix")}</strong> {error}
-        </div>
+        </p>
       )}
     </ConversionShell>
   );

@@ -544,7 +544,7 @@ function Drawer({
   const [open, setOpen] = useState(defaultOpen);
   return (
     <>
-      <button className="portalDrawerToggle" onClick={() => setOpen(!open)}>
+      <button className="portalDrawerToggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="portalDrawerToggleLabel">{label}</span>
         <span className="portalDrawerToggleValue">
           {value}
@@ -856,57 +856,18 @@ export default function PortalClient({
   return (
     <>
     {token === "demo" && (
-      <div style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 100,
-        background: "var(--ink)",
-        borderBottom: "1px solid color-mix(in srgb, var(--paper) 15%, transparent)",
-        padding: "10px 0",
-      }}>
-        <div className="container" style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "1.2rem",
-          flexWrap: "wrap",
-        }}>
-          <span style={{
-            fontSize: 11,
-            fontFamily: "var(--font-mono)",
-            color: "color-mix(in srgb, var(--paper) 55%, transparent)",
-            }}>
-            Demo workspace — read-only · data resets periodically
-          </span>
-          <a
-            href="/build/intro"
-            style={{
-              fontSize: 11,
-              fontFamily: "var(--font-mono)",
-              color: "var(--accent-soft, #e06c5a)",
-              textDecoration: "none",
-              }}
-          >
-            Start a real project →
-          </a>
-        </div>
+      <div className="container customerWorkspaceDemo">
+        <span>Read-only demo workspace</span>
+        <a className="customerActionLink" href="/build/intro">Start a project</a>
       </div>
     )}
     <div className="container portalShell">
 
       {/* ── Story Hero ── */}
-      <div className="portalStory heroFadeUp">
-        <div className="portalStoryKicker">
-          <span className="portalStoryKickerDot" />
-          {t("kicker")}
-        </div>
+      <header className="portalStory">
 
-        <h1 className="portalStoryHeadline">
-          {t.rich("headline", {
-            phase: tPhases(phase),
-            em: (chunks) => <em>{chunks}</em>,
-          })}
-        </h1>
+        <h1 className="customerTitle">{bundle.lead.name || tPhases(phase)}</h1>
+        {bundle.lead.name && <p className="customerMeta">{tPhases(phase)}</p>}
 
         <p className="portalStoryBody">{tStories(phase)}</p>
 
@@ -919,7 +880,6 @@ export default function PortalClient({
               className="portalStoryCta"
             >
               {tActions("openPreview")}
-              <span className="portalStoryCtaArrow">→</span>
             </a>
           ) : null}
 
@@ -959,7 +919,7 @@ export default function PortalClient({
             {tMeta("tierLabel", { tier: bundle.scopeSnapshot.tierLabel })}
           </span>
         </div>
-      </div>
+      </header>
 
       {/* ── Error ── */}
       {error ? (
@@ -997,7 +957,7 @@ export default function PortalClient({
                 rel="noreferrer"
                 className="portalStoryCta"
               >
-                {tActions("payDeposit")} <span className="portalStoryCtaArrow">→</span>
+                {tActions("payDeposit")}
               </a>
             ) : null}
 
@@ -1183,7 +1143,7 @@ export default function PortalClient({
                         rel="noreferrer"
                         className="portalStoryCta"
                       >
-                        {tActions("payNow")} <span className="portalStoryCtaArrow">→</span>
+                        {tActions("payNow")}
                       </a>
                     ) : null}
                     {invoice.paymentUrl ? (
@@ -1208,7 +1168,6 @@ export default function PortalClient({
       {/* ── Studio Note ── */}
       {bundle.portalState.adminPublicNote ? (
         <div className="portalNote fadeUp">
-          <div className="portalNoteIcon">C</div>
           <div>
             <div className="portalNoteLabel">{t("studioNote")}</div>
             <div className="portalNoteText">{bundle.portalState.adminPublicNote}</div>

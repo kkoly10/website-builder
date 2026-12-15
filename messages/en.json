@@ -1871,6 +1871,7 @@
     "openWorkspaceCta": "Open Workflow Workspace"
   },
   "ecomIntake": {
+    "stepCounter": "Step {current} of {total}",
     "metaTitle": "E-commerce intake | CrecyStudio",
     "metaDescription": "Tell us whether you need a store built, run, or fixed and we'll scope the right engagement.",
     "kicker": "E-commerce intake",
@@ -2552,7 +2553,7 @@
       "welcomeBack": "Welcome back",
       "welcomeBackName": "Welcome back, <em>{name}</em>",
       "emptyBody": "You do not have any active projects yet. Start a website quote, workflow audit, or e-commerce intake to get going.",
-      "summaryBody": "{count, plural, one {You have 1 active project. Website work leads this page, with systems and e-commerce grouped underneath.} other {You have # active projects. Website work leads this page, with systems and e-commerce grouped underneath.}}",
+      "summaryBody": "{count, plural, one {You have 1 project.} other {You have # projects.}}",
       "ctaNewWebsite": "New website quote",
       "ctaNewOps": "New workflow audit",
       "ctaNewEcom": "New e-commerce intake",
@@ -3516,6 +3517,8 @@
     }
   },
   "workFleiko": {
+    "heading": "Fleiko’s AI copilot keeps fleet operators in control",
+    "proofAlt": "Fleiko dispatch dashboard",
     "metaTitle": "Fleiko AI Copilot Case Study | CrecyStudio",
     "metaDescription": "How we built a production-safe AI copilot for Fleiko: snapshot context, proposal/guardrail pattern, and two-phase writes that prevent AI-caused data loss.",
     "back": "Back to work",
@@ -3566,6 +3569,8 @@
     "closingCtaSecondary": "See how we work"
   },
   "workProveo": {
+    "heading": "Proveo makes project photo evidence verifiable",
+    "proofAlt": "Proveo demo showing before-and-after photos for a painting project",
     "metaTitle": "Proveo Trust Engine Case Study | CrecyStudio",
     "metaDescription": "How Proveo verifies contractor photo evidence with vision AI, provenance hashing, and a deterministic badge engine that AI cannot override.",
     "back": "Back to work",
@@ -3639,6 +3644,7 @@
     "closingCtaSecondary": "See how we work"
   },
   "workTechdesk": {
+    "heading": "TechDesk brings AI into IT support with human review",
     "metaTitle": "Kocre IT AI Helpdesk Case Study | CrecyStudio",
     "metaDescription": "How Kocre IT uses Ghost Admin context, a six-gate auto-resolve engine, knowledge capture, and deterministic monitoring for safer AI support.",
     "back": "Back to work",

@@ -1,5 +1,6 @@
 "use client";
 
+import InquiryHeading from "@/components/site/InquiryHeading";
 import { useProtectLocaleDraft } from "@/i18n/draftGuard";
 
 import { useMemo, useState } from "react";
@@ -164,7 +165,6 @@ export default function OpsIntakeClient() {
     budgetFlexibility: "",
     postLaunch: "not-decided",
   });
-
   useProtectLocaleDraft(form);
 
   const recommendation = useMemo(
@@ -247,35 +247,10 @@ export default function OpsIntakeClient() {
   }
 
   return (
-    <main className="container" style={{ padding: "48px 0 80px", maxWidth: 760 }}>
-      <div className="kicker">
-        <span className="kickerDot" /> {t("kicker")}
-      </div>
-      <h1 className="h1" style={{ marginTop: 12 }}>
-        {t("title")}
-      </h1>
-      <p className="p" style={{ marginBottom: 24 }}>
-        {t("stepCounter", { current: step, stepTitle: tStep(String(step)) })}
-      </p>
-
-      <div
-        style={{
-          height: 4,
-          background: "var(--stroke)",
-          borderRadius: 99,
-          marginBottom: 28,
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            width: `${(step / 4) * 100}%`,
-            height: "100%",
-            background: "var(--accent)",
-            transition: "width 0.3s ease",
-          }}
-        />
-      </div>
+    <div className="customerFrame customerFrameForm customerInquiry">
+      <InquiryHeading title={t("title")} step={step} total={4}
+        counter={t("stepCounter", { current: step, stepTitle: tStep(String(step)) })}
+      />
 
       <section className="card">
         <div className="cardInner" style={{ display: "grid", gap: 20 }}>
@@ -284,8 +259,8 @@ export default function OpsIntakeClient() {
               <h2 className="h2">{t("step1.heading")}</h2>
               <div className="grid2">
                 <div>
-                  <label className="fieldLabel">{t("step1.companyLabel")}</label>
-                  <input
+                  <label htmlFor="intake-step1-companyLabel" className="fieldLabel">{t("step1.companyLabel")}</label>
+                  <input id="intake-step1-companyLabel"
                     className="input"
                     placeholder={t("step1.companyPlaceholder")}
                     value={form.companyName}
@@ -293,8 +268,8 @@ export default function OpsIntakeClient() {
                   />
                 </div>
                 <div>
-                  <label className="fieldLabel">{t("step1.contactLabel")}</label>
-                  <input
+                  <label htmlFor="intake-step1-contactLabel" className="fieldLabel">{t("step1.contactLabel")}</label>
+                  <input id="intake-step1-contactLabel"
                     className="input"
                     placeholder={t("step1.contactPlaceholder")}
                     value={form.contactName}
@@ -303,8 +278,8 @@ export default function OpsIntakeClient() {
                 </div>
               </div>
               <div>
-                <label className="fieldLabel">{t("step1.industryLabel")}</label>
-                <input
+                <label htmlFor="intake-step1-industryLabel" className="fieldLabel">{t("step1.industryLabel")}</label>
+                <input id="intake-step1-industryLabel"
                   className="input"
                   placeholder={t("step1.industryPlaceholder")}
                   value={form.industry}
@@ -313,8 +288,8 @@ export default function OpsIntakeClient() {
               </div>
               <div className="grid2">
                 <div>
-                  <label className="fieldLabel">{t("step1.teamSizeLabel")}</label>
-                  <select
+                  <label htmlFor="intake-step1-teamSizeLabel" className="fieldLabel">{t("step1.teamSizeLabel")}</label>
+                  <select id="intake-step1-teamSizeLabel"
                     className="select"
                     value={form.teamSize}
                     onChange={(e) => setForm({ ...form, teamSize: e.target.value })}
@@ -325,8 +300,8 @@ export default function OpsIntakeClient() {
                   </select>
                 </div>
                 <div>
-                  <label className="fieldLabel">{t("step1.jobVolumeLabel")}</label>
-                  <select
+                  <label htmlFor="intake-step1-jobVolumeLabel" className="fieldLabel">{t("step1.jobVolumeLabel")}</label>
+                  <select id="intake-step1-jobVolumeLabel"
                     className="select"
                     value={form.jobVolume}
                     onChange={(e) => setForm({ ...form, jobVolume: e.target.value })}
@@ -338,8 +313,8 @@ export default function OpsIntakeClient() {
                 </div>
               </div>
               <div>
-                <label className="fieldLabel">{t("step1.decisionMakerLabel")}</label>
-                <input
+                <label htmlFor="intake-step1-decisionMakerLabel" className="fieldLabel">{t("step1.decisionMakerLabel")}</label>
+                <input id="intake-step1-decisionMakerLabel"
                   className="input"
                   placeholder={t("step1.decisionMakerPlaceholder")}
                   value={form.decisionMaker}
@@ -348,8 +323,8 @@ export default function OpsIntakeClient() {
               </div>
               <div className="grid2">
                 <div>
-                  <label className="fieldLabel">{t("step1.monthlyRevenueLabel")}</label>
-                  <select
+                  <label htmlFor="intake-step1-monthlyRevenueLabel" className="fieldLabel">{t("step1.monthlyRevenueLabel")}</label>
+                  <select id="intake-step1-monthlyRevenueLabel"
                     className="select"
                     value={form.monthlyRevenue}
                     onChange={(e) => setForm({ ...form, monthlyRevenue: e.target.value })}
@@ -360,8 +335,8 @@ export default function OpsIntakeClient() {
                   </select>
                 </div>
                 <div>
-                  <label className="fieldLabel">{t("step1.currentWebsiteLabel")}</label>
-                  <input
+                  <label htmlFor="intake-step1-currentWebsiteLabel" className="fieldLabel">{t("step1.currentWebsiteLabel")}</label>
+                  <input id="intake-step1-currentWebsiteLabel"
                     className="input"
                     placeholder={t("step1.currentWebsitePlaceholder")}
                     value={form.currentWebsite}
@@ -402,8 +377,8 @@ export default function OpsIntakeClient() {
                 </div>
               </div>
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step2.triedBeforeLabel")}</label>
-                <select
+                <label htmlFor="intake-step2-triedBeforeLabel" className="fieldLabel">{t("step2.triedBeforeLabel")}</label>
+                <select id="intake-step2-triedBeforeLabel"
                   className="select"
                   value={form.triedBefore}
                   onChange={(e) => setForm({ ...form, triedBefore: e.target.value })}
@@ -446,8 +421,8 @@ export default function OpsIntakeClient() {
                 </div>
               </div>
               <div style={{ paddingTop: 16, borderTop: "1px solid var(--stroke)" }}>
-                <label className="fieldLabel">{t("step3.budgetLabel")}</label>
-                <select
+                <label htmlFor="intake-step3-budgetLabel" className="fieldLabel">{t("step3.budgetLabel")}</label>
+                <select id="intake-step3-budgetLabel"
                   className="select"
                   value={form.budgetRange}
                   onChange={(e) => setForm({ ...form, budgetRange: e.target.value })}
@@ -458,8 +433,8 @@ export default function OpsIntakeClient() {
                 </select>
               </div>
               <div>
-                <label className="fieldLabel">{t("step3.urgencyLabel")}</label>
-                <select
+                <label htmlFor="intake-step3-urgencyLabel" className="fieldLabel">{t("step3.urgencyLabel")}</label>
+                <select id="intake-step3-urgencyLabel"
                   className="select"
                   value={form.urgency}
                   onChange={(e) => setForm({ ...form, urgency: e.target.value })}
@@ -470,8 +445,8 @@ export default function OpsIntakeClient() {
                 </select>
               </div>
               <div>
-                <label className="fieldLabel">{t("step3.notesLabel")}</label>
-                <textarea
+                <label htmlFor="intake-step3-notesLabel" className="fieldLabel">{t("step3.notesLabel")}</label>
+                <textarea id="intake-step3-notesLabel"
                   className="textarea"
                   rows={3}
                   value={form.notes}
@@ -480,8 +455,8 @@ export default function OpsIntakeClient() {
                 />
               </div>
               <div>
-                <label className="fieldLabel">{t("step3.budgetFlexibilityLabel")}</label>
-                <input
+                <label htmlFor="intake-step3-budgetFlexibilityLabel" className="fieldLabel">{t("step3.budgetFlexibilityLabel")}</label>
+                <input id="intake-step3-budgetFlexibilityLabel"
                   className="input"
                   value={form.budgetFlexibility}
                   onChange={(e) => setForm({ ...form, budgetFlexibility: e.target.value })}
@@ -489,8 +464,8 @@ export default function OpsIntakeClient() {
                 />
               </div>
               <div>
-                <label className="fieldLabel">{t("step3.postLaunchLabel")}</label>
-                <select
+                <label htmlFor="intake-step3-postLaunchLabel" className="fieldLabel">{t("step3.postLaunchLabel")}</label>
+                <select id="intake-step3-postLaunchLabel"
                   className="select"
                   value={form.postLaunch}
                   onChange={(e) => setForm({ ...form, postLaunch: e.target.value })}
@@ -544,8 +519,8 @@ export default function OpsIntakeClient() {
                 <h2 className="h2">{t("step4.auditDestinationHeading")}</h2>
                 <div className="grid2">
                   <div>
-                    <label className="fieldLabel">{t("step4.emailLabel")}</label>
-                    <input
+                    <label htmlFor="intake-step4-emailLabel" className="fieldLabel">{t("step4.emailLabel")}</label>
+                    <input id="intake-step4-emailLabel"
                       className="input"
                       type="email"
                       placeholder={t("step4.emailPlaceholder")}
@@ -554,8 +529,8 @@ export default function OpsIntakeClient() {
                     />
                   </div>
                   <div>
-                    <label className="fieldLabel">{t("step4.phoneLabel")}</label>
-                    <input
+                    <label htmlFor="intake-step4-phoneLabel" className="fieldLabel">{t("step4.phoneLabel")}</label>
+                    <input id="intake-step4-phoneLabel"
                       className="input"
                       type="tel"
                       placeholder={t("step4.phonePlaceholder")}
@@ -588,7 +563,7 @@ export default function OpsIntakeClient() {
 
               <div className="smallNote">{PRICING_MESSAGES.depositPolicy}</div>
 
-              {error ? <div style={{ color: "var(--accent)", fontSize: 14 }}>{error}</div> : null}
+              {error ? <p role="alert" className="customerNotice">{error}</p> : null}
             </>
           )}
         </div>
@@ -622,7 +597,7 @@ export default function OpsIntakeClient() {
           </button>
         )}
       </div>
-    </main>
+    </div>
   );
 }
 

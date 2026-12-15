@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
@@ -64,76 +65,30 @@ export default async function OpsBookPage({
 function MissingPanel() {
   const t = useTranslations("opsBook");
   return (
-    <main className="container">
-      <section className="section">
-        <div className="card">
-          <div className="cardInner">
-            <div className="kicker">
-              <span className="kickerDot" aria-hidden="true" />
-              {t("kicker")}
-            </div>
-
-            <div style={{ height: 10 }} />
-            <h1 className="h2">{t("missing.title")}</h1>
-            <p className="p">{t("missing.body")}</p>
-
-            <div style={{ marginTop: 12, display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Link href="/systems" className="btn btnPrimary">
-                {t("missing.ctaStart")}
-              </Link>
-              <Link href="/" className="btn btnGhost">
-                {t("missing.ctaHome")}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+    <BookingState title={t("missing.title")} description={t("missing.body")} />
   );
 }
 
 function LoadErrorPanel({ errorMessage }: { errorMessage?: string }) {
   const t = useTranslations("opsBook");
   return (
-    <main className="container">
-      <section className="section">
-        <div className="card">
-          <div className="cardInner">
-            <div className="kicker">
-              <span className="kickerDot" aria-hidden="true" />
-              {t("kicker")}
-            </div>
+    <BookingState title={t("loadError.title")} description={t("loadError.body")}
+      error={errorMessage ? `${t("loadError.errorPrefix")} ${errorMessage}` : undefined}
+    />
+  );
+}
 
-            <div style={{ height: 10 }} />
-            <h1 className="h2">{t("loadError.title")}</h1>
-            <p className="p">{t("loadError.body")}</p>
-
-            {errorMessage ? (
-              <div
-                style={{
-                  marginTop: 12,
-                  borderRadius: 12,
-                  padding: 12,
-                  border: "1px solid var(--accent)",
-                  background: "var(--accent-bg)",
-                }}
-              >
-                <strong>{t("loadError.errorPrefix")}</strong> {errorMessage}
-              </div>
-            ) : null}
-
-            <div style={{ marginTop: 12, display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Link href="/systems" className="btn btnPrimary">
-                {t("missing.ctaStart")}
-              </Link>
-              <Link href="/" className="btn btnGhost">
-                {t("missing.ctaHome")}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+function BookingState({ title, description, error }: { title: string; description: string; error?: string }) {
+  const t = useTranslations("opsBook.missing");
+  return (
+    <div className="customerFrame customerFrameForm">
+      <CustomerHeading title={title} description={description} />
+      {error && <p className="customerNotice" role="alert">{error}</p>}
+      <div className="customerActions">
+        <Link href="/systems" className="btn btnPrimary">{t("ctaStart")}</Link>
+        <Link href="/" className="customerActionLink">{t("ctaHome")}</Link>
+      </div>
+    </div>
   );
 }
 
@@ -147,44 +102,16 @@ type IntakeRow = {
 };
 
 function FoundPanel({ intake }: { intake: IntakeRow }) {
-  const t = useTranslations("opsBook");
   return (
-    <main className="container">
-      <section className="section">
-        <div className="card">
-          <div className="cardInner">
-            <div className="kicker">
-              <span className="kickerDot" aria-hidden="true" />
-              {t("kicker")}
-            </div>
-
-            <div style={{ height: 10 }} />
-            <h1 className="h2">{t("found.title")}</h1>
-            <p className="p">{t("found.body")}</p>
-
-            <div className="pills">
-              <span className="pill">
-                {t("found.intakeIdLabel")} {intake.id.slice(0, 8)}…
-              </span>
-              {intake.recommendation_tier ? <span className="pill">{intake.recommendation_tier}</span> : null}
-              {intake.recommendation_price_range ? (
-                <span className="pill">{intake.recommendation_price_range}</span>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <OpsBookClient
-          intake={{
-            id: intake.id,
-            company_name: intake.company_name ?? "",
-            contact_name: intake.contact_name ?? "",
-            email: intake.email ?? "",
-            recommendation_tier: intake.recommendation_tier ?? null,
-            recommendation_price_range: intake.recommendation_price_range ?? null,
-          }}
-        />
-      </section>
-    </main>
+    <OpsBookClient
+      intake={{
+        id: intake.id,
+        company_name: intake.company_name ?? "",
+        contact_name: intake.contact_name ?? "",
+        email: intake.email ?? "",
+        recommendation_tier: intake.recommendation_tier,
+        recommendation_price_range: intake.recommendation_price_range,
+      }}
+    />
   );
 }

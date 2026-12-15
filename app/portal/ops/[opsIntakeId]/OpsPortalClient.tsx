@@ -180,18 +180,10 @@ export default function OpsPortalClient({ initialData }: { initialData: Enriched
 
   return (
     <div className="container" style={{ paddingBottom: 48 }}>
-      <div className="portalStory heroFadeUp">
-        <div className="portalStoryKicker">
-          <span className="portalStoryKickerDot" />
-          {t("kicker")}
-        </div>
+      <header className="portalStory">
 
-        <h1 className="portalStoryHeadline">
-          {t.rich("headline", {
-            phase: tPhases(phase),
-            em: (chunks) => <em>{chunks}</em>,
-          })}
-        </h1>
+        <h1 className="customerTitle">{bundle.intake.companyName || tPhases(phase)}</h1>
+        {bundle.intake.companyName && <p className="customerMeta">{tPhases(phase)}</p>}
 
         <p className="portalStoryBody">{tStories(phase)}</p>
 
@@ -203,18 +195,17 @@ export default function OpsPortalClient({ initialData }: { initialData: Enriched
         </div>
 
         <div className="portalStoryMeta">
-          <span className="portalStoryMetaItem">{bundle.intake.companyName}</span>
+
           <span className="portalStoryMetaItem">{tMeta("started", { date: fmtDate(bundle.intake.createdAt, locale) })}</span>
           <span className="portalStoryMetaItem">{bundle.intake.recommendationTier}</span>
           <span className="portalStoryMetaItem">{tMeta("toolLabel", { tool: bundle.ghostAdmin.bestTool })}</span>
         </div>
-      </div>
+      </header>
 
       {error && <div ref={errorRef} role="alert" className="portalError">{error}</div>}
 
       {bundle.workspace.adminPublicNote && (
         <div className="portalNote fadeUp">
-          <div className="portalNoteIcon">C</div>
           <div>
             <div className="portalNoteLabel">{t("studioNote")}</div>
             <div className="portalNoteText">{bundle.workspace.adminPublicNote}</div>

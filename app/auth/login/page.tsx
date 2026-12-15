@@ -1,3 +1,4 @@
+import ConversionShell from "@/components/site/ConversionShell";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -89,143 +90,32 @@ export default async function LoginPage({
   }
 
   return (
-    <div
-      className="authPage" style={{
-        display: "grid",
-        placeItems: "center",
-        padding: 20,
-        background: "#0b0b0c",
-        color: "#fff",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 520,
-          border: "1px solid rgba(255,255,255,0.12)",
-          borderRadius: 16,
-          background: "rgba(255,255,255,0.03)",
-          padding: 20,
-        }}
+    <div className="publicTheme">
+      <ConversionShell
+        title="Sign in"
+        subtitle="Use your CrecyStudio account to open your workspace."
+        flash={message}
+        footer={token ? (
+          <Link href={`/auth/create-account?token=${encodeURIComponent(token)}${prefillEmail ? `&email=${encodeURIComponent(prefillEmail)}` : ""}`}>
+            Create your client account
+          </Link>
+        ) : "Use the portal link from your quote or call email to create a client account."}
       >
-        <h1 className="h2">Sign in</h1>
-        <p className="pDark">
-          Admins and clients use the same login page. Admins are redirected to the
-          internal dashboard. Clients are redirected to their project portal.
-        </p>
-
-        {message ? (
-          <div
-            style={{
-              marginTop: 12,
-              padding: "10px 12px",
-              borderRadius: 10,
-              background: "rgba(0, 180, 120, 0.12)",
-              border: "1px solid rgba(0, 180, 120, 0.35)",
-              fontSize: 14,
-            }}
-          >
-            {message}
-          </div>
-        ) : null}
-
-        {error ? (
-          <div
-            style={{
-              marginTop: 12,
-              padding: "10px 12px",
-              borderRadius: 10,
-              background: "rgba(255, 80, 80, 0.12)",
-              border: "1px solid rgba(255, 80, 80, 0.35)",
-              fontSize: 14,
-            }}
-          >
-            {error}
-          </div>
-        ) : null}
-
-        <form action={signIn} >
+        {error && <p className="customerNotice" role="alert">{error}</p>}
+        <form action={signIn}>
           <input type="hidden" name="next" value={next || ""} />
-          <input type="hidden" name="token" value={token || ""} />
-
+          <input type="hidden" name="token" value={token} />
           <div>
-            <label className="fieldLabel">
-              Email
-            </label>
-            <input
-              name="email"
-              type="email"
-              defaultValue={prefillEmail}
-              required
-              placeholder="you@example.com"
-              style={{
-                width: "100%",
-                padding: "12px 14px",
-                borderRadius: 10,
-                border: "1px solid rgba(255,255,255,0.14)",
-                background: "rgba(255,255,255,0.04)",
-                color: "#fff",
-              }}
-            />
+            <label className="fieldLabel" htmlFor="portal-login-email">Email</label>
+            <input className="input" id="portal-login-email" name="email" type="email" autoComplete="email" defaultValue={prefillEmail} required />
           </div>
-
           <div>
-            <label className="fieldLabel">
-              Password
-            </label>
-            <input
-              name="password"
-              type="password"
-              required
-              placeholder="••••••••"
-              style={{
-                width: "100%",
-                padding: "12px 14px",
-                borderRadius: 10,
-                border: "1px solid rgba(255,255,255,0.14)",
-                background: "rgba(255,255,255,0.04)",
-                color: "#fff",
-              }}
-            />
+            <label className="fieldLabel" htmlFor="portal-login-password">Password</label>
+            <input className="input" id="portal-login-password" name="password" type="password" autoComplete="current-password" required />
           </div>
-
-          <button
-            type="submit"
-            style={{
-              marginTop: 4,
-              padding: "12px 14px",
-              borderRadius: 10,
-              border: "none",
-              background: "var(--accent)",
-              color: "var(--paper)",
-              fontWeight: 800,
-              cursor: "pointer",
-            }}
-          >
-            Sign in
-          </button>
+          <button type="submit" className="btn btnPrimary">Sign in</button>
         </form>
-
-        <div className="pDark">
-          {token ? (
-            <p >
-              First time client?{" "}
-              <Link
-                href={`/auth/create-account?token=${encodeURIComponent(token)}${
-                  prefillEmail ? `&email=${encodeURIComponent(prefillEmail)}` : ""
-                }`}
-              >
-                Create your account
-              </Link>
-            </p>
-          ) : (
-            <p >
-              Clients should use the portal link from their quote/call email to create
-              an account.
-            </p>
-          )}
-        </div>
-      </div>
+      </ConversionShell>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import CustomerHeading from "@/components/site/CustomerHeading";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
@@ -35,20 +36,10 @@ function AupContent() {
   const t = useTranslations("aup");
 
   return (
-    <main className={styles.page}>
-      <section className={styles.hero}>
-        <div className="container">
-          <div className={styles.heroInner}>
-            <p className={styles.label}>{t("label")}</p>
-            <h1 className={styles.title}>{t("title")}</h1>
-            <p className={styles.intro}>{t("intro")}</p>
-            <p className={styles.legalMeta}>{t("lastUpdated")}</p>
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <div className="container">
+    <div className="customerFrame customerFrameProse">
+      <CustomerHeading title={t("title")} description={t("intro")} meta={t("lastUpdated")} />
+      <section className="customerDocument">
+        <div>
           <div className={styles.prose}>
             <div className={styles.proseInner}>
 
@@ -110,6 +101,6 @@ function AupContent() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

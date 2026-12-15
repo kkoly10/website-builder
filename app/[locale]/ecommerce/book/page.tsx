@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
@@ -56,30 +57,12 @@ function MissingPanel() {
   const t = useTranslations("ecomBook.missing");
 
   return (
-    <main className="container" style={{ paddingBottom: 80 }}>
-      <section className="section" style={{ maxWidth: 760, margin: "0 auto" }}>
-        <div className="card">
-          <div className="cardInner" style={{ padding: 30 }}>
-            <div className="kicker">
-              <span className="kickerDot" aria-hidden="true" />
-              {t("kicker")}
-            </div>
-
-            <div style={{ height: 10 }} />
-            <h1 className="h2">{t("title")}</h1>
-            <p className="pDark">{t("body")}</p>
-
-            <div style={{ marginTop: 12, display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Link href="/ecommerce/intake" className="btn btnPrimary">
-                {t("ctaStart")}
-              </Link>
-              <Link href="/" className="btn btnGhost">
-                {t("ctaHome")}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+    <div className="customerFrame customerFrameForm">
+      <CustomerHeading title={t("title")} description={t("body")} />
+      <div className="customerActions">
+        <Link href="/ecommerce/intake" className="btn btnPrimary">{t("ctaStart")}</Link>
+        <Link href="/" className="customerActionLink">{t("ctaHome")}</Link>
+      </div>
+    </div>
   );
 }

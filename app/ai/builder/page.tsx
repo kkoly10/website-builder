@@ -1,5 +1,6 @@
 "use client";
 
+import InquiryHeading from "@/components/site/InquiryHeading";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -60,31 +61,26 @@ export default function AIBuilderPage() {
   }
 
   return (
-    <main className="container" style={{ paddingTop: "2rem", paddingBottom: "3rem" }}>
-      <h1>AI Website Builder</h1>
-
-      <p>Step {step} of 4</p>
-
+    <div className="customerFrame customerFrameForm customerInquiry">
+      <InquiryHeading title="AI website builder" step={step} total={4} counter={`Step ${step} of 4`} />
       {step === 1 && (
         <>
-          <h3>What’s your business name?</h3>
-          <input
+          <label className="fieldLabel" htmlFor="builder-name">What’s your business name?</label>
+          <input id="builder-name" className="input" autoComplete="organization"
             type="text"
             placeholder="e.g. Smith Auto Repair"
             value={form.businessName}
             onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-            style={{ width: "100%", padding: 12 }}
           />
         </>
       )}
 
       {step === 2 && (
         <>
-          <h3>What industry are you in?</h3>
-          <select
+          <label className="fieldLabel" htmlFor="builder-industry">What industry are you in?</label>
+          <select id="builder-industry" className="select"
             value={form.industry}
             onChange={(e) => setForm({ ...form, industry: e.target.value })}
-            style={{ width: "100%", padding: 12 }}
           >
             <option value="">Select an industry</option>
             <option>Auto Repair</option>
@@ -99,11 +95,10 @@ export default function AIBuilderPage() {
 
       {step === 3 && (
         <>
-          <h3>What is the main goal of your website?</h3>
-          <select
+          <label className="fieldLabel" htmlFor="builder-goal">What is the main goal of your website?</label>
+          <select id="builder-goal" className="select"
             value={form.goal}
             onChange={(e) => setForm({ ...form, goal: e.target.value })}
-            style={{ width: "100%", padding: 12 }}
           >
             <option value="">Select a goal</option>
             <option>Generate leads</option>
@@ -117,9 +112,9 @@ export default function AIBuilderPage() {
 
       {step === 4 && (
         <>
-          <h3>Advanced Customization (Optional)</h3>
+          <h2 className="customerSectionTitle">Optional customization</h2>
 
-          <label >
+          <label className="customerCheck">
             <input
               type="checkbox"
               checked={form.useAdvanced}
@@ -130,11 +125,10 @@ export default function AIBuilderPage() {
 
           {form.useAdvanced && (
             <>
-              <label>Website tone</label>
-              <select
+              <label className="fieldLabel" htmlFor="builder-tone">Website tone</label>
+              <select id="builder-tone" className="select"
                 value={form.tone}
                 onChange={(e) => setForm({ ...form, tone: e.target.value })}
-                style={{ width: "100%", padding: 12 }}
               >
                 <option>Professional</option>
                 <option>Friendly</option>
@@ -148,52 +142,28 @@ export default function AIBuilderPage() {
       )}
 
       {error ? (
-        <div
-          role="alert"
-          style={{
-            marginTop: 16,
-            marginBottom: 16,
-            padding: 12,
-            borderRadius: 0,
-            border: "1px solid var(--accent, var(--accent))",
-            background: "var(--accent-bg, var(--accent-bg))",
-            color: "var(--accent-2, var(--accent-2))",
-            fontSize: 14,
-            fontWeight: 600,
-          }}
-        >
-          {error}
-        </div>
+        <p className="customerNotice" role="alert">{error}</p>
       ) : null}
 
-      <div>
+      <div className="customerActions">
         {step > 1 && (
-          <button onClick={back} style={{ marginRight: 12, padding: "10px 16px" }}>
+          <button onClick={back} className="btn btnGhost">
             Back
           </button>
         )}
 
         {step < 4 && (
-          <button onClick={next}>
+          <button onClick={next} className="btn btnPrimary">
             Next
           </button>
         )}
 
         {step === 4 && (
-          <button
-            onClick={generate}
-            style={{
-              padding: "12px 22px",
-              background: "var(--ink)",
-              color: "#fff",
-              borderRadius: 0,
-              cursor: "pointer",
-            }}
-          >
-            Generate AI Website →
+          <button onClick={generate} className="btn btnPrimary">
+            Generate draft
           </button>
         )}
       </div>
-    </main>
+    </div>
   );
 }

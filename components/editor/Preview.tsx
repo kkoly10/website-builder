@@ -4,26 +4,30 @@ import { Page } from "../../lib/editorState";
 
 type Props = {
   page: Page;
+  selectedSectionId: string | null;
   selectSection: (id: string) => void;
 };
 
-export default function Preview({ page, selectSection }: Props) {
+export default function Preview({ page, selectedSectionId, selectSection }: Props) {
   return (
     <div>
       {page.sections.map((section) => (
-        <div
+        <section
           key={section.id}
-          onClick={() => selectSection(section.id)}
-          style={{
-            border: "1px dashed var(--rule-2)",
-            padding: 16,
-            marginBottom: 16,
-            cursor: "pointer",
-          }}
+          className="customerEditorSection"
+          data-selected={selectedSectionId === section.id}
         >
+          <button
+            type="button"
+            className="btn btnGhost customerEditorSelect"
+            aria-pressed={selectedSectionId === section.id}
+            onClick={() => selectSection(section.id)}
+          >
+            Edit {section.type} section
+          </button>
           {section.type === "hero" && (
             <>
-              <h1>{section.content.headline}</h1>
+              <h2>{section.content.headline}</h2>
               <p>{section.content.subheadline}</p>
             </>
           )}
@@ -41,7 +45,7 @@ export default function Preview({ page, selectSection }: Props) {
           {section.type === "cta" && (
             <button>{section.content.ctaText}</button>
           )}
-        </div>
+        </section>
       ))}
     </div>
   );

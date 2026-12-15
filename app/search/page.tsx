@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -42,12 +43,18 @@ export default async function SearchRedirectPage({
   const query = pickParam(sp, "q").trim();
   if (!query) {
     return (
-      <main className="container section">
-        <h1 className="h1">Search</h1>
-        <p className="p" style={{ marginTop: 16 }}>
-          Add a query to the URL: <code>/search?q=your+search</code>
-        </p>
-      </main>
+      <div className="publicTheme">
+        <div className="customerFrame customerFrameNarrow customerAccount">
+          <CustomerHeading title="Search CrecyStudio" />
+          <form action="/search" method="get">
+            <div>
+              <label className="fieldLabel" htmlFor="site-search">Search terms</label>
+              <input className="input" type="search" id="site-search" name="q" required />
+            </div>
+            <button className="btn btnPrimary" type="submit">Search</button>
+          </form>
+        </div>
+      </div>
     );
   }
   // Google site search keeps the user on the SERP they already trust

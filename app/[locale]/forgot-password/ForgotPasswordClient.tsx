@@ -52,7 +52,6 @@ export default function ForgotPasswordClient() {
 
   return (
     <ConversionShell
-      kicker={tForgot("kicker")}
       title={tForgot("title")}
       subtitle={tForgot("subtitle")}
       footer={
@@ -61,16 +60,20 @@ export default function ForgotPasswordClient() {
         </Link>
       }
     >
-      <form onSubmit={handleResetEmail} style={{ display: "grid", gap: "1rem" }}>
-        <input
-          className="input"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder={t("emailPlaceholder")}
-          required
-          autoComplete="email"
-        />
+      <form onSubmit={handleResetEmail}>
+        <div>
+          <label className="fieldLabel" htmlFor="recovery-email">{t("emailLabel")}</label>
+          <input
+            id="recovery-email"
+            className="input"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={t("emailPlaceholder")}
+            required
+            autoComplete="email"
+          />
+        </div>
 
         <button className="btn btnPrimary" type="submit" disabled={submitting}>
           {submitting ? tForgot("submitting") : tForgot("submit")}
@@ -79,15 +82,15 @@ export default function ForgotPasswordClient() {
       </form>
 
       {message ? (
-        <div style={{ padding: 12, border: "1px solid var(--success)", background: "var(--success-bg)", color: "var(--success)", fontSize: 13 }}>
+        <p className="customerNotice" role="status">
           {message}
-        </div>
+        </p>
       ) : null}
 
       {error ? (
-        <div style={{ padding: 12, border: "1px solid var(--accent)", background: "var(--accent-bg)", color: "var(--accent-2)", fontSize: 13, fontWeight: 700 }}>
+        <p className="customerNotice" role="alert">
           <strong>{t("errorPrefix")}</strong> {error}
-        </div>
+        </p>
       ) : null}
     </ConversionShell>
   );

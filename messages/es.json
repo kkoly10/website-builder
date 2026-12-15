@@ -1871,6 +1871,7 @@
     "openWorkspaceCta": "Abrir espacio de workflow"
   },
   "ecomIntake": {
+    "stepCounter": "Paso {current} de {total}",
     "metaTitle": "Intake de e-commerce | CrecyStudio",
     "metaDescription": "Cuéntanos si necesitas una tienda construida, gestionada o arreglada y definimos la contratación adecuada.",
     "kicker": "Intake de e-commerce",
@@ -2552,7 +2553,7 @@
       "welcomeBack": "Bienvenido de nuevo",
       "welcomeBackName": "Bienvenido de nuevo, <em>{name}</em>",
       "emptyBody": "Aún no tienes proyectos activos. Inicia una cotización de sitio web, una auditoría de flujo de trabajo o un intake de e-commerce para empezar.",
-      "summaryBody": "{count, plural, one {Tienes 1 proyecto activo. Los sitios web abren la página, con los sistemas y el e-commerce agrupados debajo.} other {Tienes # proyectos activos. Los sitios web abren la página, con los sistemas y el e-commerce agrupados debajo.}}",
+      "summaryBody": "{count, plural, one {Tienes 1 proyecto.} other {Tienes # proyectos.}}",
       "ctaNewWebsite": "Nueva cotización de sitio",
       "ctaNewOps": "Nueva auditoría de flujo",
       "ctaNewEcom": "Nuevo intake de e-commerce",
@@ -3516,6 +3517,8 @@
     }
   },
   "workFleiko": {
+    "heading": "El copiloto de Fleiko mantiene el control en manos de los gestores de flotas",
+    "proofAlt": "Panel de despacho de Fleiko",
     "metaTitle": "Caso de estudio Fleiko AI Copilot | CrecyStudio",
     "metaDescription": "Cómo construimos un copiloto IA seguro para Fleiko: contexto instantáneo, capa de validación y confirmaciones en dos fases.",
     "back": "Volver al trabajo",
@@ -3566,6 +3569,8 @@
     "closingCtaSecondary": "Ver cómo trabajamos"
   },
   "workProveo": {
+    "heading": "Proveo permite verificar las fotos de cada proyecto",
+    "proofAlt": "Demostración de Proveo con fotos de antes y después de un trabajo de pintura",
     "metaTitle": "Proveo: motor de confianza | CrecyStudio",
     "metaDescription": "Cómo Proveo verifica evidencia fotográfica con visión IA, hashing de procedencia y un motor determinista de insignias.",
     "back": "Volver al trabajo",
@@ -3639,6 +3644,7 @@
     "closingCtaSecondary": "Ver cómo trabajamos"
   },
   "workTechdesk": {
+    "heading": "TechDesk incorpora IA al soporte técnico con revisión humana",
     "metaTitle": "Kocre IT: helpdesk con IA | CrecyStudio",
     "metaDescription": "Cómo Kocre IT combina contexto Ghost Admin, resolución automática de seis condiciones, captura de conocimiento y monitoreo determinista.",
     "back": "Volver al trabajo",

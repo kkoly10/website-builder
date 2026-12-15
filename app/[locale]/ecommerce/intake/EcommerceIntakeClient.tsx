@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { getEcommercePricing } from "@/lib/pricing";
-import ScrollReveal from "@/components/site/ScrollReveal";
+import InquiryHeading from "@/components/site/InquiryHeading";
 
 type EntryPath = "build" | "run" | "fix" | null;
 
@@ -223,61 +223,31 @@ export default function EcommerceIntakeClient() {
     }
   }
 
-  // Style metadata stays per-path and locale-agnostic; visible label and
-  // description come from the dictionary via tPath().
-  const pathStyle = {
-    build: { color: "var(--accent)", bg: "var(--accent-bg)", border: "var(--accent)" },
-    run: { color: "var(--success)", bg: "var(--success-bg)", border: "var(--success)" },
-    fix: { color: "var(--muted)", bg: "var(--paper-2)", border: "var(--rule)" },
-  } as const;
-
   const reviewStep = step === 4;
 
   return (
-    <main className="container productWrap">
-      <ScrollReveal />
-      <div className="ecomIntakeShell">
-        <div className="portalStory heroFadeUp" style={{ paddingBottom: 24 }}>
-          <div className="portalStoryKicker">
-            <span className="portalStoryKickerDot" />
-            {t("kicker")}
-          </div>
-
-          <h1 className="portalStoryHeadline" style={{ fontSize: "clamp(28px, 5vw, 42px)" }}>
-            {step === 0
-              ? t.rich("step0Title", { em: (chunks) => <em>{chunks}</em> })
-              : form.entryPath
-              ? tPath(`${form.entryPath}.label`)
-              : t("fallbackHeadline")}
-          </h1>
-
-          {step === 0 && (
-            <p className="portalStoryBody">{t("step0Subtitle")}</p>
-          )}
-        </div>
-
-        {step > 0 && (
-          <div style={{ height: 3, background: "var(--rule)", borderRadius: 99, marginBottom: 24, overflow: "hidden" }}>
-            <div style={{ width: `${(step / totalSteps) * 100}%`, height: "100%", background: form.entryPath ? pathStyle[form.entryPath].color : "var(--accent)", transition: "width 0.3s ease" }} />
-          </div>
-        )}
-
+    <div className="customerFrame customerFrameForm customerInquiry">
+      <InquiryHeading
+        title={step === 0
+          ? t.rich("step0Title", { em: (chunks) => <em>{chunks}</em> })
+          : form.entryPath ? tPath(`${form.entryPath}.label`) : t("fallbackHeadline")}
+        description={step === 0 ? t("step0Subtitle") : undefined}
+        step={step}
+        total={totalSteps}
+        counter={step > 0 ? t("stepCounter", { current: step, total: totalSteps }) : undefined}
+      />
+      <div>
         {step === 0 && (
-          <div style={{ display: "grid", gap: 12 }}>
-            {PATH_KEYS.map((path) => {
-              const style = pathStyle[path];
-              const selected = form.entryPath === path;
-              return (
-                <button key={path} type="button" onClick={() => selectPath(path)} style={{ display: "grid", gridTemplateColumns: "12px 1fr auto", gap: 16, alignItems: "center", padding: "22px 24px", borderRadius: 16, border: `1px solid ${selected ? style.border : "var(--rule)"}`, background: selected ? style.bg : "var(--paper)", cursor: "pointer", textAlign: "left", transition: "border-color 0.2s, background 0.2s, transform 0.2s" }}>
-                  <div style={{ width: 12, height: 12, borderRadius: "50%", background: style.color, opacity: selected ? 1 : 0.4 }} />
-                  <div>
-                    <div style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 500, color: "var(--ink)", letterSpacing: "-0.02em" }}>{tPath(`${path}.label`)}</div>
-                    <div style={{ fontSize: 14, color: "var(--muted)", marginTop: 4, lineHeight: 1.5 }}>{tPath(`${path}.description`)}</div>
-                  </div>
-                  <div style={{ fontSize: 18, color: style.color, opacity: 0.6 }}>→</div>
-                </button>
-              );
-            })}
+          <div className="customerChoices">
+            {PATH_KEYS.map((path) => (
+              <button key={path} type="button" className="customerChoice" onClick={() => selectPath(path)}>
+                <span>
+                  <strong>{tPath(`${path}.label`)}</strong>
+                  <small>{tPath(`${path}.description`)}</small>
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            ))}
           </div>
         )}
 
@@ -285,17 +255,17 @@ export default function EcommerceIntakeClient() {
           <div className="portalPanel fadeUp">
             <div className="portalPanelHeader"><h2 className="portalPanelTitle">{t("step1.heading")}</h2></div>
             <div style={{ display: "grid", gap: 14 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <div><div className="fieldLabel">{t("step1.businessLabel")}</div><input className="input" value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} placeholder={t("step1.businessPlaceholder")} /></div>
-                <div><div className="fieldLabel">{t("step1.contactLabel")}</div><input className="input" value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} placeholder={t("step1.contactPlaceholder")} /></div>
+              <div className="grid2">
+                <div><label htmlFor="intake-step1-businessLabel" className="fieldLabel">{t("step1.businessLabel")}</label><input id="intake-step1-businessLabel" className="input" value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} placeholder={t("step1.businessPlaceholder")} /></div>
+                <div><label htmlFor="intake-step1-contactLabel" className="fieldLabel">{t("step1.contactLabel")}</label><input id="intake-step1-contactLabel" className="input" value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} placeholder={t("step1.contactPlaceholder")} /></div>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div className="grid2">
                 <div>
-                  <div className="fieldLabel">{t("step1.emailLabel")}</div>
-                  <input className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder={t("step1.emailPlaceholder")} />
+                  <label htmlFor="intake-step1-emailLabel" className="fieldLabel">{t("step1.emailLabel")}</label>
+                  <input id="intake-step1-emailLabel" className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder={t("step1.emailPlaceholder")} />
                   {form.email && <div style={{ fontSize: 11, marginTop: 4, color: emailValid ? "var(--success)" : "var(--accent)" }}>{emailValid ? t("step1.emailValid") : t("step1.emailInvalid")}</div>}
                 </div>
-                <div><div className="fieldLabel">{t("step1.phoneLabel")}</div><input className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={t("step1.phonePlaceholder")} /></div>
+                <div><label htmlFor="intake-step1-phoneLabel" className="fieldLabel">{t("step1.phoneLabel")}</label><input id="intake-step1-phoneLabel" className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder={t("step1.phonePlaceholder")} /></div>
               </div>
               <div>
                 <div className="fieldLabel">{t("step1.decisionMakerLabel")}</div>
@@ -304,7 +274,7 @@ export default function EcommerceIntakeClient() {
                     const active = form.decisionMaker === opt;
                     return (
                       <button key={opt} type="button" onClick={() => setForm({ ...form, decisionMaker: opt })}
-                        style={{ padding: "8px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${active ? "var(--accent)" : "var(--rule)"}`, background: active ? "var(--accent-bg)" : "transparent", color: active ? "var(--accent)" : "var(--muted)", cursor: "pointer", transition: "all 0.15s" }}>
+                        className="customerSelection" aria-pressed={active}>
                         {t(`enums.decisionMaker.${opt}`)}
                       </button>
                     );
@@ -313,10 +283,10 @@ export default function EcommerceIntakeClient() {
               </div>
               {form.entryPath !== "build" && (
                 <>
-                  <div><div className="fieldLabel">{t("step1.storeUrlLabel")}</div><input className="input" value={form.storeUrl} onChange={(e) => setForm({ ...form, storeUrl: e.target.value })} placeholder={t("step1.storeUrlPlaceholder")} /></div>
+                  <div><label htmlFor="intake-step1-storeUrlLabel" className="fieldLabel">{t("step1.storeUrlLabel")}</label><input id="intake-step1-storeUrlLabel" className="input" value={form.storeUrl} onChange={(e) => setForm({ ...form, storeUrl: e.target.value })} placeholder={t("step1.storeUrlPlaceholder")} /></div>
                   <div>
-                    <div className="fieldLabel">{t("step1.platformLabel")}</div>
-                    <select className="select" value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value })}>
+                    <label htmlFor="intake-step1-platformLabel" className="fieldLabel">{t("step1.platformLabel")}</label>
+                    <select id="intake-step1-platformLabel" className="select" value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value })}>
                       <option value="">{t("step1.platformSelect")}</option>
                       {PLATFORMS.filter((p) => p !== "Don't have one yet").map((p) => <option key={p} value={p}>{tEnumPlatforms(p)}</option>)}
                     </select>
@@ -325,8 +295,8 @@ export default function EcommerceIntakeClient() {
               )}
               {form.entryPath === "build" && (
                 <div>
-                  <div className="fieldLabel">{t("step1.preferredPlatformLabel")}</div>
-                  <select className="select" value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value })}>
+                  <label htmlFor="intake-step1-preferredPlatformLabel" className="fieldLabel">{t("step1.preferredPlatformLabel")}</label>
+                  <select id="intake-step1-preferredPlatformLabel" className="select" value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value })}>
                     <option value="">{t("step1.preferredPlatformNotSure")}</option>
                     {PLATFORMS.map((p) => <option key={p} value={p}>{tEnumPlatforms(p)}</option>)}
                   </select>
@@ -346,11 +316,8 @@ export default function EcommerceIntakeClient() {
             <div style={{ display: "grid", gap: 8 }}>
               {serviceConfig.options.map((svc) => {
                 const checked = form.serviceTypes.includes(svc);
-                const accentColor = form.entryPath ? pathStyle[form.entryPath].color : "var(--accent)";
-                const accentBg = form.entryPath ? pathStyle[form.entryPath].bg : "var(--accent-bg)";
-                const accentBorder = form.entryPath ? pathStyle[form.entryPath].border : "var(--accent)";
                 const label = serviceConfig.translator ? serviceConfig.translator(svc) : svc;
-                return <label key={svc} style={{ display: "flex", gap: 10, alignItems: "center", padding: "12px 14px", borderRadius: 10, border: `1px solid ${checked ? accentBorder : "var(--rule)"}`, background: checked ? accentBg : "var(--paper-2)", cursor: "pointer", transition: "all 0.15s" }}><input type="checkbox" checked={checked} onChange={() => toggleList("serviceTypes", svc)} style={{ accentColor }} /><span style={{ fontSize: 14, color: "var(--ink)" }}>{label}</span></label>;
+                return <label key={svc} className="customerCheck"><input type="checkbox" checked={checked} onChange={() => toggleList("serviceTypes", svc)} /><span>{label}</span></label>;
               })}
             </div>
             <div style={{ marginTop: 16 }}>
@@ -358,7 +325,7 @@ export default function EcommerceIntakeClient() {
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
                 {CHANNELS.map((ch) => {
                   const active = form.salesChannels.includes(ch);
-                  return <button key={ch} type="button" onClick={() => toggleList("salesChannels", ch)} style={{ padding: "6px 14px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${active ? "var(--accent)" : "var(--rule)"}`, background: active ? "var(--accent-bg)" : "transparent", color: active ? "var(--accent)" : "var(--muted)", cursor: "pointer", transition: "all 0.15s" }}>{tEnumChannels(ch)}</button>;
+                  return <button key={ch} type="button" onClick={() => toggleList("salesChannels", ch)} className="customerSelection" aria-pressed={active}>{tEnumChannels(ch)}</button>;
                 })}
               </div>
             </div>
@@ -369,7 +336,7 @@ export default function EcommerceIntakeClient() {
           <div className="portalPanel fadeUp">
             <div className="portalPanelHeader"><h2 className="portalPanelTitle">{t("step3Build.heading")}</h2></div>
             <div style={{ display: "grid", gap: 14 }}>
-              <div><div className="fieldLabel">{t("step3Build.skuLabel")}</div><input className="input" value={form.skuCount} onChange={(e) => setForm({ ...form, skuCount: e.target.value })} placeholder={t("step3Build.skuPlaceholder")} /></div>
+              <div><label htmlFor="intake-step3Build-skuLabel" className="fieldLabel">{t("step3Build.skuLabel")}</label><input id="intake-step3Build-skuLabel" className="input" value={form.skuCount} onChange={(e) => setForm({ ...form, skuCount: e.target.value })} placeholder={t("step3Build.skuPlaceholder")} /></div>
               <div>
                 <div className="fieldLabel">{t("step3Build.contentSourceLabel")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
@@ -377,22 +344,22 @@ export default function EcommerceIntakeClient() {
                     const active = form.contentSource === opt;
                     return (
                       <button key={opt} type="button" onClick={() => setForm({ ...form, contentSource: opt })}
-                        style={{ padding: "8px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${active ? "var(--accent)" : "var(--rule)"}`, background: active ? "var(--accent-bg)" : "transparent", color: active ? "var(--accent)" : "var(--muted)", cursor: "pointer", transition: "all 0.15s" }}>
+                        className="customerSelection" aria-pressed={active}>
                         {t(`enums.contentSource.${opt}`)}
                       </button>
                     );
                   })}
                 </div>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <div><div className="fieldLabel">{t("step3Build.budgetLabel")}</div><input className="input" value={form.budgetRange} onChange={(e) => setForm({ ...form, budgetRange: e.target.value })} placeholder={t("step3Build.budgetPlaceholder")} /></div>
-                <div><div className="fieldLabel">{t("step3Build.timelineLabel")}</div><input className="input" value={form.timeline} onChange={(e) => setForm({ ...form, timeline: e.target.value })} placeholder={t("step3Build.timelinePlaceholder")} /></div>
+              <div className="grid2">
+                <div><label htmlFor="intake-step3Build-budgetLabel" className="fieldLabel">{t("step3Build.budgetLabel")}</label><input id="intake-step3Build-budgetLabel" className="input" value={form.budgetRange} onChange={(e) => setForm({ ...form, budgetRange: e.target.value })} placeholder={t("step3Build.budgetPlaceholder")} /></div>
+                <div><label htmlFor="intake-step3Build-timelineLabel" className="fieldLabel">{t("step3Build.timelineLabel")}</label><input id="intake-step3Build-timelineLabel" className="input" value={form.timeline} onChange={(e) => setForm({ ...form, timeline: e.target.value })} placeholder={t("step3Build.timelinePlaceholder")} /></div>
               </div>
               <div>
-                <div className="fieldLabel">{t("step3.budgetFlexibilityLabel")}</div>
-                <input className="input" value={form.budgetFlexibility} onChange={(e) => setForm({ ...form, budgetFlexibility: e.target.value })} placeholder={t("step3.budgetFlexibilityPlaceholder")} />
+                <label htmlFor="intake-step3-budgetFlexibilityLabel" className="fieldLabel">{t("step3.budgetFlexibilityLabel")}</label>
+                <input id="intake-step3-budgetFlexibilityLabel" className="input" value={form.budgetFlexibility} onChange={(e) => setForm({ ...form, budgetFlexibility: e.target.value })} placeholder={t("step3.budgetFlexibilityPlaceholder")} />
               </div>
-              <div><div className="fieldLabel">{t("step3Build.notesLabel")}</div><textarea className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t("step3Build.notesPlaceholder")} /></div>
+              <div><label htmlFor="intake-step3Build-notesLabel" className="fieldLabel">{t("step3Build.notesLabel")}</label><textarea id="intake-step3Build-notesLabel" className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t("step3Build.notesPlaceholder")} /></div>
               <div>
                 <div className="fieldLabel">{t("step3.complianceLabel")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
@@ -400,7 +367,7 @@ export default function EcommerceIntakeClient() {
                     const active = form.compliance.includes(opt);
                     return (
                       <button key={opt} type="button" onClick={() => toggleList("compliance", opt)}
-                        style={{ padding: "8px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${active ? "var(--accent)" : "var(--rule)"}`, background: active ? "var(--accent-bg)" : "transparent", color: active ? "var(--accent)" : "var(--muted)", cursor: "pointer", transition: "all 0.15s" }}>
+                        className="customerSelection" aria-pressed={active}>
                         {t(`enums.compliance.${opt}`)}
                       </button>
                     );
@@ -415,11 +382,11 @@ export default function EcommerceIntakeClient() {
           <div className="portalPanel fadeUp">
             <div className="portalPanelHeader"><h2 className="portalPanelTitle">{t("step3Other.heading")}</h2></div>
             <div style={{ display: "grid", gap: 14 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <div><div className="fieldLabel">{t("step3Other.monthlyOrdersLabel")}</div><input className="input" value={form.monthlyOrders} onChange={(e) => setForm({ ...form, monthlyOrders: e.target.value })} placeholder={t("step3Other.monthlyOrdersPlaceholder")} /></div>
-                <div><div className="fieldLabel">{t("step3Other.peakLabel")}</div><input className="input" value={form.peakOrders} onChange={(e) => setForm({ ...form, peakOrders: e.target.value })} placeholder={t("step3Other.peakPlaceholder")} /></div>
+              <div className="grid2">
+                <div><label htmlFor="intake-step3Other-monthlyOrdersLabel" className="fieldLabel">{t("step3Other.monthlyOrdersLabel")}</label><input id="intake-step3Other-monthlyOrdersLabel" className="input" value={form.monthlyOrders} onChange={(e) => setForm({ ...form, monthlyOrders: e.target.value })} placeholder={t("step3Other.monthlyOrdersPlaceholder")} /></div>
+                <div><label htmlFor="intake-step3Other-peakLabel" className="fieldLabel">{t("step3Other.peakLabel")}</label><input id="intake-step3Other-peakLabel" className="input" value={form.peakOrders} onChange={(e) => setForm({ ...form, peakOrders: e.target.value })} placeholder={t("step3Other.peakPlaceholder")} /></div>
               </div>
-              <div><div className="fieldLabel">{t("step3Other.skuLabel")}</div><input className="input" value={form.skuCount} onChange={(e) => setForm({ ...form, skuCount: e.target.value })} placeholder={t("step3Other.skuPlaceholder")} /></div>
+              <div><label htmlFor="intake-step3Other-skuLabel" className="fieldLabel">{t("step3Other.skuLabel")}</label><input id="intake-step3Other-skuLabel" className="input" value={form.skuCount} onChange={(e) => setForm({ ...form, skuCount: e.target.value })} placeholder={t("step3Other.skuPlaceholder")} /></div>
               <div>
                 <div className="fieldLabel">{t("step3Other.migrationLabel")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
@@ -427,22 +394,22 @@ export default function EcommerceIntakeClient() {
                     const active = form.migrationScope.includes(opt);
                     return (
                       <button key={opt} type="button" onClick={() => toggleList("migrationScope", opt)}
-                        style={{ padding: "8px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${active ? "var(--accent)" : "var(--rule)"}`, background: active ? "var(--accent-bg)" : "transparent", color: active ? "var(--accent)" : "var(--muted)", cursor: "pointer", transition: "all 0.15s" }}>
+                        className="customerSelection" aria-pressed={active}>
                         {t(`enums.migration.${opt}`)}
                       </button>
                     );
                   })}
                 </div>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                <div><div className="fieldLabel">{t("step3Other.budgetLabel")}</div><input className="input" value={form.budgetRange} onChange={(e) => setForm({ ...form, budgetRange: e.target.value })} placeholder={t("step3Other.budgetPlaceholder")} /></div>
-                <div><div className="fieldLabel">{t("step3Other.timelineLabel")}</div><input className="input" value={form.timeline} onChange={(e) => setForm({ ...form, timeline: e.target.value })} placeholder={t("step3Other.timelinePlaceholder")} /></div>
+              <div className="grid2">
+                <div><label htmlFor="intake-step3Other-budgetLabel" className="fieldLabel">{t("step3Other.budgetLabel")}</label><input id="intake-step3Other-budgetLabel" className="input" value={form.budgetRange} onChange={(e) => setForm({ ...form, budgetRange: e.target.value })} placeholder={t("step3Other.budgetPlaceholder")} /></div>
+                <div><label htmlFor="intake-step3Other-timelineLabel" className="fieldLabel">{t("step3Other.timelineLabel")}</label><input id="intake-step3Other-timelineLabel" className="input" value={form.timeline} onChange={(e) => setForm({ ...form, timeline: e.target.value })} placeholder={t("step3Other.timelinePlaceholder")} /></div>
               </div>
               <div>
-                <div className="fieldLabel">{t("step3.budgetFlexibilityLabel")}</div>
-                <input className="input" value={form.budgetFlexibility} onChange={(e) => setForm({ ...form, budgetFlexibility: e.target.value })} placeholder={t("step3.budgetFlexibilityPlaceholder")} />
+                <label htmlFor="intake-step3-budgetFlexibilityLabel" className="fieldLabel">{t("step3.budgetFlexibilityLabel")}</label>
+                <input id="intake-step3-budgetFlexibilityLabel" className="input" value={form.budgetFlexibility} onChange={(e) => setForm({ ...form, budgetFlexibility: e.target.value })} placeholder={t("step3.budgetFlexibilityPlaceholder")} />
               </div>
-              <div><div className="fieldLabel">{t("step3Other.notesLabel")}</div><textarea className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t("step3Other.notesPlaceholder")} /></div>
+              <div><label htmlFor="intake-step3Other-notesLabel" className="fieldLabel">{t("step3Other.notesLabel")}</label><textarea id="intake-step3Other-notesLabel" className="textarea" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t("step3Other.notesPlaceholder")} /></div>
               <div>
                 <div className="fieldLabel">{t("step3.complianceLabel")}</div>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
@@ -450,7 +417,7 @@ export default function EcommerceIntakeClient() {
                     const active = form.compliance.includes(opt);
                     return (
                       <button key={opt} type="button" onClick={() => toggleList("compliance", opt)}
-                        style={{ padding: "8px 16px", borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${active ? "var(--accent)" : "var(--rule)"}`, background: active ? "var(--accent-bg)" : "transparent", color: active ? "var(--accent)" : "var(--muted)", cursor: "pointer", transition: "all 0.15s" }}>
+                        className="customerSelection" aria-pressed={active}>
                         {t(`enums.compliance.${opt}`)}
                       </button>
                     );
@@ -464,7 +431,6 @@ export default function EcommerceIntakeClient() {
         {reviewStep && (
           <div className="portalPanel fadeUp">
             <div className="portalPanelHeader"><h2 className="portalPanelTitle">{t("review.heading")}</h2></div>
-            {form.entryPath && <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderRadius: 12, border: `1px solid ${pathStyle[form.entryPath].border}`, background: pathStyle[form.entryPath].bg, marginBottom: 16 }}><div style={{ width: 10, height: 10, borderRadius: "50%", background: pathStyle[form.entryPath].color }} /><span style={{ fontSize: 14, fontWeight: 600, color: pathStyle[form.entryPath].color }}>{tPath(`${form.entryPath}.label`)}</span></div>}
 
             <div style={{ border: "1px solid color-mix(in srgb, var(--accent) 28%, var(--paper))", background: "var(--accent-bg)", borderRadius: 12, padding: 14, marginBottom: 16 }}>
               <div className="smallNote">{t("review.recommendedLane")}</div>
@@ -519,7 +485,7 @@ export default function EcommerceIntakeClient() {
 
         {step > 0 && <div className="smallNote ecomIntakeDraftNote">{t("draftNote")}</div>}
       </div>
-    </main>
+    </div>
   );
 }
 

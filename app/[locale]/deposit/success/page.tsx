@@ -1,3 +1,4 @@
+import CustomerHeading from "@/components/site/CustomerHeading";
 import { getTranslations } from "next-intl/server";
 import { ensureCustomerPortalForQuoteId, markDepositPaidForQuoteId } from "@/lib/customerPortal";
 import { confirmEcommerceDepositPayment, confirmOpsDepositPayment } from "@/lib/depositPayments";
@@ -56,16 +57,15 @@ async function confirmWebsiteQuotePayment(session: any, quoteId: string) {
 
 type LaneLabelKey = "ops" | "ecommerce" | "website" | "project";
 
-export default async function DepositSuccessPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function DepositSuccessPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const t = await getTranslations("depositSuccess");
-  const sessionId = pick(searchParams, "session_id").trim();
+  const sessionId = pick(await searchParams, "session_id").trim();
 
   if (!sessionId) {
     return (
-      <main className="container" style={{ padding: "48px 0 80px" }}>
-        <h1 className="h1">{t("statusLabel")}</h1>
-        <p className="p">{t("missingSession")}</p>
-      </main>
+      <div className="customerFrame customerFrameForm">
+        <CustomerHeading title={t("statusLabel")} description={t("missingSession")} />
+      </div>
     );
   }
 
@@ -93,8 +93,6 @@ export default async function DepositSuccessPage({ searchParams }: { searchParam
         .from("stripe_processed_sessions")
         .insert({ session_id: session.id, source: "success_page" });
       const claimedHere = !claimError;
-      const collided =
-        !!claimError && String((claimError as any)?.code || "") === "23505";
 
       try {
         if (lane === "automation" && opsIntakeId) {
@@ -153,9 +151,7 @@ export default async function DepositSuccessPage({ searchParams }: { searchParam
           .eq("session_id", session.id);
       }
 
-      message = collided
-        ? `${t("depositReceived")} ✅`
-        : `${t("depositReceived")} ✅`;
+      message = t("depositReceived");
     } else {
       message = t("notCompleted");
     }
@@ -167,27 +163,12 @@ export default async function DepositSuccessPage({ searchParams }: { searchParam
   }
 
   return (
-    <main className="container" style={{ padding: "48px 0 80px" }}>
-      <div className="kicker">
-        <span className="kickerDot" aria-hidden="true" />
-        CrecyStudio • Deposit
+    <div className="customerFrame customerFrameForm">
+      <CustomerHeading title={paid ? t("h1") : t("statusLabel")} description={message}
+        meta={t(`laneLabel.${labelKey}`)} />
+      <div className="customerActions">
+        <a className="btn btnPrimary" href={backHref}>{t("returnToWorkspace")}</a>
       </div>
-
-      <div style={{ height: 12 }} />
-
-      <h1 className="h1">{paid ? t("h1") : t("statusLabel")}</h1>
-      <p className="p" style={{ maxWidth: 900, marginTop: 10 }}>
-        {message}
-      </p>
-      <p className="smallNote" style={{ marginTop: 10 }}>
-        {t(`laneLabel.${labelKey}`)}
-      </p>
-
-      <div style={{ height: 18 }} />
-
-      <a className="btn btnPrimary" href={backHref}>
-        {t("returnToWorkspace")}
-      </a>
-    </main>
+    </div>
   );
 }
