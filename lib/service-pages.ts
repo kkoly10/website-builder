@@ -979,9 +979,9 @@ const customWebAppsData: Partial<Record<Locale, ServiceData>> = {};
 
 customWebAppsData.en = {
   eyebrow: "Custom web apps",
-  title: "When a website isn't enough, we build the system that runs the business.",
+  title: "Custom web apps for the way you work.",
   intro:
-    "CrecyStudio builds custom software for businesses that have outgrown spreadsheets, disconnected tools, or off-the-shelf limits. Product strategy, architecture, implementation, launch, and handoff are handled as one system.",
+    "We build portals, dashboards, and internal tools for teams that have outgrown spreadsheets and disconnected software. We take projects from discovery through launch and handoff.",
   heroStats: [
     "Discovery sprint from $2,500",
     "MVP from $18K",

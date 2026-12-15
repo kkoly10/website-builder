@@ -459,9 +459,7 @@
     },
     "workInView": {
       "hero": {
-        "label": "Estudio digital independiente / Virginia, EE. UU.",
-        "line1": "Trabajo que",
-        "line2": "tiene que funcionar.",
+        "title": "Software a medida para sus operaciones.",
         "body": "Sitios web, productos SaaS y sistemas con IA diseñados y desarrollados para respaldar operaciones empresariales reales.",
         "workCta": "Ver trabajos seleccionados",
         "projectCta": "Iniciar un proyecto"
@@ -491,7 +489,7 @@
       },
       "work": {
         "label": "01 / Trabajo seleccionado",
-        "title": "Productos construidos para operaciones reales.",
+        "title": "Proyectos seleccionados",
         "body": "Desde operaciones de renta y entrega el mismo día hasta e-commerce y gestión de flotas, estos productos muestran cómo CrecyStudio convierte workflows complejos en software claro y confiable.",
         "disclosure": "Diseñados, desarrollados, lanzados y mantenidos por CrecyStudio."
       },
@@ -532,7 +530,7 @@
       },
       "capabilities": {
         "label": "02 / Capacidades",
-        "title": "Lo que demuestra el trabajo.",
+        "title": "Qué desarrollamos",
         "websites": {
           "title": "Sitios web",
           "body": "Sitios de marketing confiables que explican la oferta y llevan a la siguiente acción.",
@@ -563,7 +561,7 @@
         "imageAlt": "Vista previa del espacio de cliente de CrecyStudio"
       },
       "process": {
-        "label": "04 / Proceso",
+        "label": "Cómo trabajamos",
         "define": {
           "title": "Definir",
           "body": "Aclarar el problema, el usuario, el alcance y la condición de éxito antes de ampliar el trabajo."
@@ -2996,7 +2994,7 @@
     "metaDescription": "Cuéntenos qué está construyendo. Definimos el compromiso correcto — sprint de descubrimiento, MVP o sistema completo — y agendamos una llamada para repasar los detalles.",
     "kicker": "Aplicación web personalizada",
     "title": "Cuéntenos sobre su proyecto.",
-    "stepCounter": "Paso {current} de {total} — {stepTitle}",
+    "stepCounter": "Paso {current} de {total}",
     "stepTitles": {
       "1": "Su proyecto",
       "2": "Contexto",
@@ -3007,7 +3005,7 @@
       "heading": "¿Qué está construyendo?",
       "descriptionLabel": "Describa el proyecto *",
       "descriptionPlaceholder": "p. ej. Un portal para nuestros técnicos de campo para registrar trabajos, subir fotos y cobrar sin llamar a la oficina.",
-      "descriptionHint": "Denos un poco más de detalle — al menos una o dos frases.",
+      "descriptionHint": "Describa lo que debe hacer la aplicación con al menos {minimum} caracteres.",
       "companyLabel": "Empresa / Organización *",
       "companyPlaceholder": "Empresa Acme",
       "contactLabel": "Su nombre *",

@@ -459,9 +459,7 @@
     },
     "workInView": {
       "hero": {
-        "label": "Independent digital product studio / Virginia, USA",
-        "line1": "Work that",
-        "line2": "has to work.",
+        "title": "Custom software for business operations.",
         "body": "Websites, SaaS products, and AI-enabled systems designed and engineered to support real business operations.",
         "workCta": "See selected work",
         "projectCta": "Start a project"
@@ -491,7 +489,7 @@
       },
       "work": {
         "label": "01 / Selected work",
-        "title": "Products built for real operations.",
+        "title": "Selected work",
         "body": "From rental operations and same-day delivery to e-commerce and fleet management, these products show how CrecyStudio turns complex workflows into clear, dependable software.",
         "disclosure": "Designed, engineered, launched, and maintained by CrecyStudio."
       },
@@ -532,7 +530,7 @@
       },
       "capabilities": {
         "label": "02 / Capabilities",
-        "title": "What the work demonstrates.",
+        "title": "What we build",
         "websites": {
           "title": "Websites",
           "body": "High-trust marketing sites that explain the offer and move people toward the next action.",
@@ -563,7 +561,7 @@
         "imageAlt": "CrecyStudio client workspace preview"
       },
       "process": {
-        "label": "04 / Process",
+        "label": "How we work",
         "define": {
           "title": "Define",
           "body": "Get the problem, user, scope, and success condition clear before work expands."
@@ -2996,7 +2994,7 @@
     "metaDescription": "Tell us what you're building. We'll scope the right engagement — discovery sprint, MVP, or full system — and schedule a call to walk through the details.",
     "kicker": "Custom Web App",
     "title": "Tell us about your project.",
-    "stepCounter": "Step {current} of {total} — {stepTitle}",
+    "stepCounter": "Step {current} of {total}",
     "stepTitles": {
       "1": "Your Project",
       "2": "Context",
@@ -3007,7 +3005,7 @@
       "heading": "What are you building?",
       "descriptionLabel": "Describe the project *",
       "descriptionPlaceholder": "e.g. A portal for our field technicians to log jobs, upload photos, and get paid without calling the office.",
-      "descriptionHint": "Give us a bit more detail — at least a sentence or two.",
+      "descriptionHint": "Use at least {minimum} characters to describe what the app should do.",
       "companyLabel": "Company / Organization *",
       "companyPlaceholder": "Acme Services",
       "contactLabel": "Your Name *",

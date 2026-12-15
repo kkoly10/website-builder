@@ -70,6 +70,13 @@ export type ServicePageProps = {
   eyebrow: string;
   title: string;
   intro: string;
+  heroImage?: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+  };
   heroStats: string[];
   primaryCta: CTA;
   secondaryCta: CTA;
@@ -120,9 +127,9 @@ export type ServicePageProps = {
 };
 
 export default function ServicePage({
-  eyebrow,
   title,
   intro,
+  heroImage,
   heroStats,
   primaryCta,
   secondaryCta,
@@ -205,39 +212,40 @@ export default function ServicePage({
   };
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
       />
       <section className={styles.hero}>
         <div className="container">
-          {/*
-            Two columns: headline left, intro and CTAs right. Single-column
-            put a 6rem headline capped at 13ch on the left and left the whole
-            right half of a 1440px viewport empty, so a long service title
-            ("A website that makes people trust your business before they even
-            call you.") ran to four lines of 96px type and pushed the CTAs
-            below the fold. Collapses to one column at 940px.
-          */}
-          <div className={styles.heroInner}>
+          <div className={heroImage ? styles.heroWithImage : undefined}>
             <div className={styles.heroLead}>
-              <p className={styles.eyebrow}>{eyebrow}</p>
               <h1 className={styles.heroTitle}>{title}</h1>
-            </div>
-
-            <div className={styles.heroSupport}>
               <p className={styles.heroIntro}>{intro}</p>
 
               <div className={styles.heroActions}>
-                <Link href={primaryCtaHref} className={styles.primaryButton}>
+                <Link href={primaryCtaHref} className="btn btnPrimary">
                   {primaryCta.label}
                 </Link>
-                <Link href={secondaryCta.href} className={styles.secondaryButton}>
+                <Link href={secondaryCta.href} className={styles.textLink}>
                   {secondaryCta.label}
                 </Link>
               </div>
             </div>
+            {heroImage && (
+              <figure className={styles.heroImage}>
+                <Image
+                  src={heroImage.src}
+                  alt={heroImage.alt}
+                  width={heroImage.width}
+                  height={heroImage.height}
+                  sizes="(max-width: 800px) 92vw, 45vw"
+                  loading="eager"
+                />
+                <figcaption>{heroImage.caption}</figcaption>
+              </figure>
+            )}
           </div>
         </div>
       </section>
@@ -255,19 +263,14 @@ export default function ServicePage({
       <section className={styles.section}>
         <div className={`container ${styles.fitSplit}`}>
           <article className={styles.fitCard}>
-            <p className={styles.sectionLabel}>{t("goodFit")}</p>
             <h2 className={styles.sectionTitle}>{whoItsForTitle}</h2>
             <ul className={styles.markerList}>
               {whoItsFor.map((item) => (
-                <li key={item}>
-                  <span>+</span>
-                  <p>{item}</p>
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
 
             <div className={styles.fitNote}>
-              <p className={styles.fitNoteLabel}>{t("bestFit")}</p>
               <h3>{bestFitTitle}</h3>
               <ul className={styles.noteList}>
                 {bestFit.map((item) => (
@@ -278,14 +281,10 @@ export default function ServicePage({
           </article>
 
           <article className={styles.notFitCard}>
-            <p className={styles.sectionLabel}>{t("notFirstMove")}</p>
             <h2 className={styles.sectionTitle}>{notFitTitle}</h2>
             <ul className={styles.markerList}>
               {notFit.map((item) => (
-                <li key={item}>
-                  <span>-</span>
-                  <p>{item}</p>
-                </li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </article>
@@ -295,25 +294,18 @@ export default function ServicePage({
       <section className={styles.section}>
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>{t("problemsLabel")}</p>
             <h2 className={styles.sectionTitle}>{problemsTitle}</h2>
           </div>
 
-          <div className={styles.problemGrid}>
-            {problems.map((item, index) => (
-              <article key={item} className={styles.problemCard}>
-                <p className={styles.problemIndex}>0{index + 1}</p>
-                <p>{item}</p>
-              </article>
-            ))}
-          </div>
+          <ul className={styles.problemGrid}>
+            {problems.map((item) => <li key={item}>{item}</li>)}
+          </ul>
         </div>
       </section>
 
       <section className={styles.section}>
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>{t("whatYouGet")}</p>
             <h2 className={styles.sectionTitle}>{includesTitle}</h2>
           </div>
 
@@ -336,7 +328,6 @@ export default function ServicePage({
         <section className={styles.section}>
           <div className="container">
             <div className={styles.sectionHead}>
-              <p className={styles.sectionLabel}>{proof.label}</p>
               <h2 className={styles.sectionTitle}>{proof.title}</h2>
               <p className={styles.sectionIntro}>{proof.intro}</p>
             </div>
@@ -353,12 +344,11 @@ export default function ServicePage({
         </section>
       )}
 
-      <section className={styles.processBand}>
+      <section className={`${styles.section} ${styles.processBand}`}>
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.darkLabel}>{t("processLabel")}</p>
-            <h2 className={styles.darkTitle}>{processTitle}</h2>
-            <p className={styles.darkIntro}>{processIntro}</p>
+            <h2 className={styles.sectionTitle}>{processTitle}</h2>
+            <p className={styles.sectionIntro}>{processIntro}</p>
           </div>
 
           <div className={styles.processGrid}>
@@ -376,7 +366,6 @@ export default function ServicePage({
       <section className={`${styles.section} ${styles.pricingSection}`}>
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>{t("pricingLabel")}</p>
             <h2 className={styles.sectionTitle}>{pricingTitle}</h2>
             <p className={styles.sectionIntro}>{pricingIntro}</p>
           </div>
@@ -399,7 +388,6 @@ export default function ServicePage({
       <section className={styles.section}>
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.sectionLabel}>{t("faqLabel")}</p>
             <h2 className={styles.sectionTitle}>{faqTitle}</h2>
           </div>
 
@@ -438,15 +426,14 @@ export default function ServicePage({
       <section className={styles.section}>
         <div className="container">
           <div className={styles.finalCard}>
-            <p className={styles.sectionLabel}>{t("readyToMove")}</p>
-            <h2 className={styles.finalTitle}>{finalTitle}</h2>
+            <h2 className={styles.sectionTitle}>{finalTitle}</h2>
             <p className={styles.sectionIntro}>{finalText}</p>
 
             <div className={styles.heroActions}>
-              <Link href={finalPrimaryCtaHref} className={styles.primaryButton}>
+              <Link href={finalPrimaryCtaHref} className="btn btnPrimary">
                 {finalPrimaryCta.label}
               </Link>
-              <Link href={finalSecondaryCta.href} className={styles.secondaryButton}>
+              <Link href={finalSecondaryCta.href} className={styles.textLink}>
                 {finalSecondaryCta.label}
               </Link>
             </div>
@@ -459,7 +446,7 @@ export default function ServicePage({
 
       <section className={styles.alsoStrip}>
         <div className={`container ${styles.alsoGrid}`}>
-          <p className={styles.sectionLabel}>{t("alsoOffered")}</p>
+          <h2 className={styles.sectionTitle}>{t("alsoOffered")}</h2>
           <div className={styles.crossLinks}>
             {crossLinks.map((link) => (
               <article key={link.href} className={styles.crossLinkCard}>
@@ -471,6 +458,6 @@ export default function ServicePage({
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

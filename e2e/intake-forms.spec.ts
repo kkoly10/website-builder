@@ -146,7 +146,7 @@ test("Portal intake — end to end", async ({ page }) => {
 
 test("Custom app intake — end to end", async ({ page }) => {
   await page.goto("/custom-app-intake");
-  await expect(page.locator("h2").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "What are you building?" })).toBeVisible();
 
   // Step 1 — Project Description, Company, Contact
   const descArea = page.locator("textarea").first();
@@ -165,6 +165,7 @@ test("Custom app intake — end to end", async ({ page }) => {
   await clickNext(page);
 
   // Step 2 — Context (current solution, integrations)
+  await expect(page.getByRole("heading", { level: 1, name: "A bit more context." })).toBeFocused();
   const solutionArea = page.locator("textarea").first();
   if (await solutionArea.isVisible()) {
     await solutionArea.fill("Currently tracking everything in spreadsheets — no real system in place.");

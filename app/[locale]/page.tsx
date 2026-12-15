@@ -32,39 +32,31 @@ export async function generateMetadata({
 const PROJECTS = [
   {
     key: "korent",
-    number: "01",
     href: "https://korent.app",
     image: "/work-in-view/korent-dashboard.jpg",
     width: 1440,
     height: 889,
-    className: "projectCrecyos",
   },
   {
     key: "couranr",
-    number: "02",
     href: "https://couranr.com",
     image: "/work-in-view/couranr-business.jpg",
     width: 1440,
     height: 1000,
-    className: "projectProveo",
   },
   {
     key: "couranrmarket",
-    number: "03",
     href: "https://couranrmarket.com",
     image: "/work-in-view/couranr-market.jpg",
     width: 1440,
     height: 1000,
-    className: "projectKocre",
   },
   {
     key: "fleiko",
-    number: "04",
     href: "https://fleiko.com",
     image: "/work-in-view/fleiko-dispatch.jpg",
     width: 1440,
     height: 810,
-    className: "projectFleiko",
   },
 ] as const;
 
@@ -88,226 +80,170 @@ export default async function Home({
 
 function HomeContent() {
   const t = useTranslations("home");
+  const featured = PROJECTS[0];
 
   return (
-    <div
-      className={["workInViewHome", styles.workInViewPage].join(" ")}
-    >
-      <header className={styles.hero}>
-        <div className={styles.heroGrid}>
-          <div className={styles.heroCopy}>
-            <p className={styles.kicker}>{t("workInView.hero.label")}</p>
-            <h1 className={styles.heroTitle}>
-              <span>{t("workInView.hero.line1")}</span>
-              <span className={styles.heroAccent}>{t("workInView.hero.line2")}</span>
+    <div className={`workInViewHome ${styles.page}`}>
+      <section className={styles.hero} aria-labelledby="studio-title">
+        <div className={`container ${styles.heroGrid}`}>
+          <div>
+            <h1 className={styles.heroTitle} id="studio-title">
+              {t("workInView.hero.title")}
             </h1>
             <p className={styles.heroLead}>{t("workInView.hero.body")}</p>
             <div className={styles.heroActions}>
-              <a className={[styles.action, styles.actionAccent].join(" ")} href="#work">
-                <span>{t("workInView.hero.workCta")}</span>
-                <span aria-hidden>↓</span>
-              </a>
               <TrackLink
                 href="/build/intro"
                 event="cta_home_work_in_view_start"
-                className={styles.action}
+                className="btn btnPrimary"
               >
-                <span>{t("workInView.hero.projectCta")}</span>
-                <span aria-hidden>↗</span>
+                {t("workInView.hero.projectCta")}
               </TrackLink>
+              <a className={styles.textLink} href="#work">
+                {t("workInView.hero.workCta")} <span aria-hidden="true">↓</span>
+              </a>
             </div>
           </div>
 
-          <aside className={styles.heroIndex} aria-label={t("workInView.index.aria")}>
-            <div className={styles.indexHead}>
-              <span>{t("workInView.index.label")}</span>
-              <span>2024—26</span>
-            </div>
-            {PROJECTS.map((project) => (
-              <a
-                key={project.key}
-                href={"#" + project.key}
-                className={styles.indexRow}
-              >
-                <span className={styles.indexNum}>{project.number}</span>
-                <Image
-                  className={styles.indexThumb}
-                  src={project.image}
-                  alt=""
-                  width={74}
-                  height={48}
-                  sizes="74px"
-                />
-                <span className={styles.indexCopy}>
-                  <span className={styles.indexName}>
-                    {t("workInView.projects." + project.key + ".name")}
-                  </span>
-                  <span className={styles.indexDesc}>
-                    {t("workInView.projects." + project.key + ".short")}
-                  </span>
-                </span>
-                <span className={styles.indexStatus}>
-                  {t("workInView.index.live")} <span aria-hidden>↗</span>
-                </span>
-              </a>
-            ))}
-          </aside>
-        </div>
-
-        <div className={styles.evidenceStrip}>
-          {(["software", "web", "ai", "workspace"] as const).map((key) => (
-            <div key={key} className={styles.evidence}>
-              <strong>{t("workInView.evidence." + key + ".title")}</strong>
-              <span>{t("workInView.evidence." + key + ".body")}</span>
-            </div>
-          ))}
-        </div>
-      </header>
-
-      <section id="work" className={styles.workIntro}>
-        <p className={styles.sectionMarker}>{t("workInView.work.label")}</p>
-        <div className={styles.workIntroCopy}>
-          <h2>{t("workInView.work.title")}</h2>
-          <p className={styles.workIntroBody}>{t("workInView.work.body")}</p>
-          <p className={styles.disclosure}>{t("workInView.work.disclosure")}</p>
+          <figure className={styles.heroPreview}>
+            <Image
+              src={featured.image}
+              alt={t(`workInView.projects.${featured.key}.imageAlt`)}
+              width={featured.width}
+              height={featured.height}
+              sizes="(max-width: 800px) 92vw, (max-width: 1440px) 46vw, 650px"
+              loading="eager"
+              className={styles.screenshot}
+            />
+            <figcaption>
+              <strong>{t(`workInView.projects.${featured.key}.short`)}</strong>
+              <span>{t(`workInView.projects.${featured.key}.visualLabel`)}</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      {PROJECTS.map((project) => (
-        <section
-          id={project.key}
-          key={project.key}
-          className={[styles.project, styles[project.className]].join(" ")}
-        >
-          <div className={styles.projectInner}>
-            <div className={styles.projectCaption}>
-              <span className={styles.projectNumber}>{project.number}</span>
-              <h2>{t("workInView.projects." + project.key + ".name")}</h2>
-              <p className={styles.projectBody}>
-                {t("workInView.projects." + project.key + ".body")}
-              </p>
-              <div className={styles.projectBottom}>
-                <p className={styles.ownership}>
-                  {t("workInView.projects." + project.key + ".ownership")}
-                </p>
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.projectLink}
-                >
-                  {t("workInView.projects.open")} <span aria-hidden>↗</span>
-                </a>
-              </div>
-            </div>
-
-            <figure className={styles.projectVisual}>
-              <figcaption>
-                {t("workInView.projects." + project.key + ".visualLabel")}
-              </figcaption>
-              <Image
-                src={project.image}
-                alt={t("workInView.projects." + project.key + ".imageAlt")}
-                width={project.width}
-                height={project.height}
-                sizes="(max-width: 760px) 100vw, (max-width: 1200px) 68vw, 900px"
-                className={styles.projectImage}
-              />
-            </figure>
-          </div>
-        </section>
-      ))}
-
-      <section id="capabilities" className={styles.capabilities}>
-        <div className={styles.capabilitiesHead}>
-          <p className={styles.sectionMarker}>{t("workInView.capabilities.label")}</p>
-          <h2>{t("workInView.capabilities.title")}</h2>
+      <section id="work" className={`container ${styles.section}`}>
+        <div className={styles.sectionIntro}>
+          <h2 className={styles.sectionTitle}>{t("workInView.work.title")}</h2>
+          <p>{t("workInView.work.body")}</p>
+          <p className={styles.caption}>{t("workInView.work.disclosure")}</p>
         </div>
+        <div className={styles.projects}>
+          {PROJECTS.map((project) => (
+            <article key={project.key} id={project.key} className={styles.project}>
+              <figure>
+                <div className={styles.projectImage}>
+                  <Image
+                    src={project.image}
+                    alt={t(`workInView.projects.${project.key}.imageAlt`)}
+                    width={project.width}
+                    height={project.height}
+                    sizes="(max-width: 700px) 92vw, (max-width: 1440px) 45vw, 650px"
+                    className={styles.screenshot}
+                  />
+                </div>
+                <figcaption className={styles.caption}>
+                  {t(`workInView.projects.${project.key}.visualLabel`)}
+                </figcaption>
+              </figure>
+              <h3>{t(`workInView.projects.${project.key}.name`)}</h3>
+              <p>{t(`workInView.projects.${project.key}.body`)}</p>
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.textLink}
+              >
+                {t("workInView.projects.open")} <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
 
-        <div className={styles.capabilityRows}>
+      <section id="capabilities" className={`container ${styles.section}`}>
+        <h2 className={styles.sectionTitle}>{t("workInView.capabilities.title")}</h2>
+        <div className={styles.capabilities}>
           {CAPABILITIES.map((item) => (
             <TrackLink
               key={item.key}
               href={item.href}
               event={item.event}
-              className={styles.capabilityRow}
+              className={styles.capability}
             >
               <span className={styles.capabilityTitle}>
                 {t("workInView.capabilities." + item.key + ".title")}
               </span>
-              <span className={styles.capabilityBody}>
+              <span>
                 {t("workInView.capabilities." + item.key + ".body")}
               </span>
-              <span className={styles.capabilityProof}>
+              <span className={styles.caption}>
                 {t("workInView.capabilities." + item.key + ".proof")}
-              </span>
-              <span className={styles.capabilityArrow} aria-hidden>
-                ↗
               </span>
             </TrackLink>
           ))}
         </div>
       </section>
 
-      <section className={styles.workspace}>
+      <section className={`container ${styles.section} ${styles.workspace}`}>
         <div className={styles.workspaceCopy}>
-          <p className={styles.darkMarker}>{t("workInView.workspace.label")}</p>
-          <h2>{t("workInView.workspace.title")}</h2>
+          <h2 className={styles.sectionTitle}>{t("workInView.workspace.title")}</h2>
           <p>{t("workInView.workspace.body")}</p>
           <TrackLink
             href="/process"
             event="cta_home_work_in_view_workspace"
-            className={styles.darkLink}
+            className={styles.textLink}
           >
             {t("workInView.workspace.cta")} <span aria-hidden>↗</span>
           </TrackLink>
         </div>
-        <figure className={styles.workspaceVisual}>
-          <figcaption>{t("workInView.workspace.visualLabel")}</figcaption>
+        <figure>
           <Image
             src="/work-in-view/workspace-public.png"
             alt={t("workInView.workspace.imageAlt")}
             width={1280}
             height={730}
-            sizes="(max-width: 760px) 100vw, 62vw"
-            className={styles.workspaceImage}
+            sizes="(max-width: 800px) 92vw, 52vw"
+            className={styles.screenshot}
           />
+          <figcaption className={styles.caption}>{t("workInView.workspace.visualLabel")}</figcaption>
         </figure>
       </section>
 
-      <section id="process" className={styles.process}>
-        <p className={styles.sectionMarker}>{t("workInView.process.label")}</p>
+      <section id="process" className={`container ${styles.section}`}>
+        <h2 className={styles.sectionTitle}>{t("workInView.process.label")}</h2>
         <div className={styles.steps}>
-          {(["define", "build", "ship"] as const).map((key, index) => (
+          {(["define", "build", "ship"] as const).map((key) => (
             <article key={key} className={styles.step}>
-              <span className={styles.stepNumber}>0{index + 1}</span>
-              <h2>{t("workInView.process." + key + ".title")}</h2>
+              <h3>{t("workInView.process." + key + ".title")}</h3>
               <p>{t("workInView.process." + key + ".body")}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section className={styles.studioNote}>
-        <p className={styles.sectionMarker}>{t("workInView.studio.label")}</p>
-        <div>
-          <h2>{t("workInView.studio.title")}</h2>
+      <section className={`container ${styles.section}`}>
+        <div className={styles.sectionIntro}>
+          <h2 className={styles.sectionTitle}>{t("workInView.studio.title")}</h2>
           <p>{t("workInView.studio.body")}</p>
-          <Link href="/about" className={styles.studioLink}>
+          <Link href="/about" className={styles.textLink}>
             {t("workInView.studio.cta")} <span aria-hidden>↗</span>
           </Link>
         </div>
       </section>
 
       <section className={styles.closing}>
-        <h2>{t("workInView.closing.title")}</h2>
-        <TrackLink
-          href="/build/intro"
-          event="cta_home_work_in_view_closing"
-          className={styles.closingCta}
-        >
-          {t("workInView.closing.cta")} <span aria-hidden>↗</span>
-        </TrackLink>
+        <div className={`container ${styles.closingInner}`}>
+          <h2 className={styles.sectionTitle}>{t("workInView.closing.title")}</h2>
+          <TrackLink
+            href="/build/intro"
+            event="cta_home_work_in_view_closing"
+            className="btn btnPrimary"
+          >
+            {t("workInView.closing.cta")}
+          </TrackLink>
+        </div>
       </section>
     </div>
   );

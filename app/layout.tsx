@@ -164,7 +164,7 @@ export default async function RootLayout({
   // don't need the Organization graph.
 
   return (
-    <html lang={locale} className={fontVars}>
+    <html lang={locale} className={fontVars} data-scroll-behavior="smooth">
       <body>
         <a href="#main-content" className="skipLink">
           {tCommon("skipToMain")}

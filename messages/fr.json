@@ -459,9 +459,7 @@
     },
     "workInView": {
       "hero": {
-        "label": "Studio de produits numériques indépendant / Virginie, États-Unis",
-        "line1": "Du travail qui",
-        "line2": "doit fonctionner.",
+        "title": "Des logiciels sur mesure pour vos opérations.",
         "body": "Sites web, produits SaaS et systèmes intégrant l’IA, conçus et développés pour soutenir de vraies opérations métier.",
         "workCta": "Voir les projets",
         "projectCta": "Démarrer un projet"
@@ -491,7 +489,7 @@
       },
       "work": {
         "label": "01 / Projets sélectionnés",
-        "title": "Des produits conçus pour de vraies opérations.",
+        "title": "Réalisations",
         "body": "De la location et la livraison le jour même à l’e-commerce et la gestion de flotte, ces produits montrent comment CrecyStudio transforme des workflows complexes en logiciels clairs et fiables.",
         "disclosure": "Conçus, développés, lancés et maintenus par CrecyStudio."
       },
@@ -532,7 +530,7 @@
       },
       "capabilities": {
         "label": "02 / Expertises",
-        "title": "Ce que le travail démontre.",
+        "title": "Ce que nous concevons",
         "websites": {
           "title": "Sites web",
           "body": "Des sites marketing crédibles qui expliquent l'offre et guident vers la prochaine action.",
@@ -563,7 +561,7 @@
         "imageAlt": "Aperçu de l'espace client CrecyStudio"
       },
       "process": {
-        "label": "04 / Processus",
+        "label": "Notre méthode",
         "define": {
           "title": "Définir",
           "body": "Clarifier le problème, l'utilisateur, le périmètre et le critère de réussite avant d'élargir le travail."
@@ -2996,7 +2994,7 @@
     "metaDescription": "Dites-nous ce que vous construisez. Nous cadrons le bon engagement — sprint de découverte, MVP ou système complet — et planifions un appel pour parcourir les détails.",
     "kicker": "Application Web sur mesure",
     "title": "Parlez-nous de votre projet.",
-    "stepCounter": "Étape {current} sur {total} — {stepTitle}",
+    "stepCounter": "Étape {current} sur {total}",
     "stepTitles": {
       "1": "Votre projet",
       "2": "Contexte",
@@ -3007,7 +3005,7 @@
       "heading": "Que construisez-vous ?",
       "descriptionLabel": "Décrivez le projet *",
       "descriptionPlaceholder": "ex. Un portail pour nos techniciens terrain pour enregistrer les interventions, téléverser des photos et être payés sans appeler le bureau.",
-      "descriptionHint": "Donnez-nous un peu plus de détail — au moins une ou deux phrases.",
+      "descriptionHint": "Décrivez ce que l’application doit faire en au moins {minimum} caractères.",
       "companyLabel": "Entreprise / Organisation *",
       "companyPlaceholder": "Société Acme",
       "contactLabel": "Votre nom *",

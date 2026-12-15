@@ -2092,12 +2092,12 @@ body:has(.publicTheme) .navServicesPanel {
 }
 
 body:has(.publicTheme) .btnPrimary {
-  background: #14171b;
+  background: var(--accent);
   color: #ffffff;
 }
 
 body:has(.publicTheme) .btnPrimary:hover {
-  background: #c62f25;
+  background: var(--accent-2);
 }
 
 body:has(.publicTheme) .btnGhost {
