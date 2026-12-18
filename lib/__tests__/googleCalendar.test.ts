@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseServiceAccountCreds, describeServiceAccountKey, isConferenceRejection } from "../googleCalendar";
+import { parseServiceAccountCreds, describeServiceAccountKey, isConferenceRejection, getStandingMeetUrl } from "../googleCalendar";
 
 // Helper: a synthetic PEM key shaped like what Google's service-account
 // JSON files contain (BEGIN/END markers + base64 body with literal \n
@@ -164,4 +164,28 @@ test("isConferenceRejection ignores other calendar errors", () => {
   assert.equal(isConferenceRejection({ status: 403, message: "Rate Limit Exceeded" }), false);
   assert.equal(isConferenceRejection(new Error("socket hang up")), false);
   assert.equal(isConferenceRejection(null), false);
+});
+
+// The standing link goes into client emails and calendar invites, so only a
+// plain Meet URL is accepted; anything else leaves bookings without a link.
+test("getStandingMeetUrl accepts a Meet link and trims it", () => {
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "https://meet.google.com/abc-defg-hij" })), "https://meet.google.com/abc-defg-hij");
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "  https://meet.google.com/abc-defg-hij\n" })), "https://meet.google.com/abc-defg-hij");
+});
+
+test("getStandingMeetUrl accepts the forms Meet displays and copies", () => {
+  const want = "https://meet.google.com/abc-defg-hij";
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "meet.google.com/abc-defg-hij" })), want);
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "https://meet.google.com/abc-defg-hij/" })), want);
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "https://meet.google.com/abc-defg-hij?authuser=0" })), want);
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "https://meet.google.com/ABC-DEFG-HIJ" })), want);
+});
+
+test("getStandingMeetUrl rejects unset and non-Meet values", () => {
+  assert.equal(getStandingMeetUrl(envOnly({})), null);
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "" })), null);
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "http://meet.google.com/abc-defg-hij" })), null);
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "https://meet.google.com.evil.test/abc" })), null);
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "https://meet.google.com/abc?x=<b>" })), null);
+  assert.equal(getStandingMeetUrl(envOnly({ DISCOVERY_MEET_URL: "https://zoom.us/j/123" })), null);
 });
