@@ -41,6 +41,10 @@ export default async function InternalLayout({ children }: { children: ReactNode
               Web Pipeline
             </Link>
 
+            <Link href="/internal/admin/discovery-calls" className="btn btnGhost">
+              Discovery Calls
+            </Link>
+
             <Link href="/internal/admin/ecommerce" className="btn btnGhost">
               E-commerce
             </Link>

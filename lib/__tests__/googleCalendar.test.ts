@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseServiceAccountCreds, describeServiceAccountKey } from "../googleCalendar";
+import { parseServiceAccountCreds, describeServiceAccountKey, isConferenceRejection } from "../googleCalendar";
 
 // Helper: a synthetic PEM key shaped like what Google's service-account
 // JSON files contain (BEGIN/END markers + base64 body with literal \n
@@ -148,4 +148,20 @@ test("describeServiceAccountKey reports source=json when JSON env var is in use"
   const diag = describeServiceAccountKey(envOnly({ GOOGLE_SERVICE_ACCOUNT_JSON: json }));
   assert.ok(diag);
   assert.equal(diag!.source, "json");
+});
+
+// Google refuses the Meet request on events.insert with a 400 naming the
+// conference. The booking route retries without Meet only for this case,
+// so other failures (auth, quota, outages) must not match.
+test("isConferenceRejection matches Google's Meet refusal", () => {
+  assert.equal(isConferenceRejection({ status: 400, message: "Invalid conference type value." }), true);
+  assert.equal(isConferenceRejection({ code: "400", message: "Invalid conference type value." }), true);
+});
+
+test("isConferenceRejection ignores other calendar errors", () => {
+  assert.equal(isConferenceRejection({ status: 401, message: "Invalid conference type value." }), false);
+  assert.equal(isConferenceRejection({ status: 400, message: "Invalid start time." }), false);
+  assert.equal(isConferenceRejection({ status: 403, message: "Rate Limit Exceeded" }), false);
+  assert.equal(isConferenceRejection(new Error("socket hang up")), false);
+  assert.equal(isConferenceRejection(null), false);
 });
