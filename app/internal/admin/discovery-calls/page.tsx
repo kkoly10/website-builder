@@ -135,6 +135,8 @@ export default async function DiscoveryCallsAdminPage() {
                           <a href={row.meet_join_url} target="_blank" rel="noreferrer">
                             Google Meet
                           </a>
+                        ) : row.status === "confirmed" ? (
+                          <strong>None yet. Email the client a link.</strong>
                         ) : (
                           "—"
                         )}
