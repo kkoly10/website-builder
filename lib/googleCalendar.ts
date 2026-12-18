@@ -127,6 +127,28 @@ export async function getCalendarClient(opts: { readonly?: boolean } = {}): Prom
 }
 
 /**
+ * The studio's standing Google Meet link for discovery calls, from
+ * DISCOVERY_MEET_URL, or null when unset or not a Meet URL. The booking
+ * calendar belongs to a personal Gmail account, and Google lets a service
+ * account attach a Meet conference only inside Google Workspace with
+ * domain-wide delegation, so every per-call Meet request is refused. When
+ * this link is set, bookings carry it instead of asking Google for one.
+ */
+export function getStandingMeetUrl(env: NodeJS.ProcessEnv = process.env): string | null {
+  const raw = env.DISCOVERY_MEET_URL?.trim();
+  if (!raw) return null;
+  // Accept the forms Meet shows or copies: with or without https://, with
+  // a trailing slash, or with a query such as ?authuser=0.
+  const match = raw.match(/^(?:https:\/\/)?meet\.google\.com\/([a-z0-9-]+)\/?(?:\?[^\s<>"']*)?$/i);
+  if (match) return `https://meet.google.com/${match[1].toLowerCase()}`;
+  captureBackgroundError(new Error("DISCOVERY_MEET_URL is set but is not a Google Meet link"), {
+    where: "googleCalendar.standing_meet_url_invalid",
+    extra: { length: raw.length },
+  });
+  return null;
+}
+
+/**
  * True when Google refused the Meet conference on an event insert. The
  * API answers with a 400 whose message names the conference ("Invalid
  * conference type value.") when the calendar or the service account

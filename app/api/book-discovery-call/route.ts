@@ -6,7 +6,8 @@ import { pickPreferredLocale } from "@/lib/preferredLocale";
 import { sendResendEmail } from "@/lib/resend";
 import { SITE_URL, FROM_EMAIL, ADMIN_EMAIL } from "@/lib/emailHelpers";
 import { captureBackgroundError } from "@/lib/sentry";
-import { getCalendarClient, isConferenceRejection, runCalendarOp } from "@/lib/googleCalendar";
+import { getCalendarClient, getStandingMeetUrl, isConferenceRejection, runCalendarOp } from "@/lib/googleCalendar";
+import { normalizePhone } from "@/lib/phone";
 import { type EmailLocale, normalizeEmailLocale, t } from "@/lib/i18n/emailStrings";
 import {
   buildDiscoveryClientEmail,
@@ -116,6 +117,10 @@ async function maybeCreateCalendarEvent(
   // Set when Google refused to attach a Meet conference and the event was
   // created without one; the Meet-missing report below is then redundant.
   let meetRefused = false;
+  // With a standing Meet link configured, scheduled events carry it and no
+  // per-call conference is requested (Google refuses those for this
+  // calendar; see getStandingMeetUrl).
+  const standingMeetUrl = getStandingMeetUrl();
 
   const result = await runCalendarOp("book-discovery-call.calendar_insert", async () => {
     if (selectedSlot) {
@@ -134,7 +139,12 @@ async function maybeCreateCalendarEvent(
           ...(withMeet ? { conferenceDataVersion: 1 } : {}),
           requestBody: {
             summary: `Discovery call — ${name}`,
-            description: `${slotLabel || selectedSlot}\n\nReview at: ${SITE_URL}/internal/admin/discovery-calls`,
+            description: [
+              slotLabel || selectedSlot,
+              ...(standingMeetUrl ? [`Join Google Meet: ${standingMeetUrl}`] : []),
+              `Review at: ${SITE_URL}/internal/admin/discovery-calls`,
+            ].join("\n\n"),
+            ...(standingMeetUrl ? { location: standingMeetUrl } : {}),
             start: { dateTime: start.toISOString() },
             end: { dateTime: end.toISOString() },
             status: "confirmed",
@@ -152,6 +162,7 @@ async function maybeCreateCalendarEvent(
           },
         });
 
+      if (standingMeetUrl) return await insertScheduled(false);
       try {
         return await insertScheduled(true);
       } catch (err) {
@@ -193,6 +204,7 @@ async function maybeCreateCalendarEvent(
   // null, the calendar event was not created. If only conferencing is
   // pending, the event is valid and can be confirmed without a Meet link.
   if (!result) return { created: false, meetUrl: null };
+  if (selectedSlot && standingMeetUrl) return { created: true, meetUrl: standingMeetUrl };
   const entryPoints = result.data.conferenceData?.entryPoints ?? [];
   const meetUrl = entryPoints.find((e) => e.entryPointType === "video")?.uri ?? null;
   if (!meetUrl && selectedSlot && !meetRefused) {
@@ -209,12 +221,14 @@ async function maybeCreateCalendarEvent(
 }
 
 async function findLeadByEmail(email: string) {
-  const res = await supabaseAdmin.from("leads").select("id").eq("email", email).maybeSingle();
-  if (!res.error && res.data?.id) return { id: String(res.data.id) };
+  const res = await supabaseAdmin.from("leads").select("id, phone").eq("email", email).maybeSingle();
+  if (!res.error && res.data?.id) {
+    return { id: String(res.data.id), phone: (res.data.phone as string | null) ?? null };
+  }
   return null;
 }
 
-async function createLead(email: string, name: string | null, preferredLocale: string) {
+async function createLead(email: string, name: string | null, preferredLocale: string, phone: string | null) {
   const res = await supabaseAdmin
     .from("leads")
     .insert({ email, preferred_locale: preferredLocale })
@@ -222,17 +236,30 @@ async function createLead(email: string, name: string | null, preferredLocale: s
     .single();
   if (res.error) throw new Error(res.error.message);
   const id = String(res.data.id);
-  if (name) await supabaseAdmin.from("leads").update({ name }).eq("id", id);
+  if (name || phone) {
+    await supabaseAdmin
+      .from("leads")
+      .update({ ...(name ? { name } : {}), ...(phone ? { phone } : {}) })
+      .eq("id", id);
+  }
   return id;
 }
 
-async function ensureLeadId(email: string, name: string | null, preferredLocale: string) {
+async function ensureLeadId(email: string, name: string | null, preferredLocale: string, phone: string | null) {
   const existing = await findLeadByEmail(email);
   if (existing?.id) {
-    await supabaseAdmin.from("leads").update({ preferred_locale: preferredLocale }).eq("id", existing.id);
+    // leads.phone is shared with the client portal and the scope-call flow,
+    // and the studio edits it by hand. An unauthenticated form only fills a
+    // missing number; it never replaces one. The admin alert still shows
+    // the number typed on this booking.
+    const fillPhone = phone && !existing.phone?.trim();
+    await supabaseAdmin
+      .from("leads")
+      .update({ preferred_locale: preferredLocale, ...(fillPhone ? { phone } : {}) })
+      .eq("id", existing.id);
     return existing.id;
   }
-  return await createLead(email, name, preferredLocale);
+  return await createLead(email, name, preferredLocale, phone);
 }
 
 export async function POST(req: Request) {
@@ -251,12 +278,17 @@ export async function POST(req: Request) {
     const availabilityNote = String(body.availabilityNote ?? "").trim() || null;
     const selectedSlot = String(body.selectedSlot ?? "").trim() || null;
     const slotLabel = String(body.slotLabel ?? "").trim() || null;
+    const phoneInput = String(body.phone ?? "").trim();
+    const phone = phoneInput ? normalizePhone(phoneInput) : null;
 
     if (!name) {
       return NextResponse.json({ ok: false, error: "Name is required." }, { status: 400 });
     }
     if (!email || !email.includes("@")) {
       return NextResponse.json({ ok: false, error: "A valid email address is required." }, { status: 400 });
+    }
+    if (phoneInput && !phone) {
+      return NextResponse.json({ ok: false, error: "Enter a valid phone number or leave it blank." }, { status: 400 });
     }
     if (selectedSlot && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(selectedSlot)) {
       return NextResponse.json({ ok: false, error: "Choose an available time." }, { status: 400 });
@@ -269,7 +301,7 @@ export async function POST(req: Request) {
 
     const preferredLocale = pickPreferredLocale(body?.locale);
     const emailLang: EmailLocale = normalizeEmailLocale(preferredLocale);
-    const leadId = await ensureLeadId(email, name, preferredLocale);
+    const leadId = await ensureLeadId(email, name, preferredLocale, phone);
 
     const insert = await supabaseAdmin
       .from("discovery_calls")
@@ -377,7 +409,7 @@ export async function POST(req: Request) {
           to: ADMIN_EMAIL,
           from: FROM_EMAIL,
           subject: `Discovery call — ${name}${confirmed ? " · scheduled" : " · request"}`,
-          html: buildDiscoveryAdminEmail(callId, name, email, company, projectType, requestedAvailability, confirmedLabel, meetUrl, projectGoal),
+          html: buildDiscoveryAdminEmail(callId, name, email, company, projectType, requestedAvailability, confirmedLabel, meetUrl, projectGoal, phone),
           ...(icsAttachment ? { attachments: [icsAttachment] } : {}),
         });
       } catch (emailErr) {

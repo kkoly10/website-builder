@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useProtectLocaleDraft } from "@/i18n/draftGuard";
+import { normalizePhone } from "@/lib/phone";
 import styles from "../intake.module.css";
 
 type SlotDay = { date: string; times: string[] };
@@ -12,7 +13,7 @@ type BookingResult = { status: "confirmed" | "pending"; timeLabel: string };
 export default function StartClient() {
   const t = useTranslations("start");
   const locale = useLocale();
-  const [form, setForm] = useState({ name: "", email: "", goal: "", availability: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", goal: "", availability: "" });
   const [slots, setSlots] = useState<SlotDay[] | null>(null);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -53,8 +54,10 @@ export default function StartClient() {
     const name = form.name.trim();
     const projectGoal = form.goal.trim();
     const availability = form.availability.trim();
+    const phone = form.phone.trim() ? normalizePhone(form.phone) : "";
     if (!name) return setError(t("errorNameRequired"));
     if (!validEmail) return setError(t("errorInvalidEmail"));
+    if (phone === null) return setError(t("errorInvalidPhone"));
     if (!projectGoal) return setError(t("goalRequired"));
     if (hasSlots && (!date || !time)) return setError(t("slotRequired"));
     if (!hasSlots && !availability) return setError(t("availabilityRequired"));
@@ -67,6 +70,7 @@ export default function StartClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name, email: form.email.trim().toLowerCase(), projectGoal, locale,
+          ...(phone ? { phone } : {}),
           ...(hasSlots ? { selectedSlot: `${date}T${time}:00`, slotLabel } : { availabilityNote: availability }),
         }),
       });
@@ -114,6 +118,11 @@ export default function StartClient() {
           <label htmlFor="dc-email">{t("emailLabel")}</label>
           <input id="dc-email" type="email" className="input" required autoComplete="email" value={form.email}
             onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder={t("emailPlaceholder")} />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="dc-phone">{t("phoneLabel")}</label>
+          <input id="dc-phone" type="tel" className="input" autoComplete="tel" inputMode="tel" maxLength={32} value={form.phone}
+            onChange={(event) => setForm({ ...form, phone: event.target.value })} placeholder={t("phonePlaceholder")} />
         </div>
       </div>
       <div className={styles.field}>

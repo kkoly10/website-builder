@@ -21,7 +21,15 @@ type DiscoveryCallRow = {
   scheduled_at: string | null;
   status: string;
   meet_join_url: string | null;
+  // Embedded from leads through lead_id. PostgREST returns one object for
+  // this many-to-one link; the untyped client calls it an array, so accept both.
+  lead: { phone: string | null } | { phone: string | null }[] | null;
 };
+
+function leadPhone(row: DiscoveryCallRow): string | null {
+  const lead = Array.isArray(row.lead) ? row.lead[0] : row.lead;
+  return lead?.phone?.trim() || null;
+}
 
 const LIMIT = 200;
 
@@ -59,15 +67,17 @@ export default async function DiscoveryCallsAdminPage() {
   const admin = await isAdminUser({ userId: user.id, email: user.email });
   if (!admin) redirect("/portal");
 
-  const { data, error } = await supabaseAdmin
-    .from("discovery_calls")
-    .select(
-      "id, created_at, lead_name, lead_email, company, project_type, project_goal, availability_note, scheduled_at, status, meet_join_url",
-    )
-    .order("created_at", { ascending: false })
-    .limit(LIMIT);
+  const columns =
+    "id, created_at, lead_name, lead_email, company, project_type, project_goal, availability_note, scheduled_at, status, meet_join_url";
+  const listCalls = (select: string) =>
+    supabaseAdmin.from("discovery_calls").select(select).order("created_at", { ascending: false }).limit(LIMIT);
+  // The phone comes from leads through the lead_id link. If that embed
+  // fails (for example the link is missing in this database), list the
+  // calls without phones rather than showing nothing.
+  let { data, error } = await listCalls(`${columns}, lead:leads(phone)`);
+  if (error) ({ data, error } = await listCalls(columns));
 
-  const rows = (data ?? []) as DiscoveryCallRow[];
+  const rows = (data ?? []) as unknown as DiscoveryCallRow[];
   const waiting = rows.filter((r) => r.status === "pending").length;
 
   return (
@@ -116,6 +126,11 @@ export default async function DiscoveryCallsAdminPage() {
                         <div>
                           <a href={`mailto:${row.lead_email}`}>{row.lead_email}</a>
                         </div>
+                        {leadPhone(row) ? (
+                          <div>
+                            <a href={`tel:${leadPhone(row)!.replace(/[^\d+]/g, "")}`}>{leadPhone(row)}</a>
+                          </div>
+                        ) : null}
                         {row.company ? <div className="smallNote">{row.company}</div> : null}
                       </td>
                       <td style={{ padding: 10 }}>
