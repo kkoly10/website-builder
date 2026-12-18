@@ -104,7 +104,11 @@ export function buildDiscoveryClientEmailScheduled(
   // buttons are utility, the join link is the moment-of-truth click.
   // Omitted when no Meet URL was generated (rare async-pending case or
   // when Google Calendar integration wasn't configured at all).
-  const meetCta = meetUrl ? buildMeetCtaHtml(meetUrl, lang) : "";
+  // Without a generated Meet link the client still needs to know how the
+  // call happens, so say a link will follow by email.
+  const meetCta = meetUrl
+    ? buildMeetCtaHtml(meetUrl, lang)
+    : `<p style="margin:0 0 22px;font-size:15px;color:#444444;line-height:1.7">${escHtml(t("discovery.meet_link_to_follow", lang))}</p>`;
   return emailWrap(`
     <h1 style="margin:0 0 8px;font-size:22px;font-weight:700;color:#111111;letter-spacing:-0.02em;line-height:1.2">${headlineHtml}</h1>
     <p style="margin:0 0 28px;font-size:13px;color:#888888;letter-spacing:0.06em;text-transform:uppercase">${escHtml(t("discovery.eyebrow", lang))}</p>
@@ -145,14 +149,16 @@ export function buildDiscoveryAdminEmail(
   projectGoal?: string | null,
 ): string {
   const s = (v: string | null) => escHtml(v || "—");
-  const adminUrl = `${SITE_URL}/internal/admin`;
-  // Meet row only renders when the calendar integration generated a
-  // URL — keeps the admin email tidy for pending requests (no slot,
-  // no Meet) and for the rare case where Meet generation came back
-  // pending. row-value class gets the dark-mode link-color override.
+  const adminUrl = `${SITE_URL}/internal/admin/discovery-calls`;
+  // Meet row renders when the calendar integration generated a URL, and
+  // for a scheduled call without one, so the studio knows to send the
+  // client a call link by hand. Pending requests (no slot) get no row.
+  // row-value class gets the dark-mode link-color override.
   const meetRow: [string, string] | null = meetUrl
     ? ["Meet", `<a href="${escHtml(meetUrl)}" class="body-link" style="color:#0066cc;font-family:monospace;font-size:12px;word-break:break-all">${escHtml(meetUrl)}</a>`]
-    : null;
+    : slotLabel
+      ? ["Meet", "<strong>No link was created. Email the client a call link.</strong>"]
+      : null;
   const rows: [string, string][] = [
     ["Name", s(name)],
     ["Email", `<a href="mailto:${escHtml(email)}" style="color:#111111">${escHtml(email)}</a>`],

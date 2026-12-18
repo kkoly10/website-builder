@@ -637,6 +637,11 @@ const STRINGS: Record<string, LocalizedString> = {
     fr: "Le lien Google Meet est également dans votre invitation calendrier — ouvrez-le depuis là au moment de l'appel, ou cliquez sur le bouton ci-dessus.",
     es: "El enlace de Google Meet también está en su invitación de calendario — ábralo desde allí a la hora de la llamada, o haga clic en el botón de arriba.",
   },
+  "discovery.meet_link_to_follow": {
+    en: "Komlan will email you the video call link before the call.",
+    fr: "Komlan vous enverra le lien de l'appel vidéo par e-mail avant l'appel.",
+    es: "Komlan le enviará por correo el enlace de la videollamada antes de la llamada.",
+  },
   "discovery.scheduled_attachment_note": {
     en: "A calendar invite is also attached — your email client will offer to add it with one click.",
     fr: "Une invitation calendrier est également jointe — votre client e-mail vous proposera de l'ajouter en un clic.",

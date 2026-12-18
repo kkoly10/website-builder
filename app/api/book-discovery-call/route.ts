@@ -6,7 +6,7 @@ import { pickPreferredLocale } from "@/lib/preferredLocale";
 import { sendResendEmail } from "@/lib/resend";
 import { SITE_URL, FROM_EMAIL, ADMIN_EMAIL } from "@/lib/emailHelpers";
 import { captureBackgroundError } from "@/lib/sentry";
-import { getCalendarClient, runCalendarOp } from "@/lib/googleCalendar";
+import { getCalendarClient, isConferenceRejection, runCalendarOp } from "@/lib/googleCalendar";
 import { type EmailLocale, normalizeEmailLocale, t } from "@/lib/i18n/emailStrings";
 import {
   buildDiscoveryClientEmail,
@@ -113,6 +113,10 @@ async function maybeCreateCalendarEvent(
   if (!client) return { created: false, meetUrl: null };
   const { calendar, calendarId } = client;
 
+  // Set when Google refused to attach a Meet conference and the event was
+  // created without one; the Meet-missing report below is then redundant.
+  let meetRefused = false;
+
   const result = await runCalendarOp("book-discovery-call.calendar_insert", async () => {
     if (selectedSlot) {
       const start = parseSelectedSlot(selectedSlot);
@@ -124,24 +128,47 @@ async function maybeCreateCalendarEvent(
       // with no entry points. requestId must be unique per request;
       // using callId guarantees idempotency if this insert is retried
       // (Google de-dupes conference creation by requestId).
-      return calendar.events.insert({
-        calendarId,
-        conferenceDataVersion: 1,
-        requestBody: {
-          summary: `Discovery call — ${name}`,
-          description: `${slotLabel || selectedSlot}\n\nReview at: ${SITE_URL}/internal/admin`,
-          start: { dateTime: start.toISOString() },
-          end: { dateTime: end.toISOString() },
-          status: "confirmed",
-          guestsCanSeeOtherGuests: false,
-          conferenceData: {
-            createRequest: {
-              requestId: callId,
-              conferenceSolutionKey: { type: "hangoutsMeet" },
-            },
+      const insertScheduled = (withMeet: boolean) =>
+        calendar.events.insert({
+          calendarId,
+          ...(withMeet ? { conferenceDataVersion: 1 } : {}),
+          requestBody: {
+            summary: `Discovery call — ${name}`,
+            description: `${slotLabel || selectedSlot}\n\nReview at: ${SITE_URL}/internal/admin/discovery-calls`,
+            start: { dateTime: start.toISOString() },
+            end: { dateTime: end.toISOString() },
+            status: "confirmed",
+            guestsCanSeeOtherGuests: false,
+            ...(withMeet
+              ? {
+                  conferenceData: {
+                    createRequest: {
+                      requestId: callId,
+                      conferenceSolutionKey: { type: "hangoutsMeet" },
+                    },
+                  },
+                }
+              : {}),
           },
-        },
-      });
+        });
+
+      try {
+        return await insertScheduled(true);
+      } catch (err) {
+        // Google rejects the Meet request outright ("Invalid conference
+        // type value.") when the calendar or the service account cannot
+        // create Meet conferences. That used to fail the whole booking:
+        // the slot was released and the client was told to wait for a
+        // time. Book the slot without a Meet link instead; the studio
+        // sends a call link by hand. Any other error still fails as before.
+        if (!isConferenceRejection(err)) throw err;
+        captureBackgroundError(err, {
+          where: "book-discovery-call.meet_refused",
+          extra: { callId },
+        });
+        meetRefused = true;
+        return await insertScheduled(false);
+      }
     }
     // Pending bookings (no slot selected via the textarea fallback)
     // don't get a Meet link — the calendar event is tentative and
@@ -152,7 +179,7 @@ async function maybeCreateCalendarEvent(
       calendarId,
       requestBody: {
         summary: `Discovery call — ${name} (${email})`,
-        description: `Availability: ${availabilityNote || "not specified"}\n\nReview at: ${SITE_URL}/internal/admin`,
+        description: `Availability: ${availabilityNote || "not specified"}\n\nReview at: ${SITE_URL}/internal/admin/discovery-calls`,
         start: { dateTime: now.toISOString() },
         end: { dateTime: end.toISOString() },
         status: "tentative",
@@ -168,7 +195,7 @@ async function maybeCreateCalendarEvent(
   if (!result) return { created: false, meetUrl: null };
   const entryPoints = result.data.conferenceData?.entryPoints ?? [];
   const meetUrl = entryPoints.find((e) => e.entryPointType === "video")?.uri ?? null;
-  if (!meetUrl && selectedSlot) {
+  if (!meetUrl && selectedSlot && !meetRefused) {
     captureBackgroundError(new Error("Meet URL missing from conferenceData"), {
       where: "book-discovery-call.meet_url_missing",
       extra: {

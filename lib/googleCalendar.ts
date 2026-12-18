@@ -127,6 +127,19 @@ export async function getCalendarClient(opts: { readonly?: boolean } = {}): Prom
 }
 
 /**
+ * True when Google refused the Meet conference on an event insert. The
+ * API answers with a 400 whose message names the conference ("Invalid
+ * conference type value.") when the calendar or the service account
+ * cannot create Meet conferences. Callers can then retry the insert
+ * without conferenceData so the booking itself still succeeds.
+ */
+export function isConferenceRejection(err: unknown): boolean {
+  const e = err as { status?: number; code?: number | string; message?: string } | null;
+  const status = Number(e?.status ?? e?.code);
+  return status === 400 && /conference/i.test(String(e?.message ?? ""));
+}
+
+/**
  * Run a Google Calendar operation with consistent error capture. On
  * failure, the diagnostic about the configured key is attached to the
  * Sentry event so PEM paste mistakes show up clearly in the dashboard
