@@ -340,11 +340,12 @@ for (const scenario of SCENARIOS) {
       expect(fullHtml, "color-scheme meta present").toContain("color-scheme");
       expect(fullHtml, "dark-mode media query present").toContain("prefers-color-scheme: dark");
 
-      // CAN-SPAM footer line present.
+      // Footer present, and no "[set MAILING_ADDRESS_LINE]" placeholder.
+      expect(fullHtml, "footer present").toContain("card-footer");
       expect(
         fullHtml,
-        "mailing-address footer line present (set MAILING_ADDRESS_LINE in prod)",
-      ).toContain("MAILING_ADDRESS_LINE");
+        "no mailing-address placeholder in the footer",
+      ).not.toContain("MAILING_ADDRESS_LINE");
 
       // CTA presence — same convention as auth-emails.spec.ts. Almost
       // every email funnels recipients to a workspace/admin action; an
