@@ -86,14 +86,13 @@ for (const scenario of SCENARIOS) {
       expect(fullHtml, "color-scheme meta present").toContain("color-scheme");
       expect(fullHtml, "dark-mode media query present").toContain("prefers-color-scheme: dark");
 
-      // Mailing-address footer placeholder must appear (CAN-SPAM).
-      // The default is "[CrecyStudio mailing address — set MAILING_ADDRESS_LINE]"
-      // — checking for the env-var name catches both the unset default and
-      // the case where someone removes the footer entirely.
+      // The footer is present, and an unset mailing address never
+      // renders a "[set MAILING_ADDRESS_LINE]" placeholder to clients.
+      expect(fullHtml, "footer present").toContain("card-footer");
       expect(
         fullHtml,
-        "mailing-address footer line present (set MAILING_ADDRESS_LINE in prod)",
-      ).toContain("MAILING_ADDRESS_LINE");
+        "no mailing-address placeholder in the footer",
+      ).not.toContain("MAILING_ADDRESS_LINE");
 
       // Outlook 365 dark-mode hooks ([data-ogsc] + [data-ogsb]) sit
       // alongside the prefers-color-scheme rules so Outlook's color

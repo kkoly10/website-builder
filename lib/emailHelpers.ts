@@ -40,22 +40,20 @@ export const ADMIN_EMAIL =
 export const UNSUBSCRIBE_EMAIL =
   (process.env.UNSUBSCRIBE_EMAIL || FROM_EMAIL).trim();
 
-// TODO(crecystudio-ops): Replace with the registered business mailing
-// address before sending any marketing-adjacent email. Required by
-// CAN-SPAM (US) and CASL (CA) for any commercial email. Transactional
-// emails are technically exempt but inclusion is best-practice and
-// improves inbox placement (Gmail/Outlook reward consistent footers).
-const MAILING_ADDRESS = process.env.MAILING_ADDRESS_LINE || "[CrecyStudio mailing address — set MAILING_ADDRESS_LINE]";
+// Optional postal address for the email footer. When it is unset the
+// footer leaves the line out entirely: a "[set this]" placeholder once
+// went out to real clients, which is worse than no line. CAN-SPAM (US)
+// and CASL (CA) require a postal address on commercial email, so set
+// MAILING_ADDRESS_LINE before the marketing-adjacent sends (the nudges
+// engine and post_launch_30d) matter.
+export function mailingAddressLine(env: NodeJS.ProcessEnv = process.env): string {
+  return (env.MAILING_ADDRESS_LINE || "").trim();
+}
 
-// Boot-time visibility: same rationale as the FROM_EMAIL warning above.
-// CAN-SPAM enforcement only triggers on marketing-adjacent sends (the
-// nudges engine and post_launch_30d), but a placeholder address in
-// even one outbound email is a credibility problem we want to surface
-// the moment the deploy boots, not after a real customer notices.
-if (process.env.NODE_ENV === "production" && !process.env.MAILING_ADDRESS_LINE) {
+if (process.env.NODE_ENV === "production" && !mailingAddressLine()) {
   console.warn(
-    "[emailHelpers] MAILING_ADDRESS_LINE is not set. Emails will render a placeholder " +
-      "in the CAN-SPAM footer line. Set this before the next marketing-adjacent send.",
+    "[emailHelpers] MAILING_ADDRESS_LINE is not set. Email footers carry no postal " +
+      "address. Set it before relying on marketing-adjacent sends.",
   );
 }
 
@@ -124,6 +122,7 @@ export function emailWrap(
   const htmlLang = LOCALE_TO_LANG[lang] ?? "en";
   const preheader = opts.preheader ?? "";
   const footerNote = opts.footerNote ?? "";
+  const mailingAddress = mailingAddressLine();
 
   // 50 zero-width non-joiner pairs prevent inbox preview from pulling body text
   const zwnj = "&nbsp;&zwnj;".repeat(50);
@@ -256,12 +255,12 @@ ${preheaderHtml}
         <!-- Footer -->
         <tr>
           <td class="card-footer" style="background:#f9f9f9;border-top:1px solid #e2e2e2;padding:20px 40px">
-            <p class="footer-text" style="margin:0 0 6px;font-size:12px;color:#aaaaaa;font-family:Arial,Helvetica,sans-serif;line-height:1.5">
+            <p class="footer-text" style="margin:${mailingAddress ? "0 0 6px" : "0"};font-size:12px;color:#aaaaaa;font-family:Arial,Helvetica,sans-serif;line-height:1.5">
               CrecyStudio &middot; <a href="${SITE_URL}" style="color:#aaaaaa;text-decoration:none">${SITE_DOMAIN}</a>${unsubscribeHtml}${footerNote ? ` &middot; ${escHtml(footerNote)}` : ""}
-            </p>
+            </p>${mailingAddress ? `
             <p class="footer-text" style="margin:0;font-size:11px;color:#bbbbbb;font-family:Arial,Helvetica,sans-serif;line-height:1.5">
-              ${escHtml(MAILING_ADDRESS)}
-            </p>
+              ${escHtml(mailingAddress)}
+            </p>` : ""}
           </td>
         </tr>
 
