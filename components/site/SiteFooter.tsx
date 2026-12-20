@@ -85,7 +85,8 @@ export default function SiteFooter() {
 
         <div className="footerBottom">
           <p className="footerCopyright">
-            &copy; {new Date().getFullYear()} {tCommon("siteName")}. {t("rightsReserved")}
+            &copy; {new Date().getFullYear()} {tCommon("siteName")}. {t("rightsReserved")}{" "}
+            {t("legalOperator")}
           </p>
           <div className="footerContactLinks">
             <a className="footerEmail" href="mailto:hello@crecystudio.com">hello@crecystudio.com</a>
