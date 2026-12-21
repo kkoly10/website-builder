@@ -1833,6 +1833,12 @@ body:has(.workInViewHome) .footerBottom {
   border-top-color: #303944;
 }
 
+/* Keep the space for language links until their fragment is available.
+   With scripts disabled, the server-rendered links still work. */
+@media (scripting: enabled) {
+  .footerLanguages[data-hash-pending] { visibility: hidden; }
+}
+
 .footerLanguages {
   display: flex;
   flex-wrap: wrap;

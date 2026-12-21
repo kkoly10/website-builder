@@ -19,6 +19,28 @@
   margin-block-end: 2rem;
 }
 
+.copilot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 40%);
+  align-items: start;
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+  margin-bottom: 2rem;
+}
+
+.copilot img {
+  grid-area: 1 / 2 / 3 / 3;
+  width: min(100%, 340px);
+  height: auto;
+  justify-self: center;
+  border-radius: .5rem;
+  box-shadow: 0 6px 24px rgb(20 23 27 / .08);
+}
+
+@media (max-width: 760px) {
+  .copilot { grid-template-columns: minmax(0, 1fr); }
+  .copilot img { grid-area: auto; }
+}
+
 .section, .closing {
   padding-block: clamp(1.6rem, 4.2vw, 3rem);
   border-block-start: 1px solid var(--rule);
@@ -53,3 +75,7 @@
 .guardrailTitle, .guardrailBody, .scoreDeduction { margin-top: .3rem; }
 .outcomeList { display: grid; gap: .55rem; max-width: 68ch; padding-inline-start: 1.25rem; color: var(--ink-2); }
 .callout { margin: 1.5rem 0 0; padding: 1rem 1.25rem; border-inline-start: 3px solid var(--rule-2); background: var(--surface); line-height: 1.6; }
+.technical { border-block-start: 1px solid var(--rule); }
+.technical summary { cursor: pointer; font-weight: 650; text-decoration: underline; text-underline-offset: .24em; padding-block: 1.35rem; }
+.technical .facts { margin: 0 0 1.5rem; }
+.technical .scoreGrid { margin-bottom: 1.5rem; }

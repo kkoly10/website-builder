@@ -36,9 +36,9 @@ const STRINGS: Record<string, LocalizedString> = {
     es: "Hola,",
   },
   "common.signature.role": {
-    en: "Founder, CrecyStudio",
-    fr: "Fondateur, CrecyStudio",
-    es: "Fundador, CrecyStudio",
+    en: "Project lead, CrecyStudio",
+    fr: "Responsable de projet, CrecyStudio",
+    es: "Responsable del proyecto, CrecyStudio",
   },
   "common.footer.reply_note": {
     en: "Reply to this email to reach Komlan directly.",

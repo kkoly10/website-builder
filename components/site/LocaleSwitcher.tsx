@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { useSyncExternalStore, type MouseEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { explicitLocaleHref, isLocaleAgnosticPath, stripLocalePrefix } from "@/i18n/paths";
@@ -14,11 +14,19 @@ const LANGUAGE_NAMES: Record<Locale, string> = {
   es: "Español",
 };
 
+// URL fragments never reach the server. Include them in the link itself
+// so opening a language in a new tab keeps the current section too.
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
 export default function LocaleSwitcher({ footer = false }: { footer?: boolean }) {
   const locale = useLocale();
   const t = useTranslations("nav");
   const pathname = stripLocalePrefix(usePathname() || "/");
   const searchParams = useSearchParams();
+  const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => null);
   const englishOnly = isEnglishOnlyPath(pathname);
   const alternativeHome = englishOnly || isLocaleAgnosticPath(pathname);
 
@@ -47,6 +55,7 @@ export default function LocaleSwitcher({ footer = false }: { footer?: boolean })
         <select
           aria-label={t("language")}
           className="localeSwitcherSelect"
+          disabled={hash === null}
           value={locale}
           onChange={(event) => {
             const next = event.target.value;
@@ -60,10 +69,11 @@ export default function LocaleSwitcher({ footer = false }: { footer?: boolean })
   }
 
   const search = searchParams?.toString();
+  const suffix = alternativeHome ? "" : (search ? `?${search}` : "") + (hash ?? "");
   const links = routing.locales.map((code) => (
     <a
       key={code}
-      href={explicitLocaleHref(code, alternativeHome ? "/" : pathname) + (!alternativeHome && search ? `?${search}` : "")}
+      href={explicitLocaleHref(code, alternativeHome ? "/" : pathname) + suffix}
       hrefLang={code}
       aria-current={!alternativeHome && code === locale ? "page" : undefined}
       onClick={(event) => followLanguage(event, code)}
@@ -74,7 +84,11 @@ export default function LocaleSwitcher({ footer = false }: { footer?: boolean })
   const notice = alternativeHome ? t(englishOnly ? "englishOnly" : "languageHomeNote") : null;
 
   return footer ? (
-    <nav className="footerLanguages" aria-label={t("language")}>
+    <nav
+      className="footerLanguages"
+      aria-label={t("language")}
+      data-hash-pending={!alternativeHome && hash === null ? "" : undefined}
+    >
       {notice && <p className="localeNotice">{notice}</p>}
       {links}
     </nav>

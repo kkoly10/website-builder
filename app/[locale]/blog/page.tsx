@@ -33,7 +33,7 @@ export async function generateMetadata({
   }
   const title = "Web & AI Insights for Small Business | CrecyStudio";
   const description =
-    "Long-form pieces on AI integration, hiring a web studio, RAG vs fine-tuning, local DMV business tech — written by the founder of CrecyStudio.";
+    "Long-form pieces on AI integration, hiring a web studio, RAG vs fine-tuning, local DMV business tech.";
   return {
     title,
     description,
@@ -70,7 +70,7 @@ export default async function BlogIndexPage({
     <>
       <StructuredData graph={graph} />
       <div className="customerFrame">
-        <CustomerHeading title="Writing on web and AI" description="Scoping checklists, hiring guides, and technical articles for teams making decisions about software. Written by the founder of CrecyStudio." />
+        <CustomerHeading title="Writing on web and AI" description="Scoping checklists, hiring guides, and technical articles for teams making decisions about software." />
         <div className="customerList">
           {posts.map((post) => (
             <Link

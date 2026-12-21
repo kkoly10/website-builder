@@ -16,6 +16,6 @@ export default async function OgImage({
   return renderOgImage({
     eyebrow: "SaaS development",
     headline: t("metaTitle").split("|")[0].trim(),
-    tagline: "Multi-tenant. Billing-ready. Built by a founder shipping 4 SaaS products.",
+    tagline: "SaaS design and development, from onboarding to billing.",
   });
 }

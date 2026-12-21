@@ -487,3 +487,25 @@
     font-size: clamp(1.9rem, 7vw, 2.7rem);
   }
 }
+
+.milestone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.milestone figure { margin: 0; }
+.milestone figcaption { margin-top: .65rem; font-size: .9rem; color: var(--muted); }
+.milestone a, .processNote a { margin-top: .65rem; }
+.previewImage { overflow: hidden; aspect-ratio: 1168 / 458; border-radius: .5rem; }
+.previewImage img {
+  display: block;
+  width: 109.6%;
+  max-width: none;
+  height: auto;
+  transform: translate(-4.375%, -26.58%);
+}
+@media (max-width: 800px) {
+  .milestone { grid-template-columns: minmax(0, 1fr); }
+}

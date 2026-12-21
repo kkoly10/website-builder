@@ -22,14 +22,14 @@ const SERVICE_OVERVIEWS = {
     client_portals: ["Des portails clients pour suivre le travail.", "Réunissez les documents, échanges, validations et paiements dans un espace privé que vos clients peuvent consulter.", "Planifier un portail client"],
     website_rescue: ["Remettez votre site web en état.", "Nous examinons les problèmes de votre site et définissons les corrections nécessaires pour le rendre fiable.", "Demander un audit de site"],
     care_plans: ["Un accompagnement après le lancement.", "Nous assurons le suivi, la maintenance et les améliorations de votre site ou logiciel en fonction de vos besoins.", "Parler de maintenance"],
-    ai_integration: ["De l’IA intégrée à vos processus.", "Nous ajoutons des fonctions IA à vos outils existants en partant du travail réel de votre équipe et de vos données.", "Décrire votre projet IA"],
+    ai_integration: ["Un assistant IA dans vos outils de travail.", "Nous relions l’assistant aux dossiers de votre équipe. Dans Fleiko, le responsable peut repérer les véhicules à entretenir et vérifier un rappel avant de l’enregistrer.", "Décrire votre projet IA"],
     saas: ["Votre produit SaaS, du cadrage à l’exploitation.", "Nous construisons des produits avec comptes, rôles, facturation et outils d’administration pour votre équipe.", "Planifier votre produit SaaS"],
   },
   es: {
     client_portals: ["Portales donde tus clientes siguen el trabajo.", "Reúne documentos, conversaciones, aprobaciones y pagos en un espacio privado para tus clientes.", "Planificar un portal de clientes"],
     website_rescue: ["Recupera el funcionamiento de tu sitio web.", "Revisamos los problemas de tu sitio y definimos las correcciones necesarias para volverlo fiable.", "Solicitar una auditoría web"],
     care_plans: ["Acompañamiento después del lanzamiento.", "Hacemos seguimiento, mantenimiento y mejoras de tu sitio o aplicación según lo que necesite tu equipo.", "Consultar sobre mantenimiento"],
-    ai_integration: ["IA integrada en tus flujos de trabajo.", "Añadimos funciones de IA a tus herramientas a partir del trabajo real de tu equipo y de tus datos.", "Describir tu proyecto de IA"],
+    ai_integration: ["Un asistente de IA en tus herramientas de trabajo.", "Conectamos el asistente a los registros de tu equipo. En Fleiko, el responsable puede consultar qué vehículos necesitan mantenimiento y revisar un recordatorio antes de guardarlo.", "Describir tu proyecto de IA"],
     saas: ["Tu producto SaaS, de la idea a la operación.", "Construimos productos con cuentas, roles, facturación y herramientas de administración para tu equipo.", "Planificar tu producto SaaS"],
   },
 };
@@ -139,7 +139,7 @@ websitesData.en = {
       items: [
         "Full QA before we push anything live",
         "Domain connection, SSL, and analytics setup",
-        "You own everything — code, domain, content, data",
+        "Rights to the custom website transfer after final payment",
         "30 days post-launch support included",
       ],
     },
@@ -159,7 +159,7 @@ websitesData.en = {
     { step: "01 — DAY 1", title: "Tell us what you need", detail: "Fill out a 10-minute intake about your business, goals, and timeline. No sales call required to get started." },
     { step: "02 — DAY 2", title: "Get a detailed estimate", detail: "Our system scores your project and generates a scope with pricing, pages, features, and timeline — usually within 24 hours." },
     { step: "03 — WEEK 1–3", title: "We build, you review live", detail: "You see a live preview, upload content, and submit feedback. Everything happens in your private workspace — no scattered emails." },
-    { step: "04 — LAUNCH DAY", title: "Launch and handoff", detail: "Domain connected, analytics set up, forms tested, SEO basics done. We hand you the keys. The code is yours." },
+    { step: "04 — LAUNCH DAY", title: "Launch and handoff", detail: "Domain connected, analytics set up, forms tested, SEO basics done. We walk you through the site and its documentation." },
   ],
   bestFitTitle: "Start here if your first impression is the bottleneck.",
   bestFit: [
@@ -180,8 +180,8 @@ websitesData.en = {
     { question: "Do you write the copy or just design?", answer: "Either way works. We can build from your existing copy, restructure it, or write it with you from scratch. Full copywriting increases scope but usually improves the result significantly — especially for service businesses where the words do the selling." },
     { question: "Can you redesign my existing site instead of starting from zero?", answer: "Yes — if the foundation is usable. We can improve structure, visuals, and conversion flow without rebuilding everything from scratch. If your current site is on Wix or Squarespace and you're locked in, we can usually migrate you to something you actually own." },
     { question: "What happens after I submit the estimate form?", answer: "You get a detailed scope with pricing within 24 hours — no sales call required. If you want to move forward, we schedule a quick planning call, you pay a 50% deposit, and we start building. Everything happens in your private project workspace." },
-    { question: "What if I need ongoing changes after launch?", answer: "You own the code and can edit it yourself or hire anyone to maintain it — no lock-in. We also offer optional monthly support if you want us to handle updates, changes, and new pages on retainer. Most clients start without it and add it later if they need it." },
-    { question: "What if I'm not happy with the design?", answer: "Every tier includes multiple revision rounds. We share early concepts before going deep, so course corrections happen when they're cheap — not after the whole site is built. In four years we've never had a project we couldn't bring across the finish line." },
+    { question: "What if I need ongoing changes after launch?", answer: "After final payment, you can edit the custom code yourself or hire another developer. We also offer optional monthly support for updates and new pages." },
+    { question: "What if I'm not happy with the design?", answer: "You can review early concepts in your workspace and mark what you’d like to change before we build the remaining pages. Your proposal lists the included revision rounds." },
     { question: "I hired a web designer before and it went sideways. Why would this be different?", answer: "That's the most common thing we hear. The usual breakdown: no clear scope, no defined timeline, no place to track progress, and no accountability when things stalled. Every project here runs through a private workspace — you see every milestone, approve every deliverable, and know exactly what happens next. Scope and price are fixed before we start. No surprises." },
     { question: "How much of my time does this actually take?", answer: "Most clients spend under 3 hours across the whole project — an intake form, one review session when the draft goes live, and a final sign-off before launch. We handle the rest. If you can turn around feedback within 48 hours of each milestone, the build stays on schedule." },
   ],
@@ -244,7 +244,7 @@ websitesData.fr = {
       items: [
         "QA complète avant toute mise en production",
         "Connexion du domaine, SSL et configuration analytics",
-        "Vous possédez tout — code, domaine, contenu, données",
+        "Les droits sur le site sur mesure vous sont transférés après paiement intégral",
         "30 jours de support post-lancement inclus",
       ],
     },
@@ -264,7 +264,7 @@ websitesData.fr = {
     { step: "01 — JOUR 1", title: "Dites-nous ce dont vous avez besoin", detail: "Remplissez un intake de 10 minutes sur votre entreprise, vos objectifs et votre calendrier. Aucun appel commercial requis pour commencer." },
     { step: "02 — JOUR 2", title: "Recevez une estimation détaillée", detail: "Notre système évalue votre projet et génère une portée avec tarifs, pages, fonctionnalités et calendrier — généralement sous 24 heures." },
     { step: "03 — SEM 1-3", title: "On construit, vous validez en direct", detail: "Vous voyez un aperçu en direct, téléversez du contenu et soumettez vos retours. Tout passe par votre espace privé — pas de courriels dispersés." },
-    { step: "04 — JOUR DE LANCEMENT", title: "Lancement et remise", detail: "Domaine connecté, analytics installé, formulaires testés, bases SEO faites. On vous remet les clés. Le code est à vous." },
+    { step: "04 — JOUR DE LANCEMENT", title: "Lancement et remise", detail: "Domaine connecté, analytics installé, formulaires testés, bases SEO faites. Nous vous présentons le site et sa documentation." },
   ],
   bestFitTitle: "Commencez ici si votre première impression est le goulet d'étranglement.",
   bestFit: [
@@ -285,8 +285,8 @@ websitesData.fr = {
     { question: "Vous écrivez le contenu ou seulement le design ?", answer: "Les deux fonctionnent. Nous pouvons partir de votre contenu, le restructurer ou l'écrire avec vous depuis zéro. La rédaction complète augmente la portée mais améliore généralement le résultat — surtout pour les entreprises de services où ce sont les mots qui vendent." },
     { question: "Pouvez-vous redessiner mon site existant au lieu de tout repartir de zéro ?", answer: "Oui — si la base est utilisable. Nous pouvons améliorer la structure, le visuel et le flux de conversion sans tout reconstruire. Si votre site actuel est sur Wix ou Squarespace et que vous êtes coincé, nous pouvons généralement vous migrer vers quelque chose que vous possédez vraiment." },
     { question: "Que se passe-t-il après l'envoi du formulaire d'estimation ?", answer: "Vous recevez une portée détaillée avec tarifs sous 24 heures — aucun appel commercial requis. Si vous voulez avancer, nous planifions un appel de planification rapide, vous payez un acompte de 50 %, et nous démarrons. Tout passe par votre espace projet privé." },
-    { question: "Et si j'ai besoin de changements continus après le lancement ?", answer: "Vous possédez le code et pouvez le modifier vous-même ou faire appel à n'importe qui pour le maintenir — aucune dépendance. Nous proposons aussi un support mensuel optionnel si vous voulez que nous gérions les mises à jour, les changements et les nouvelles pages en abonnement. La plupart des clients commencent sans et l'ajoutent plus tard si besoin." },
-    { question: "Et si je ne suis pas content du design ?", answer: "Chaque niveau inclut plusieurs tours de révision. Nous partageons des concepts tôt avant d'aller en profondeur, donc les corrections de cap se font tant qu'elles sont peu coûteuses — pas une fois tout le site construit. En quatre ans, nous n'avons jamais eu de projet que nous n'avons pas pu mener au bout." },
+    { question: "Et si j'ai besoin de changements continus après le lancement ?", answer: "Après paiement intégral, vous pouvez modifier le code sur mesure ou confier la maintenance à un autre développeur. Nous proposons également un accompagnement mensuel facultatif." },
+    { question: "Et si je ne suis pas content du design ?", answer: "Vous pouvez commenter les premières maquettes dans votre espace avant que nous réalisions les autres pages. Votre proposition précise le nombre de révisions incluses." },
   ],
   crossLinks: CROSS_LINKS.websites,
   finalTitle: "Prêt à arrêter de perdre des clients à cause d'une mauvaise première impression ?",
@@ -347,7 +347,7 @@ websitesData.es = {
       items: [
         "QA completo antes de publicar nada",
         "Conexión de dominio, SSL y configuración de analítica",
-        "Eres dueño de todo — código, dominio, contenido, datos",
+        "Recibes los derechos sobre el sitio a medida tras el pago final",
         "30 días de soporte post-lanzamiento incluidos",
       ],
     },
@@ -367,7 +367,7 @@ websitesData.es = {
     { step: "01 — DÍA 1", title: "Cuéntanos qué necesitas", detail: "Llena un intake de 10 minutos sobre tu negocio, objetivos y plazos. No se requiere llamada de venta para empezar." },
     { step: "02 — DÍA 2", title: "Recibe una estimación detallada", detail: "Nuestro sistema puntúa tu proyecto y genera un alcance con precios, páginas, funciones y plazos — normalmente en menos de 24 horas." },
     { step: "03 — SEM 1-3", title: "Construimos, tú revisas en vivo", detail: "Ves una vista previa en vivo, subes contenido y envías comentarios. Todo pasa por tu espacio privado — sin correos dispersos." },
-    { step: "04 — DÍA DE LANZAMIENTO", title: "Lanzamiento y traspaso", detail: "Dominio conectado, analítica configurada, formularios probados, bases de SEO listas. Te entregamos las llaves. El código es tuyo." },
+    { step: "04 — DÍA DE LANZAMIENTO", title: "Lanzamiento y traspaso", detail: "Dominio conectado, analítica configurada, formularios probados, bases de SEO listas. Te mostramos cómo usar el sitio y su documentación." },
   ],
   bestFitTitle: "Empieza aquí si tu primera impresión es el cuello de botella.",
   bestFit: [
@@ -388,8 +388,8 @@ websitesData.es = {
     { question: "¿Escriben el contenido o solo diseñan?", answer: "Funciona de cualquier forma. Podemos partir de tu contenido, reestructurarlo, o escribirlo contigo desde cero. La redacción completa aumenta el alcance pero suele mejorar mucho el resultado — sobre todo en empresas de servicios donde son las palabras las que venden." },
     { question: "¿Pueden rediseñar mi sitio actual en lugar de empezar de cero?", answer: "Sí — si la base es utilizable. Podemos mejorar estructura, visuales y flujo de conversión sin reconstruir todo. Si tu sitio actual está en Wix o Squarespace y estás atrapado, normalmente podemos migrarte a algo que de verdad sea tuyo." },
     { question: "¿Qué pasa después de enviar el formulario de estimación?", answer: "Recibes un alcance detallado con precios en menos de 24 horas — sin llamada de venta requerida. Si quieres avanzar, agendamos una llamada rápida de planificación, pagas un depósito del 50 %, y empezamos a construir. Todo pasa por tu espacio de proyecto privado." },
-    { question: "¿Y si necesito cambios continuos después del lanzamiento?", answer: "Eres dueño del código y puedes editarlo tú mismo o contratar a quien quieras para mantenerlo — sin amarres. También ofrecemos soporte mensual opcional si quieres que llevemos actualizaciones, cambios y nuevas páginas en retainer. La mayoría empieza sin él y lo añade después si lo necesita." },
-    { question: "¿Y si no me gusta el diseño?", answer: "Cada nivel incluye varias rondas de revisión. Compartimos conceptos tempranos antes de profundizar, así que las correcciones de rumbo se hacen cuando son baratas — no después de construir todo el sitio. En cuatro años no hemos tenido un proyecto que no hayamos podido cerrar bien." },
+    { question: "¿Y si necesito cambios continuos después del lanzamiento?", answer: "Tras el pago final, puedes modificar el código a medida o encargar el mantenimiento a otro profesional. También ofrecemos soporte mensual opcional." },
+    { question: "¿Y si no me gusta el diseño?", answer: "Puedes comentar los primeros diseños en tu espacio antes de que desarrollemos las demás páginas. La propuesta indica cuántas rondas de cambios incluye." },
   ],
   crossLinks: CROSS_LINKS.websites,
   finalTitle: "¿Listo para dejar de perder clientes por una mala primera impresión?",
@@ -1000,188 +1000,77 @@ customWebAppsData.en = {
   eyebrow: "Custom web apps",
   title: "Custom web apps for the way you work.",
   intro:
-    "We build portals, dashboards, and internal tools for teams that have outgrown spreadsheets and disconnected software. We take projects from discovery through launch and handoff.",
-  heroStats: [
-    "Discovery sprint from $2,500",
-    "MVP from $18K",
-    "No template limits",
-    "One workspace, start to finish",
-  ],
-  primaryCta: { label: "Plan a custom app", href: "/custom-app-intake" },
-  secondaryCta: { label: "See our work", href: "/work" },
-  whoItsForTitle: "Best for teams that need senior product and engineering ownership from scope through launch.",
+    "We build portals, dashboards and internal tools around the way your team works. Walk us through a task that takes too many steps, or send us a written brief.",
+  heroStats: ["Discovery sprint from $2,500", "MVP from $18K", "Your own repository", "Private project workspace"],
+  primaryCta: { label: "Book a free 20-minute call", href: "/start?type=web_app" },
+  secondaryCta: { label: "Send a custom app brief", href: "/custom-app-intake" },
+  whoItsForTitle: "When a custom app makes sense",
   whoItsFor: [
-    "You have a process that lives across spreadsheets, Notion, and a dozen browser tabs.",
-    "You've validated a software idea and need someone to actually build it.",
-    "You need a tool your customers will log into, not just a marketing site.",
-    "Your team spends more time managing workarounds than serving customers.",
-    "You're at a growth-stage company and need senior product and engineering ownership from scope through launch.",
+    "Staff retype the same order in several systems.",
+    "Customers need a secure place to track work and upload files.",
+    "You’ve tested a product idea and need a first working version.",
   ],
-  problemsTitle: "Four signs the business has outgrown off-the-shelf software.",
-  problems: [
-    "Your workflow spans tools that were never designed to work together.",
-    "Off-the-shelf software forces workarounds instead of matching how the business actually runs.",
-    "An existing app is incomplete, brittle, or difficult to extend.",
-    "Customers or staff need one reliable system instead of five disconnected tools.",
-  ],
-  includesTitle: "From scope to handoff — everything in one build.",
+  includesTitle: "What you get at each stage",
   includes: [
-    {
-      title: "Architecture and scope",
-      items: [
-        "Paid discovery sprint when needed",
-        "System design and data model",
-        "Scope lock with milestone plan",
-        "Realistic budget bands before a dollar is committed",
-      ],
-    },
-    {
-      title: "Build",
-      items: [
-        "Next.js + Supabase by default",
-        "Auth, role-based access, payments, integrations",
-        "AI copilots, classification, extraction, and intelligent workflows where they materially improve the product.",
-        "Milestone-based delivery with full workspace visibility",
-      ],
-    },
-    {
-      title: "Launch and ownership",
-      items: [
-        "Your code, your accounts, your domain",
-        "Documented handoff — no black box",
-        "Optional Care Pro retainer for ongoing work",
-      ],
-    },
+    { title: "Scope", items: ["User roles and key tasks", "A written budget and delivery plan", "A discovery sprint for complex requirements"] },
+    { title: "Build", items: ["Access controls and integrations", "Working previews at each milestone", "A private place to review and approve changes"] },
+    { title: "Launch", items: ["Deployment on your accounts", "Source code and handoff documentation", "Optional ongoing maintenance"] },
   ],
-  pricingTitle: "Priced to the scope, not to a template.",
-  pricingIntro:
-    "Share your project brief to request a scoping conversation. The final price depends on what we agree to build. A discovery sprint is optional when the scope is already clear.",
+  pricingTitle: "What a custom app costs",
+  pricingIntro: "The first 20-minute call is free. We agree on scope and price in writing before you commit. A paid discovery sprint helps define complex projects.",
   pricingCards: [
     {
       label: "Discovery sprint",
-      value: "$2,500–$5,000",
-      detail:
-        "Paid scoping engagement before MVP commit. Results in a scope document, milestone plan, and budget bands.",
-      meta: "Optional for clear scopes",
+      value: "$2,500 – $5,000",
+      detail: "Map the workflow, agree on requirements and get a written plan with milestones and a budget.",
+      meta: "1–2 weeks. Optional for a clearly defined MVP.",
     },
     {
       label: "MVP",
-      value: "$18,000–$35,000",
-      detail:
-        "First working version of a focused product. Validated scope, core workflows, one user role, deployment.",
-      meta: "Most common starting point",
+      value: "$18,000 – $35,000",
+      detail: "Launch the core workflow for one user role, such as a dashboard where dispatchers assign jobs.",
+      meta: "Includes sign-in, the data model and deployment.",
     },
     {
       label: "Standard build",
-      value: "$35,000–$75,000",
-      detail:
-        "Full product with multiple user roles, admin panel, integrations, payments, documented handoff.",
-      meta: "Scoped to your project",
+      value: "$35,000 – $75,000",
+      detail: "Connect several user roles, such as customers placing orders and staff managing fulfillment.",
+      meta: "Includes an admin panel, integrations and documented handoff.",
     },
     {
-      label: "Complex scope",
+      label: "Complex build",
       value: "$75,000+",
-      detail:
-        "Multi-tenant SaaS, complex data models, AI integration, white-label systems, or enterprise-grade architecture. Typically a 3–6 month engagement. Discovery sprint required. You own all code, IP, and documentation from day one — nothing held back.",
-      meta: "Discovery sprint required",
+      detail: "Build a platform serving multiple businesses, with separate accounts, custom data models and connected systems.",
+      meta: "Typically 3–6 months. Discovery sprint required.",
     },
   ],
-  processTitle: "How a custom app gets built.",
-  processIntro:
-    "Every project starts with a call, not a quote. We scope before we price so there are no surprises mid-build.",
+  processTitle: "How we work together",
+  processIntro: "You make product decisions directly with the engineer building the app.",
   process: [
-    {
-      step: "01 — Discovery",
-      title: "Define the system",
-      detail:
-        "Scope, user roles, data model, integration needs. Optional paid discovery sprint for complex scopes where figuring out what to build is itself the hard problem.",
-    },
-    {
-      step: "02 — Build",
-      title: "Milestone-based delivery",
-      detail:
-        "Build in your shared workspace with full visibility. You see every milestone as it ships. Scope changes go through a change-order process — no surprises.",
-    },
-    {
-      step: "03 — Launch",
-      title: "Handoff and ownership",
-      detail:
-        "Deployed on your accounts. Documented so any developer can understand the system. Optional Care Pro retainer if you want ongoing iteration.",
-    },
+    { step: "01", title: "Walk through the task", detail: "Show us how you handle a real order, request or booking today. Together we choose the first workflow to build." },
+    { step: "02", title: "Try each milestone", detail: "Use the preview in your workspace. Leave feedback and approve the next step. We price any change in scope before work begins." },
+    { step: "03", title: "Take over the app", detail: "Your team gets the code and instructions to run the app on your own accounts. You can keep working with us or use another developer." },
   ],
   faqTitle: "Custom web app FAQ",
   faqs: [
-    {
-      question: "Do I have to start with a discovery sprint?",
-      answer:
-        "No — if your scope is well-defined, we can move straight to an MVP proposal. Discovery is for cases where figuring out what to build is itself the hard problem.",
-    },
-    {
-      question: "What stack do you build on?",
-      answer:
-        "Next.js + Supabase by default: TypeScript, React, PostgreSQL, auth, file storage, and real-time built in. We adapt for specific requirements.",
-    },
-    {
-      question: "What makes the CrecyStudio process different?",
-      answer:
-        "Strategy, architecture, implementation, and launch stay connected through one delivery process, with milestone-based payments, documented handoff, and a shared workspace throughout.",
-    },
-    {
-      question: "How do I know this won't go over budget or timeline?",
-      answer:
-        "Scope is locked before a dollar is committed. If a change order is needed, it gets priced, approved, and documented before any new work starts — scope creep doesn't happen silently here. Discovery sprints exist specifically to prevent budget surprises on complex projects.",
-    },
-    {
-      question: "Do I need a technical background to work with you?",
-      answer:
-        "No. We translate business requirements into working software — you describe what the system needs to do, we handle the architecture. Most of our clients aren't developers. The workspace keeps you in the loop without requiring you to read code.",
-    },
-    {
-      question: "What do I actually own when the project is done?",
-      answer:
-        "Everything — the source code, the database, the hosting accounts, the domain. Full IP transfer once the final invoice is paid. We don't hold code hostage or retain any license to the work. The handoff documentation means any developer can understand and extend the system.",
-    },
-    {
-      question: "What happens after launch if I need changes?",
-      answer:
-        "You own the code and can hire anyone to maintain it. We offer an optional Care Pro retainer for clients who want ongoing iteration from us. Most clients start without it and add it after they've validated traction.",
-    },
-    {
-      question: "What happens if this engagement falls apart mid-project?",
-      answer:
-        "Your code lives in a repository you control from day one. Every milestone includes documentation, and the handoff plan is defined before work starts so another qualified developer can continue the system if needed.",
-    },
-    {
-      question: "Who is responsible for delivery?",
-      answer:
-        "CrecyStudio is founder-led, so the person responsible for scope and architecture stays directly involved through implementation and launch. You have a clear owner for the outcome throughout the engagement.",
-    },
-    {
-      question: "What's the process when scope changes mid-project?",
-      answer:
-        "Any change to scope goes through a written change order — priced, documented, and approved before a line of new code is written. Nothing is added silently and nothing inflates the bill without your sign-off. This is built into the contract from the start, not handled informally.",
-    },
+    { question: "Do I need a discovery sprint?", answer: "We can quote a well-defined MVP directly. For more complex work, discovery gives you a plan and a budget before you commit to the build." },
+    { question: "Can I send a brief instead of booking a call?", answer: "Yes. Describe what you need and who will use it. You can suggest times for a follow-up after you send the brief." },
+    { question: "What happens if the scope changes?", answer: "We document the change, the cost and any effect on the timeline. You approve it in writing before we start the extra work." },
+    { question: "When do I own the work?", answer: "You control the project repository and accounts from the start. Rights to custom deliverables transfer once the final invoice is paid. Our reusable tools and frameworks remain ours." },
+    { question: "What technologies do you use?", answer: "We typically build with Next.js, React, TypeScript, PostgreSQL and Supabase. We’ll review your existing systems before choosing the tools." },
+    { question: "Who maintains the app after launch?", answer: "Your team or another developer can use the handoff documentation. We also offer ongoing maintenance through Care Pro." },
   ],
-  bestFitTitle: "Best fit for…",
-  bestFit: [
-    "Founders shipping their first software product",
-    "Operators replacing manual processes with a real system",
-    "Agencies needing white-label internal tools",
-    "Growth-stage teams that need a senior architect with product judgment — not a ticket queue",
-  ],
-  notFitTitle: "Probably not the right call if…",
+  notFitTitle: "When to start smaller",
   notFit: [
-    "An off-the-shelf tool already does it — we don't rebuild what HubSpot, Stripe, or Linear already build",
-    "You need a $500 patch, not a new system",
-    "You want to own zero code or documentation after delivery",
+    "An existing product already handles the workflow.",
+    "A single integration could connect the tools you already use.",
+    "Your existing app needs a targeted repair.",
   ],
   crossLinks: CROSS_LINKS.custom_web_apps,
-  finalTitle: "Tell us what you're building.",
-  finalText:
-    "Send a brief about your project, then share times for a scoping call. We’ll review what you need and arrange the conversation.",
-  finalPrimaryCta: { label: "Send a custom app brief", href: "/custom-app-intake" },
-  finalSecondaryCta: { label: "See selected work", href: "/work" },
-  founderCallout: true,
+  finalTitle: "What would you like to simplify?",
+  finalText: "Tell us about the people using the app and the task that slows them down. We’ll discuss what to build first.",
+  finalPrimaryCta: { label: "Book a free 20-minute call", href: "/start?type=web_app" },
+  finalSecondaryCta: { label: "Send a custom app brief", href: "/custom-app-intake" },
   riskReversal: "The discovery call has no commitment. If a different approach is better for the project, we'll say so.",
 };
 
@@ -1244,7 +1133,7 @@ clientPortalsData.en = {
     {
       title: "Owned by you",
       items: [
-        "Code, data, and customers stay yours",
+        "Rights to the custom code transfer after final payment",
         "No per-seat pricing, no vendor lock-in",
         "Self-hostable on your own infrastructure",
       ],
@@ -1276,7 +1165,7 @@ clientPortalsData.en = {
       label: "Enterprise build",
       value: "From $75,000",
       detail:
-        "Multi-tenant architecture, custom integrations, white-label branding, compliance-ready data handling. Full IP transfer, documented handoff, code in your repository from day one. Typically a 3–5 month engagement scoped through a paid discovery sprint.",
+        "Multi-tenant architecture, custom integrations, white-label branding, compliance-ready data handling. You have access to the repository from day one. Rights to the custom work transfer after final payment. Typically a 3–5 month engagement scoped through a paid discovery sprint.",
       meta: "Discovery sprint required",
     },
   ],
@@ -1299,7 +1188,7 @@ clientPortalsData.en = {
       step: "03 — Launch",
       title: "Go live with real clients",
       detail:
-        "You own the code and the customer relationships. Optional Care Pro retainer for ongoing portal improvements.",
+        "Use the handoff guide to manage the portal or choose Care Pro for ongoing improvements.",
     },
   ],
   faqTitle: "Client portal FAQ",
@@ -1332,7 +1221,7 @@ clientPortalsData.en = {
     {
       question: "What about HoneyBook, Dubsado, or other client management tools?",
       answer:
-        "Those are great if you want to look like everyone else using the same template. Your clients have seen that portal before — they just can't name it. A custom portal is branded to you, wired to your specific workflow, and not subject to per-seat pricing or workflow limits you can't change. At 8+ clients/year with any meaningful transaction volume, the custom build pays for itself in 18–24 months — and you own the asset permanently.",
+        "A hosted portal can work well for standard file sharing and messages. A custom portal makes sense when your approval steps, branding or integrations are hard to support with an existing tool. Compare the build and maintenance costs with your current subscription before deciding.",
     },
     {
       question: "Can we add features later without being locked into you?",
@@ -1362,7 +1251,6 @@ clientPortalsData.en = {
     "20-minute walkthrough — you'll see the actual system before we talk scope or pricing. No pitch. If it fits your workflow, we'll scope a version built for your business.",
   finalPrimaryCta: { label: "Send a client portal brief", href: "/portal-intake" },
   finalSecondaryCta: { label: "See our work", href: "/work" },
-  founderCallout: true,
   riskReversal: "Not sure we're a fit? The discovery call has no commitment — I'll tell you honestly if this project isn't right for us.",
 };
 
@@ -1454,7 +1342,7 @@ websiteRescueData.en = {
     },
   ],
   processTitle: "How a rescue works.",
-  processIntro: "Komlan reviews every site personally — no automated tools, no offshore auditors. You get a written report with findings ranked by impact and effort, then we decide together what to fix and in what order.",
+  processIntro: "We review each site by hand. You get a written report with findings ranked by impact and effort, then we decide together what to fix and in what order.",
   process: [
     {
       step: "01 — Audit",
@@ -1689,14 +1577,14 @@ const aiIntegrationData: Partial<Record<Locale, ServiceData>> = {};
 
 aiIntegrationData.en = {
   eyebrow: "AI integration",
-  title: "Production AI built into the way your business actually works.",
+  title: "An AI assistant inside the tools your team uses.",
   intro:
-    "CrecyStudio integrates AI into products and operations where it can save time, improve decisions, or automate repeatable work. The production standard is clear: connect it to the right data, define when it may act, log what it does, and route uncertain or high-risk cases to a human. Korent, Couranr Market, and Fleiko already use AI in live product workflows.",
+    "We connect an assistant to your team’s records. In Fleiko, a dispatcher can find vehicles due for service and review a proposed reminder before saving it.",
   heroStats: [
     "AI embedded in live product workflows",
     "Guardrails + audit trails built in",
     "Human-in-the-loop by default",
-    "You own the code, data & prompts",
+    "Custom code and prompts transfer after final payment",
   ],
   primaryCta: { label: "Scope your AI build", href: "/build/ai-intake" },
   secondaryCta: { label: "See it in our work", href: "/work" },
@@ -2105,7 +1993,6 @@ saasData.en = {
     "The Discovery Sprint defines the product, architecture, delivery sequence, and budget for a fixed fee, giving you a concrete build plan before the larger engagement begins.",
   finalPrimaryCta: { label: "Send a SaaS brief", href: "/custom-app-intake?intent=saas" },
   finalSecondaryCta: { label: "See our SaaS products", href: "/work" },
-  founderCallout: true,
   riskReversal:
     "The Discovery Sprint is fixed-scope and stands on its own; there is no retainer commitment required to receive the build plan.",
 };

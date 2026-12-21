@@ -224,7 +224,7 @@ export default async function BlogPostPage({
         <nav className="customerBreadcrumb" aria-label="Breadcrumb"><Link href="/blog">Blog</Link></nav>
         <article className="customerDocument">
           <CustomerHeading title={post.headline} description={post.lead} meta={<>
-            {post.readingMinutes} min read · By Komlan Kouhiko · {new Date(post.publishedAt).toLocaleDateString("en-US", {
+            {post.readingMinutes} min read · By CrecyStudio · {new Date(post.publishedAt).toLocaleDateString("en-US", {
               year: "numeric", month: "long", day: "numeric",
             })}
             {post.updatedAt && post.updatedAt !== post.publishedAt && (

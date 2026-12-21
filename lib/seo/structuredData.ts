@@ -8,7 +8,6 @@ import { aggregateRating, TESTIMONIALS } from "@/lib/seo/testimonials";
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://crecystudio.com").replace(/\/$/, "");
 
 const ORG_ID = `${SITE_URL}/#organization`;
-const FOUNDER_ID = `${SITE_URL}/#founder`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const LOCAL_BUSINESS_ID = `${SITE_URL}/#localbusiness`;
 
@@ -42,8 +41,6 @@ const GBP_URL = process.env.NEXT_PUBLIC_GBP_URL?.trim() || "https://share.google
 // Tracking params (?mibextid=…, ?igsh=…, ?utm_source=qr) stripped from the
 // canonical URLs so schema validators don't flag them as redirect-laden.
 const SAME_AS_URLS = [
-  "https://www.linkedin.com/in/komlan-crecy-olympe-kouhiko-60aa85407",
-  "https://github.com/kkoly10",
   "https://www.facebook.com/profile.php?id=61590331942425",
   "https://www.instagram.com/crecystudio",
   GBP_URL,
@@ -197,10 +194,9 @@ export function organizationNode(): GraphNode {
     logo: `${SITE_URL}/brand/crecy-d1-horizontal-light.svg`,
     image: `${SITE_URL}/brand/crecy-d1-horizontal-light.svg`,
     description:
-      "Independent web studio serving the DMV (Stafford, Fredericksburg, Richmond, DC, Maryland) and English-speaking clients across the US, Canada, and UK. Premium websites, custom web apps and SaaS products, AI integration — by a founder running four production SaaS products of his own (Fleiko, Proveo, Korent, Kocre IT) across fleet, contractor, rental, and IT-services verticals.",
+      "CrecyStudio is a digital product studio in Stafford, Virginia. We build websites, SaaS products and custom software for bookings, payments, dispatch and delivery.",
     slogan: "Independent web studio. Premium craft.",
     foundingDate: "2024",
-    founder: { "@id": FOUNDER_ID },
     address: postalAddressNode(),
     geo: geoNode(),
     areaServed: areaServedNodes(),
@@ -349,17 +345,6 @@ export function localBusinessNode(): GraphNode {
   };
 }
 
-export function founderNode(): GraphNode {
-  return {
-    "@type": "Person",
-    "@id": FOUNDER_ID,
-    name: "Komlan Kouhiko",
-    jobTitle: "Founder",
-    worksFor: { "@id": ORG_ID },
-    url: `${SITE_URL}/about`,
-  };
-}
-
 export function websiteNode(): GraphNode {
   return {
     "@type": "WebSite",
@@ -421,7 +406,7 @@ export function articleNode(opts: {
     url: absoluteUrl(opts.url),
     datePublished: opts.datePublished,
     dateModified: opts.dateModified ?? opts.datePublished,
-    author: { "@id": FOUNDER_ID },
+    author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
     inLanguage: opts.inLanguage ?? "en",
     ...(opts.image && { image: absoluteUrl(opts.image) }),

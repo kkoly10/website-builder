@@ -10,7 +10,7 @@ import styles from "../intake.module.css";
 type SlotDay = { date: string; times: string[] };
 type BookingResult = { status: "confirmed" | "pending"; timeLabel: string };
 
-export default function StartClient() {
+export default function StartClient({ projectType }: { projectType?: "web_app" }) {
   const t = useTranslations("start");
   const locale = useLocale();
   const [form, setForm] = useState({ name: "", email: "", phone: "", goal: "", availability: "" });
@@ -69,7 +69,7 @@ export default function StartClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name, email: form.email.trim().toLowerCase(), projectGoal, locale,
+          name, email: form.email.trim().toLowerCase(), projectType, projectGoal, locale,
           ...(phone ? { phone } : {}),
           ...(hasSlots ? { selectedSlot: `${date}T${time}:00`, slotLabel } : { availabilityNote: availability }),
         }),

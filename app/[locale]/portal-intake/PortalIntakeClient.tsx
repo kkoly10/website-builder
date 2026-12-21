@@ -284,7 +284,7 @@ export default function PortalIntakeClient() {
           : `/book?quoteId=${encodeURIComponent(quoteId)}`;
         router.push(bookUrl);
       } else {
-        router.push("/contact?type=web_app");
+        router.push("/contact?type=portal");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t("validation.submitError"));
