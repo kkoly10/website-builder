@@ -1,7 +1,9 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
+import { getServicePageData } from "@/lib/service-pages";
+import TrackLink from "@/components/site/TrackLink";
 import CustomerHeading from "@/components/site/CustomerHeading";
 import styles from "../marketing.module.css";
 
@@ -34,7 +36,6 @@ export default async function PricingPage({
 
 const FEATURED = {
   websites:   "growth",
-  webApps:    "standard",
   automation: "opsSystem",
   ecommerce:  "run",
   rescue:     "sprint",
@@ -43,6 +44,7 @@ const FEATURED = {
 
 function PricingContent() {
   const t = useTranslations("pricing");
+  const webApps = getServicePageData(useLocale(), "custom_web_apps");
 
   return (
     <div className={styles.page}>
@@ -128,27 +130,24 @@ function PricingContent() {
             </h2>
           </div>
 
-          <p className={styles.sectionNote}>{t("webAppsSection.note")}</p>
-
+          <p className={styles.sectionNote}>{webApps.pricingIntro}</p>
           <div className={styles.gridTwo}>
-            {(["discovery", "mvp", "standard", "custom"] as const).map((key) => {
-              const featured = key === FEATURED.webApps;
-              return (
-                <article key={key} className={`${styles.pricingCard}${featured ? ` ${styles.pricingCardFeatured}` : ""}`}>
-                  {featured && <span className={styles.pricingCardBadge}>{t("mostPopular")}</span>}
-                  <p className={styles.cardKicker}>{t(`webAppsSection.${key}.label`)}</p>
-                  <p className={styles.pricingValue}>{t(`webAppsSection.${key}.value`)}</p>
-                  <p>{t(`webAppsSection.${key}.detail`)}</p>
-                  <div className={styles.pricingMeta}>{t(`webAppsSection.${key}.meta`)}</div>
-                </article>
-              );
-            })}
+            {webApps.pricingCards.map((card) => (
+              <article key={card.label} className={styles.pricingCard}>
+                <h3 className={styles.cardKicker}>{card.label}</h3>
+                <p className={styles.pricingValue}>{card.value}</p>
+                <p>{card.detail}</p>
+                <div className={styles.pricingMeta}>{card.meta}</div>
+              </article>
+            ))}
           </div>
-
           <div className={styles.ctaRow}>
-            <Link href="/contact?type=web_app" className="btn btnPrimary">
-              {t("webAppsSection.cta")}
-            </Link>
+            <TrackLink href={webApps.primaryCta.href} event="cta_pricing_web_app_call" className="btn btnPrimary">
+              {webApps.primaryCta.label}
+            </TrackLink>
+            <TrackLink href={webApps.secondaryCta.href} event="cta_pricing_web_app_brief" className="btn btnQuiet">
+              {webApps.secondaryCta.label}
+            </TrackLink>
           </div>
         </div>
       </section>

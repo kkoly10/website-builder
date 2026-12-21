@@ -8,7 +8,7 @@ export const alt = "About — CrecyStudio";
 export default async function OgImage() {
   return renderOgImage({
     eyebrow: "About",
-    headline: "The founder is the builder.",
-    tagline: "Independent web studio. Premium craft, no agency middlemen.",
+    headline: "The studio behind the work.",
+    tagline: "Websites and custom software from Stafford, Virginia.",
   });
 }

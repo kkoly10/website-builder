@@ -52,7 +52,8 @@ function HomeContent() {
   const t = useTranslations("home");
   const common = useTranslations("common");
   const nav = useTranslations("nav");
-  const featured = PROJECTS[0];
+  const [featured, ...otherProjects] = PROJECTS;
+  const work = useTranslations("work");
 
   return (
     <div className={`workInViewHome ${styles.page}`}>
@@ -69,7 +70,7 @@ function HomeContent() {
                 event="cta_home_work_in_view_start"
                 className="btn btnPrimary"
               >
-                {common("bookCall")}
+                {common("bookIntro")}
               </TrackLink>
               <a className={styles.textLink} href="#work">
                 {t("workInView.hero.workCta")} <span aria-hidden="true">↓</span>
@@ -77,21 +78,39 @@ function HomeContent() {
             </div>
           </div>
 
-          <figure className={styles.heroPreview}>
-            <Image
-              src={featured.image}
-              alt={t(`workInView.projects.${featured.key}.imageAlt`)}
-              width={featured.width}
-              height={featured.height}
-              sizes="(max-width: 800px) 92vw, (max-width: 1440px) 46vw, 650px"
-              loading="eager"
-              className={styles.screenshot}
-            />
+          <figure className={styles.heroPreview} id={featured.key}>
+            <div className={styles.booking}>
+              <div className={styles.bookingImage}>
+                <Image src={featured.image} alt={t("workInView.hero.bookingAlt")}
+                  width={featured.width} height={featured.height} sizes="(max-width: 800px) 180vw, 100vw"
+                  loading="eager" className={styles.screenshot} />
+              </div>
+              <dl className={styles.bookingFacts}>
+                {(["deposit", "documents", "route"] as const).map((key) => (
+                  <div key={key}>
+                    <dt>{t(`workInView.hero.${key}.label`)}</dt>
+                    <dd>{t(`workInView.hero.${key}.value`)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
             <figcaption>
-              <strong>{t(`workInView.projects.${featured.key}.short`)}</strong>
-              <span>{t(`workInView.projects.${featured.key}.visualLabel`)}</span>
+              <Link href="/work#korent" className={styles.textLink}>{t("workInView.hero.korentLink")}</Link>
+              <span>{t("workInView.hero.sample")}</span>
             </figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section className={styles.workspace}>
+        <div className={`container ${styles.workspaceInner}`}>
+          <div className={styles.workspaceCopy}>
+            <h2>{t("workInView.workspace.title")}</h2>
+            <p>{t("workInView.workspace.body")}</p>
+          </div>
+          <TrackLink href="/process" event="cta_home_work_in_view_workspace" className={styles.textLink}>
+            {t("workInView.workspace.cta")}
+          </TrackLink>
         </div>
       </section>
 
@@ -99,10 +118,9 @@ function HomeContent() {
         <div className={styles.sectionIntro}>
           <h2 className={styles.sectionTitle}>{t("workInView.work.title")}</h2>
           <p>{t("workInView.work.body")}</p>
-          <p className={styles.caption}>{t("workInView.work.disclosure")}</p>
         </div>
-        <div className={styles.projects}>
-          {PROJECTS.map((project) => (
+        <div className={styles.moreProjects}>
+          {otherProjects.map((project) => (
             <article key={project.key} id={project.key} className={styles.project}>
               <figure>
                 <div className={styles.projectImage}>
@@ -111,24 +129,17 @@ function HomeContent() {
                     alt={t(`workInView.projects.${project.key}.imageAlt`)}
                     width={project.width}
                     height={project.height}
-                    sizes="(max-width: 700px) 92vw, (max-width: 1440px) 45vw, 650px"
+                    sizes="(max-width: 800px) 92vw, 30vw"
                     className={styles.screenshot}
                   />
                 </div>
-                <figcaption className={styles.caption}>
-                  {t(`workInView.projects.${project.key}.visualLabel`)}
-                </figcaption>
               </figure>
               <h3>{t(`workInView.projects.${project.key}.name`)}</h3>
-              <p>{t(`workInView.projects.${project.key}.body`)}</p>
-              <a
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.textLink}
-              >
-                {t("workInView.projects.open")} <span aria-hidden="true">↗</span>
-              </a>
+              <p>{work(`proof.${project.key}.outcome`)}</p>
+              <TrackLink href={`/work#${project.key}`} event="cta_home_project" metadata={{ project: project.key }}
+                className={styles.textLink}>
+                {t("workInView.projects.explore", { name: t(`workInView.projects.${project.key}.name`) })}
+              </TrackLink>
             </article>
           ))}
         </div>
@@ -150,37 +161,9 @@ function HomeContent() {
               <span>
                 {t("workInView.capabilities." + item.key + ".body")}
               </span>
-              <span className={styles.caption}>
-                {t("workInView.capabilities." + item.key + ".proof")}
-              </span>
             </TrackLink>
           ))}
         </div>
-      </section>
-
-      <section className={`container ${styles.section} ${styles.workspace}`}>
-        <div className={styles.workspaceCopy}>
-          <h2 className={styles.sectionTitle}>{t("workInView.workspace.title")}</h2>
-          <p>{t("workInView.workspace.body")}</p>
-          <TrackLink
-            href="/process"
-            event="cta_home_work_in_view_workspace"
-            className={styles.textLink}
-          >
-            {t("workInView.workspace.cta")} <span aria-hidden>↗</span>
-          </TrackLink>
-        </div>
-        <figure>
-          <Image
-            src="/work-in-view/workspace-public.png"
-            alt={t("workInView.workspace.imageAlt")}
-            width={1280}
-            height={730}
-            sizes="(max-width: 800px) 92vw, 52vw"
-            className={styles.screenshot}
-          />
-          <figcaption className={styles.caption}>{t("workInView.workspace.visualLabel")}</figcaption>
-        </figure>
       </section>
 
       <section id="process" className={`container ${styles.section}`}>
@@ -195,22 +178,12 @@ function HomeContent() {
         </div>
       </section>
 
-      <section className={`container ${styles.section}`}>
-        <div className={styles.sectionIntro}>
-          <h2 className={styles.sectionTitle}>{t("workInView.studio.title")}</h2>
-          <p>{t("workInView.studio.body")}</p>
-          <Link href="/about" className={styles.textLink}>
-            {t("workInView.studio.cta")} <span aria-hidden>↗</span>
-          </Link>
-        </div>
-      </section>
-
       <section className={styles.closing}>
         <div className={`container ${styles.closingInner}`}>
           <h2 className={styles.sectionTitle}>{t("workInView.closing.title")}</h2>
           <div className={styles.heroActions}>
             <TrackLink href="/start" event="cta_home_work_in_view_closing" className="btn btnPrimary">
-              {common("bookCall")}
+              {common("bookIntro")}
             </TrackLink>
             <Link href="/build/intro" className={styles.textLink}>{common("sendBrief")}</Link>
           </div>

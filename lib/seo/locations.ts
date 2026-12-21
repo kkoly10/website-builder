@@ -129,7 +129,7 @@ export const LOCATIONS: Location[] = [
       "Web design and AI integration for Ashland and Hanover County businesses. About 45 minutes from Stafford on I-95 — close enough for in-person meetings, far enough that we work async by default.",
     whyLocal: [
       "Same workflow used by Ashland-area service businesses and B2B firms.",
-      "Direct line to the founder for every project — no account managers.",
+      "Work directly with the engineer who scopes your project, builds it and supports the launch.",
       "AI integrations that are practical for small teams (not enterprise overkill).",
       "Same-day async responses, weekly cadence on active projects.",
     ],
@@ -163,7 +163,7 @@ export const LOCATIONS: Location[] = [
       "Web design, custom web apps, and AI integration for Arlington businesses — Rosslyn, Crystal City, Ballston, Pentagon City, Clarendon. About 40 miles north of our Stafford studio, easy drive for in-person kickoffs.",
     whyLocal: [
       "Familiar with Arlington's defense / federal contractor / tech-adjacent client base — confidentiality and security defaults baked in.",
-      "Direct work with the founder for the entire engagement, not handed off to a junior team.",
+      "Work directly with the engineer who scopes your project, builds it and supports the launch.",
       "Production AI experience that matters when working near government clients — auditable, gated, human-in-the-loop.",
       "Async-first delivery that fits how Arlington-area professionals actually work day-to-day.",
     ],
@@ -216,7 +216,7 @@ export const LOCATIONS: Location[] = [
     whyLocal: [
       "Strong fit for Reston's SaaS, cybersecurity, and federal-cloud client base — we ship multi-tenant SaaS for a living (four of our own products run that way).",
       "Production AI work shipped to four owned SaaS products — Korent's read-only Operator Copilot, Fleiko's fleet copilot, Proveo's confidence-gated photo agent, Kocre IT's six-gate auto-resolve engine. Real systems, not pitch-deck AI.",
-      "Direct work with the founder for every engagement — same person scoping, architecting, building, and answering 'why did the AI do that' questions.",
+      "Work directly with the engineer who scopes your project, builds it and supports the launch.",
       "Bilingual workspace (English / French / Spanish) — useful for Reston's globally distributed engineering teams and international hires.",
       "Async-first delivery with Loom-first communication — fits how distributed Reston teams already work; no productivity tax for in-office vs. remote staff.",
     ],
@@ -270,7 +270,7 @@ export const LOCATIONS: Location[] = [
     whyLocal: [
       "Familiar with Bethesda's biotech / healthcare / consulting client landscape — projects scoped with the right level of compliance awareness.",
       "AI integration with real safety thinking — important for the healthcare and research orgs that anchor the area.",
-      "Direct work with the founder, no junior handoffs.",
+      "Work directly with the engineer who scopes your project, builds it and supports the launch.",
       "Async-first delivery that respects how Bethesda professionals actually work.",
     ],
   },
@@ -355,7 +355,7 @@ export const LOCATIONS: Location[] = [
       "Premium websites and AI integration for Maryland businesses — Bethesda, Silver Spring, Rockville, Annapolis, Baltimore. About 80 miles from our Stafford studio; we deliver async-first across the DMV.",
     whyLocal: [
       "Familiar with Maryland's biotech, healthcare, and nonprofit corridors.",
-      "Direct work with the founder, not a junior team.",
+      "Work directly with the engineer who scopes your project, builds it and supports the launch.",
       "AI integration with real safety thinking — important for healthcare and regulated industries.",
       "Async-first delivery, monthly in-person if useful.",
     ],

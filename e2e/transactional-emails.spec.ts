@@ -323,6 +323,7 @@ for (const scenario of SCENARIOS) {
       await page.setContent(html, { waitUntil: "domcontentloaded" });
 
       const fullHtml = await page.content();
+      expect(fullHtml).not.toMatch(/(?:Founder|Fondateur|Fundador), CrecyStudio|linkedin[.]com[/]in[/]/i);
 
       // No leftover {{placeholder}} interpolations anywhere in the doc.
       expect(

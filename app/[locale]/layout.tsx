@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
 import StructuredData from "@/components/seo/StructuredData";
 import {
-  founderNode,
   localBusinessNode,
   organizationNode,
   siteGraph,
@@ -97,13 +96,12 @@ export default async function LocaleLayout({
   // Base JSON-LD @graph — present on every locale page. Page-specific
   // nodes (Service for service pages, Article for case studies) render
   // their own additional <StructuredData> blocks; crawlers merge nodes
-  // across scripts on the same page, so the Org/Founder/WebSite entities
+  // across scripts on the same page, so the Organization and WebSite entities
   // declared here are referenced by @id from the per-page nodes without
   // having to re-emit the full definition.
   const baseGraph = siteGraph([
     organizationNode(),
     localBusinessNode(),
-    founderNode(),
     websiteNode(),
   ]);
 

@@ -56,10 +56,6 @@
 .customerContactMethods { margin: 0; }
 .customerContactMethods dt { color: var(--muted); font-size: .875rem; }
 .customerContactMethods dd { margin: 0; }
-.customerAboutHero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(10rem, 17.5rem); gap: clamp(1.3rem, 5vw, 4.5rem); align-items: start; }
-.customerPortrait { margin: 0; }
-.customerPortrait img { border-radius: .55rem; width: 100%; height: auto; }
-.customerPortrait figcaption { display: grid; gap: .2rem; margin-top: .65rem; font-size: .875rem; color: var(--ink-2); }
 .customerProof { display: flex; flex-wrap: wrap; gap: 1.35rem clamp(2rem, 7vw, 6rem); margin: 2rem 0 0; padding: 1rem 0 0; border-block-start: 1px solid var(--rule); }
 .customerProof div { display: flex; flex-direction: column-reverse; gap: .2rem; }
 .customerProof dt { color: var(--muted); font-size: .875rem; }
@@ -282,8 +278,6 @@ fieldset.customerDraftField { padding: 0; border: 0; min-width: 0; margin-inline
 @media (max-width: 570px) {
   .customerFrame { width: calc(100% - 2.25rem); }
   .customerInquiry .grid2, .customerInquiry .grid2stretch { grid-template-columns: minmax(0, 1fr); }
-  .customerAboutHero { grid-template-columns: minmax(0, 1fr); }
-  .customerPortrait { max-width: 13rem; }
   .customerDetails > div { grid-template-columns: minmax(0, 1fr); }
   .customerQuote .container { width: calc(100% - 2.25rem); }
   .customerWorkspaceTheme .portalHubProjectCard { grid-template-columns: minmax(0, 1fr); }

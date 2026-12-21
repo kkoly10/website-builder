@@ -2,7 +2,6 @@ import { type EmailLocale, t } from "@/lib/i18n/emailStrings";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://crecystudio.com";
 const SITE_DOMAIN = SITE_URL.replace(/^https?:\/\//, "");
-const LINKEDIN_URL = "https://www.linkedin.com/in/komlan-crecy-olympe-kouhiko-60aa85407";
 
 // Single source of truth for outbound email sender + admin recipient.
 // All callers should import these instead of reading env vars directly —
@@ -344,7 +343,6 @@ export function sig(lang: EmailLocale = "en"): string {
              experience is unchanged. -->
         <p class="sig-name" style="margin:0 0 2px;font-size:14px;font-weight:bold;color:#111111;font-family:Arial,Helvetica,sans-serif">Komlan Kouhiko</p>
         <p class="sig-role" style="margin:0 0 6px;font-size:13px;color:#888888;font-family:Arial,Helvetica,sans-serif">${escHtml(t("common.signature.role", lang))}</p>
-        <a href="${LINKEDIN_URL}" class="body-link" style="font-size:12px;color:#0077b5;text-decoration:none;font-family:Arial,Helvetica,sans-serif">LinkedIn &#x2192;</a>
       </td>
     </tr>
   </table>`;

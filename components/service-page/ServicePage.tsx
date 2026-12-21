@@ -76,8 +76,8 @@ export type ServicePageProps = {
   secondaryCta: CTA;
   whoItsForTitle: string;
   whoItsFor: string[];
-  problemsTitle: string;
-  problems: string[];
+  problemsTitle?: string;
+  problems?: string[];
   includesTitle: string;
   includes: IncludeGroup[];
   // Optional proof band. When set, renders between the includes and process
@@ -96,8 +96,8 @@ export type ServicePageProps = {
   process: ProcessStep[];
   faqTitle: string;
   faqs: FAQ[];
-  bestFitTitle: string;
-  bestFit: string[];
+  bestFitTitle?: string;
+  bestFit?: string[];
   notFitTitle: string;
   notFit: string[];
   crossLinks: CrossLink[];
@@ -107,7 +107,6 @@ export type ServicePageProps = {
   finalSecondaryCta: CTA;
   // When set, appended as ?projectType=X to primaryCta and finalPrimaryCta hrefs
   projectType?: string;
-  founderCallout?: boolean;
   riskReversal?: string;
   // URL slug of this service page (e.g. "websites", "ai-integration").
   // Used to anchor the Service JSON-LD @id at `${SITE_URL}/${slug}#service`,
@@ -152,7 +151,6 @@ export default function ServicePage({
   finalPrimaryCta,
   finalSecondaryCta,
   projectType,
-  founderCallout,
   riskReversal,
   serviceSlug,
   detailsLanguage,
@@ -160,7 +158,10 @@ export default function ServicePage({
   const t = useTranslations("servicePage");
   const tCross = useTranslations("crossLinks");
   const tWork = useTranslations("home.workInView.projects");
+  const tPortfolio = useTranslations("work");
   const featured = PUBLIC_WORK.find((project) => serviceSlug && WORK_BY_SERVICE[serviceSlug] === project.key);
+  const copilot = serviceSlug === "ai-integration" && featured?.key === "fleiko" ? featured : null;
+  const visual = copilot?.inside ?? featured;
   const primaryCtaHref = projectType
     ? `${primaryCta.href}?projectType=${projectType}`
     : primaryCta.href;
@@ -231,17 +232,27 @@ export default function ServicePage({
               </div>
               {detailsLanguage && <p className={styles.translationNote}>{t("detailsInEnglish")}</p>}
             </div>
-            {featured && (
-              <figure className={styles.heroImage}>
+            {featured && visual && (
+              <figure className={styles.heroImage} data-copilot={copilot ? "" : undefined}>
                 <Image
-                  src={featured.image}
-                  alt={tWork(`${featured.key}.imageAlt`)}
-                  width={featured.width}
-                  height={featured.height}
-                  sizes="(max-width: 800px) 92vw, 45vw"
+                  src={visual.image}
+                  alt={copilot ? tPortfolio("proof.fleiko.insideAlt") : tWork(`${featured.key}.imageAlt`)}
+                  width={visual.width}
+                  height={visual.height}
+                  sizes={copilot ? "308px" : "(max-width: 800px) 92vw, 45vw"}
                   loading="eager"
                 />
-                <figcaption>{tWork(`${featured.key}.visualLabel`)}</figcaption>
+                <figcaption>
+                  {copilot ? (
+                    <Link href={copilot.caseStudy} className={styles.textLink}>
+                      {tPortfolio("ventures.fleiko.caseStudyLink")}
+                    </Link>
+                  ) : (
+                    <Link href={`/work#${featured.key}`} className={styles.textLink}>
+                      {tWork(`${featured.key}.visualLabel`)}
+                    </Link>
+                  )}
+                </figcaption>
               </figure>
             )}
           </div>
@@ -268,14 +279,14 @@ export default function ServicePage({
               ))}
             </ul>
 
-            <div className={styles.fitNote}>
+            {bestFit && <div className={styles.fitNote}>
               <h3>{bestFitTitle}</h3>
               <ul className={styles.noteList}>
                 {bestFit.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-            </div>
+            </div>}
           </article>
 
           <article className={styles.notFitCard}>
@@ -289,7 +300,7 @@ export default function ServicePage({
         </div>
       </section>
 
-      <section className={styles.section} lang={detailsLanguage}>
+      {problems && <section className={styles.section} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>{problemsTitle}</h2>
@@ -299,7 +310,7 @@ export default function ServicePage({
             {problems.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </div>
-      </section>
+      </section>}
 
       <section className={styles.section} lang={detailsLanguage}>
         <div className="container">
@@ -361,7 +372,7 @@ export default function ServicePage({
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.pricingSection}`} lang={detailsLanguage}>
+      <section id="pricing" className={`${styles.section} ${styles.pricingSection}`} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>{pricingTitle}</h2>
@@ -400,27 +411,6 @@ export default function ServicePage({
         </div>
       </section>
 
-      {founderCallout && (
-        <section className={styles.founderCallout}>
-          <div className="container">
-            <div className={styles.founderCalloutInner}>
-              <Image
-                src="/about/komlan.jpg"
-                alt="Komlan Kouhiko"
-                width={72}
-                height={72}
-                className={styles.founderCalloutImg}
-              />
-              <div>
-                <p className={styles.founderCalloutName}>{t("founderCallout.name")}</p>
-                <p className={styles.founderCalloutText}>{t("founderCallout.body")}</p>
-                <Link href="/about" className={styles.founderCalloutLink}>{t("founderCallout.link")}</Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
       <section className={styles.section} lang={detailsLanguage}>
         <div className="container">
           <div className={styles.finalCard}>
@@ -450,7 +440,7 @@ export default function ServicePage({
               <article key={link.href} className={styles.crossLinkCard}>
                 <h3>{tCross(link.id)}</h3>
                 {/* The bare "->" is gone here as everywhere else (BRAND.md §7). */}
-                <Link href={link.href}>{t("exploreLane")}</Link>
+                <Link href={link.href} aria-label={`${t("exploreLane")} ${tCross(link.id)}`}>{t("exploreLane")}</Link>
               </article>
             ))}
           </div>

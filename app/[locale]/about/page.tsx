@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import CustomerHeading from "@/components/site/CustomerHeading";
 import { PUBLIC_WORK } from "@/lib/public-work";
@@ -33,7 +32,7 @@ export default async function AboutPage({
   return <AboutContent />;
 }
 
-const CAPABILITIES = { websites: "/websites", saas: "/saas", ai: "/ai-integration", systems: "/systems" } as const;
+const CAPABILITIES = { websites: "/websites", saas: "/saas", ai: "/ai-integration", systems: "/custom-web-apps" } as const;
 
 function AboutContent() {
   const t = useTranslations("about");
@@ -41,24 +40,19 @@ function AboutContent() {
   const common = useTranslations("common");
 
   const proofItems = [
-    { value: "4", label: t("proof.saas") },
+    { value: String(PUBLIC_WORK.length), label: t("proof.saas") },
     { value: "5+", label: t("proof.systems") },
-    { value: "1", label: t("proof.practitioner") },
   ];
 
   return (
     <div className="customerFrame">
-      <section className="customerAboutHero">
+      <section>
         <CustomerHeading title={t("heroTitle")} description={t("heroIntro")}>
           <div className="customerActions">
             <Link href="/start" className="btn btnPrimary">{common("bookCall")}</Link>
             <Link href="/work" className="customerActionLink">{t("evidenceCta")}</Link>
           </div>
         </CustomerHeading>
-        <figure className="customerPortrait">
-          <Image src="/about/komlan.jpg" alt={tHome("founder.name")} width={280} height={280} loading="eager" />
-          <figcaption><strong>{tHome("founder.name")}</strong><span>{tHome("founder.role")}</span></figcaption>
-        </figure>
       </section>
       <dl className="customerProof">
         {proofItems.map((item) => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
@@ -82,9 +76,9 @@ function AboutContent() {
           </div>
         </div>
         <div>
-          <h2 className="customerSectionTitle">{t("founderTitle")}</h2>
-          <p>{t("founderIntro")}</p><p>{tHome("founder.bio3")}</p>
-          <a href={tHome("founder.linkedinHref")} target="_blank" rel="noopener noreferrer" className="customerActionLink">{tHome("founder.linkedin")}</a>
+          <h2 className="customerSectionTitle">{t("decisionsTitle")}</h2>
+          <p>{t("decisionsIntro")}</p>
+          <Link href="/process" className="customerActionLink">{tHome("workInView.workspace.cta")}</Link>
         </div>
       </section>
       <section className="customerSection customerDocument">
@@ -94,7 +88,7 @@ function AboutContent() {
         <h2 className="customerSectionTitle">{t("closingTitle")}</h2>
         <div className="customerActions">
           <Link href="/build/intro" className="btn btnPrimary">{common("sendBrief")}</Link>
-          <Link href="/contact" className="customerActionLink">{t("ctaHighTicket")}</Link>
+          <Link href="/start" className="customerActionLink">{common("bookIntro")}</Link>
         </div>
       </section>
     </div>

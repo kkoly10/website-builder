@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
+import Image from "next/image";
 import ScrollReveal from "@/components/site/ScrollReveal";
 import styles from "../marketing.module.css";
 
@@ -23,7 +24,12 @@ export async function generateMetadata({
 }
 
 const STEP_KEYS = ["step1", "step2", "step3", "step4"] as const;
-const NOTE_KEYS = ["websites", "ecommerce", "systems"] as const;
+const PROJECTS = [
+  ["websites", "/build/intro?projectType=website"],
+  ["apps", "/custom-app-intake"],
+  ["ecommerce", "/ecommerce/intake"],
+  ["systems", "/ops-intake"],
+] as const;
 
 export default async function ProcessPage({
   params,
@@ -37,14 +43,9 @@ export default async function ProcessPage({
 
 function ProcessContent() {
   const t = useTranslations("process");
+  const common = useTranslations("common");
 
   const steps = STEP_KEYS.map((key) => ({
-    key,
-    title: t(`${key}.title`),
-    body: t(`${key}.body`),
-  }));
-
-  const notes = NOTE_KEYS.map((key) => ({
     key,
     title: t(`${key}.title`),
     body: t(`${key}.body`),
@@ -65,8 +66,6 @@ function ProcessContent() {
 
       <section className={styles.section}>
         <div className="container">
-          <p className={styles.intro}>{t("lead")}</p>
-
           <ol className={styles.processSteps}>
             {steps.map((step) => (
               <li key={step.key}>
@@ -78,7 +77,20 @@ function ProcessContent() {
         </div>
       </section>
 
-      <div className="container"><p className={styles.sectionNote}>{t("founderNote")}</p></div>
+      <section className={`container ${styles.milestone}`}>
+        <div>
+          <h2 className={styles.sectionTitle}>{t("previewTitle")}</h2>
+          <p className={styles.intro}>{t("previewBody")}</p>
+          <Link href="/about" className="customerActionLink">{t("studioLink")}</Link>
+        </div>
+        <figure>
+          <div className={styles.previewImage}>
+            <Image src="/work-in-view/workspace-public.png" width={1280} height={730}
+              alt={t("previewAlt")} sizes="(max-width: 800px) 100vw, 54vw" />
+          </div>
+          <figcaption>{t("previewCaption")}</figcaption>
+        </figure>
+      </section>
 
       <section className={styles.section}>
         <div className="container">
@@ -86,18 +98,19 @@ function ProcessContent() {
             <h2 className={styles.sectionTitle}>{t("byLaneTitle")}</h2>
           </div>
 
-          <div className={styles.gridThree}>
-            {notes.map((note) => (
-              <article key={note.key} className={styles.processNote}>
-                <h3>{note.title}</h3>
-                <p>{note.body}</p>
+          <div className={styles.gridTwo}>
+            {PROJECTS.map(([key, href]) => (
+              <article key={key} className={styles.processNote}>
+                <h3>{t(`${key}.title`)}</h3>
+                <p>{t(`${key}.body`)}</p>
+                <Link href={href} className="customerActionLink">{t(`${key}.action`)}</Link>
               </article>
             ))}
           </div>
 
           <div className={styles.ctaRow}>
-            <Link href="/build/intro?projectType=website" className="btn btnPrimary">
-              {t("ctaPrimary")}
+            <Link href="/start" className="btn btnPrimary">
+              {common("bookIntro")}
             </Link>
             <Link href="/pricing" className="btn btnQuiet">
               {t("ctaSecondary")}

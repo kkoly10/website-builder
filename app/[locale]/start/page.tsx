@@ -25,26 +25,32 @@ export async function generateMetadata({
 
 export default async function StartPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ type?: string | string[] }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <StartContent />;
+  const { type } = await searchParams;
+  return <StartContent webApp={type === "web_app"} />;
 }
 
-function StartContent() {
+function StartContent({ webApp }: { webApp: boolean }) {
   const t = useTranslations("start");
   const common = useTranslations("common");
+  const work = useTranslations("work");
 
   return (
     <div className={styles.page}>
       <header className={styles.intro}>
         <h1 className={styles.title}>{t("heroTitle")}</h1>
-        <p className={styles.lead}>{t("heroSub")}</p>
-        <Link href="/build/intro" className="btn btnQuiet">{common("sendBrief")}</Link>
+        <p className={styles.lead}>{t(webApp ? "webAppSub" : "heroSub")}</p>
+        <Link href={webApp ? "/custom-app-intake" : "/build/intro"} className="btn btnQuiet">
+          {webApp ? work("portfolioBrief") : common("sendBrief")}
+        </Link>
       </header>
-      <StartClient />
+      <StartClient projectType={webApp ? "web_app" : undefined} />
     </div>
   );
 }

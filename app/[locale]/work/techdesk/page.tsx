@@ -146,7 +146,7 @@ function TechDeskContent() {
           <p className={styles.closingBody}>{t("closingBody")}</p>
           <div className="customerActions">
             <TrackLink
-              href="/contact?type=web_app"
+              href="/start?type=web_app"
               event="cta_techdesk_case_study_contact"
               className="btn btnPrimary"
             >

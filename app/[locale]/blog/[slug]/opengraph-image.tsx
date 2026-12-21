@@ -39,6 +39,6 @@ export default async function OgImage({
   return renderOgImage({
     eyebrow: post.tags[0] ?? "Blog",
     headline,
-    tagline: `${post.readingMinutes} min read · By Komlan Kouhiko`,
+    tagline: `${post.readingMinutes} min read · By CrecyStudio`,
   });
 }

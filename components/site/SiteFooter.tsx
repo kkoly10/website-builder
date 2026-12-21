@@ -19,8 +19,7 @@ export default function SiteFooter() {
             cross-references the structured-data PostalAddress with
             what humans see on the page. Listed alongside the
             service area so the local pack picks up both signals.
-            Kept to city/state to match the LocalBusiness schema
-            (no street per founder preference).
+            Kept to city/state to match the LocalBusiness schema.
           */}
           <p className="footerAddress">{t("address")}</p>
           <p className="footerServiceArea">{t("serviceArea")}</p>
@@ -119,13 +118,6 @@ export default function SiteFooter() {
               rel="me noopener noreferrer"
             >
               Instagram
-            </a>
-            <a
-              href="https://www.linkedin.com/in/komlan-crecy-olympe-kouhiko-60aa85407"
-              target="_blank"
-              rel="me noopener noreferrer"
-            >
-              LinkedIn
             </a>
           </div>
         </div>

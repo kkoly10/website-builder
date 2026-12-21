@@ -13,8 +13,7 @@
   padding-block: clamp(3rem, 7vw, 6rem);
 }
 
-.heroGrid,
-.workspace {
+.heroGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
@@ -33,8 +32,9 @@
 }
 
 .heroTitle {
-  max-inline-size: 15ch;
-  font-size: clamp(2.75rem, 5.8vw, 5rem);
+  max-inline-size: 19ch;
+  font-size: clamp(2.3rem, 4.85vw, 4.3rem);
+  overflow-wrap: anywhere;
   line-height: 1.02;
 }
 
@@ -78,16 +78,66 @@
   background: var(--surface);
 }
 
-.heroPreview .screenshot {
+.booking {
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface);
   box-shadow: 0 12px 36px rgb(20 23 27 / 0.08);
 }
+
+/* Zoom into the header of the sample order. Keep its status in readable,
+   translated text and link to the full dashboard on Work. */
+.bookingImage {
+  aspect-ratio: 3;
+  overflow: hidden;
+}
+
+.bookingImage .screenshot {
+  width: 223%;
+  max-width: none;
+  transform: translate(-19.4%, -10.4%);
+}
+
+.bookingFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+  padding: clamp(1rem, 2vw, 1.6rem) 4%;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.bookingFacts dt { color: var(--muted); font-size: .875rem; }
+.bookingFacts dd { margin: .3rem 0 0; font-weight: 600; }
+
+.workspace { background: var(--surface); }
+.workspaceInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 2rem);
+  padding-block: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.workspaceCopy h2 { font-size: 1.17rem; line-height: 1.3; }
+.workspaceCopy p { max-width: 72ch; }
+.workspaceInner .textLink { align-self: center; }
+.moreProjects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  margin-top: 2rem;
+}
+
+.moreProjects .textLink { margin-top: auto; }
 
 .heroPreview figcaption {
   display: flex;
   flex-wrap: wrap;
   column-gap: 0.85rem;
   row-gap: 0.2rem;
-  align-items: baseline;
+  align-items: center;
   margin-top: 0.8rem;
   font-size: 0.875rem;
 }
@@ -103,7 +153,6 @@ figure .caption {
   margin-top: 0.6rem;
 }
 
-.hero + .section,
 .closing {
   background: var(--surface);
 }
@@ -133,7 +182,6 @@ figure .caption {
   line-height: 1.65;
 }
 
-.projects,
 .capabilities {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -156,10 +204,40 @@ figure .caption {
   margin-bottom: 0.25rem;
 }
 .project h2 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.65rem); }
-.workNarrative { display: grid; gap: .9rem; margin: 0; color: var(--ink-2); }
-.workNarrative dt { font-weight: 650; }
-.workNarrative dd { margin: .25rem 0 0; line-height: 1.6; }
+.projects {
+  display: grid;
+  gap: clamp(3rem, 6vw, 6rem);
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+.projects .project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.37fr);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(2rem, 5vw, 5rem);
+}
+.projects .project header p {
+  margin-top: .9rem;
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+.projects .project figure {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.workNarrative { display: grid; gap: .5rem; color: var(--ink-2); line-height: 1.6; }
 .workLinks { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.25rem; }
+
+.walkthrough summary {
+  min-height: 44px;
+  padding-block: .65rem;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.walkthrough ol { padding-inline-start: 1.25rem; margin: .3rem 0; line-height: 1.6; color: var(--ink-2); }
+.walkthrough li + li { margin-top: .5rem; }
 
 .projectImage {
   display: grid;
@@ -217,15 +295,29 @@ figure .caption {
   gap: 1.25rem 2rem;
 }
 
+@media (max-width: 850px) {
+  .projects .project {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .projects .project figure { grid-area: auto; margin-top: .5rem; }
+}
+
 @media (max-width: 800px) {
   .heroGrid,
-  .workspace {
+  .moreProjects {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .workspaceInner { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .workspaceInner .textLink { justify-self: start; }
+  .heroActions { gap: .4rem 1.2rem; }
+  .heroPreview figcaption { margin-top: .35rem; }
+  .bookingFacts { font-size: .94rem; }
+  .bookingFacts dt { font-size: .8rem; }
 }
 
 @media (max-width: 700px) {
-  .projects,
   .capabilities,
   .steps {
     grid-template-columns: minmax(0, 1fr);

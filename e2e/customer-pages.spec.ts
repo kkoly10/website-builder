@@ -32,6 +32,11 @@ for (const path of customerPages) {
     await expect(main).toHaveCount(1);
     await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
+    // Check published attribution as well as the names shown in the page.
+    expect(await main.innerText()).not.toMatch(/Komlan|Kouhiko|our founder|the founder of CrecyStudio/i);
+    await expect(page.locator('a[href*="linkedin.com/in/"], img[src*="komlan"]')).toHaveCount(0);
+    const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(schema.join(" ")).not.toMatch(/#founder|"founder"|Komlan|Kouhiko/i);
     const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
     expect(await pageWidth()).toBeLessThanOrEqual(1280);
     await page.setViewportSize({ width: 390, height: 844 });
